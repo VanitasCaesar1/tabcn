@@ -4,8 +4,8 @@
  * With `glass`, the trigger is a glass capsule showing the chosen option and a ⌃⌄ chevron, and a
  * press turns it into a glass menu of the options, the chosen one checked:
  *
- * - iOS 26: Apple's own (`@expo/ui`): a glass `Menu` holding an inline `Picker`, so the menu, its
- *   checkmark and the morph out of the button are the system's.
+ * - iOS 26: Apple's own (`@expo/ui`): a glass `Menu` of the options, so the menu, its checkmark and
+ *   the morph out of the button are the system's.
  * - Android 13+: this package's glass engine, the same one `react-native-tabcn-menu` draws with:
  *   the capsule swells under the finger and morphs into the menu.
  * - Everywhere else: PanelUI's `Select`, as without `glass`.
@@ -145,9 +145,8 @@ function labelOf(groups: SelectOptionGroup[], value: string | undefined): string
 type GlassSelectProps = PanelSelectProps & { groups: SelectOptionGroup[] };
 
 /**
- * Apple's pop-up button: a `Menu` whose label is the chosen option and ⌃⌄, holding an inline
- * `Picker` that draws the checkmark. A standalone menu-style `Picker` draws no glass and can't show
- * a placeholder, so the `Menu` carries both.
+ * Apple's pop-up button: a glass `Menu` whose label is the chosen option and ⌃⌄. A standalone
+ * menu-style `Picker` draws no glass and can't show a placeholder, so the `Menu` carries both.
  */
 function IosSelect({
   value,

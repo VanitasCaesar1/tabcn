@@ -134,7 +134,7 @@ function GlassStepper({
           </Text>
         ) : null}
         <Text
-          // Read with the stepper: its own value says the number.
+          // Read with the stepper, whose label or value carries the number.
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
           style={[styles.value, { color: label ? secondary : text }, !label && styles.valueAlone]}
@@ -144,7 +144,9 @@ function GlassStepper({
         {ui && native ? (
           <ui.Host matchContents>
             <native.Stepper
-              label={label ?? ''}
+              // Hidden on screen, read by VoiceOver: SwiftUI's stepper says no value of its own, so
+              // the label carries it, as Apple's `Stepper("Guests: 2")` does.
+              label={label ? `${label}: ${shown}` : shown}
               value={value}
               step={step}
               {...(Number.isFinite(min) ? { min } : {})}

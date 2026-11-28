@@ -528,7 +528,7 @@ describe('Select, Popover and NumberInput', () => {
       <NumberInput glass label="Guests" min={1} max={12} value={2} onValueChange={onValueChange} />,
     );
     const stepper = screen.getByTestId('swiftui-stepper');
-    expect(stepper.props).toMatchObject({ value: 2, min: 1, max: 12, step: 1 });
+    expect(stepper.props).toMatchObject({ value: 2, min: 1, max: 12, step: 1, label: 'Guests: 2' });
     expect(screen.getByText('Guests')).toBeTruthy();
     expect(screen.getByText('2', { includeHiddenElements: true })).toBeTruthy();
     await act(() => stepper.props.onValueChange(3));
