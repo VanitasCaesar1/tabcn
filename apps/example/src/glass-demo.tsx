@@ -232,18 +232,10 @@ export function GlassDemo() {
               <Dialog.Description>
                 Café Lumen keeps your table for 15 minutes after this.
               </Dialog.Description>
-              <View style={styles.dialogActions}>
-                <Dialog.Close>
-                  <Button glass variant="secondary">
-                    Keep it
-                  </Button>
-                </Dialog.Close>
-                <Dialog.Close>
-                  <Button glass variant="destructive">
-                    Cancel
-                  </Button>
-                </Dialog.Close>
-              </View>
+              <Dialog.Actions>
+                <Dialog.Action>Keep it</Dialog.Action>
+                <Dialog.Action variant="destructive">Cancel</Dialog.Action>
+              </Dialog.Actions>
             </Dialog.Content>
           </Dialog>
           <Text style={[styles.heading, { color: colors.text }]}>Without glass</Text>
@@ -302,7 +294,6 @@ const styles = StyleSheet.create({
   infoCard: { position: 'absolute', left: 16, top: 200 },
   infoTitle: { fontSize: 17, fontWeight: '600' },
   infoDetail: { fontSize: 14 },
-  dialogActions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 8, marginTop: 16 },
   chips: { position: 'absolute', left: 24, right: 24, bottom: 92 },
   chipsContent: { gap: 8, paddingVertical: 8 },
   heroActions: {

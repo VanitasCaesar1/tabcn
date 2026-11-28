@@ -327,17 +327,25 @@ describe('Glass, Dialog and SearchBar', () => {
     expect(screen.getByTestId('panel-glass').props.radius).toBe(20);
   });
 
-  it('a glass dialog keeps PanelUI’s dialog with a clear panel and glass behind', async () => {
+  it('a glass dialog on Android is Apple’s alert shape in the engine’s glass', async () => {
     const { Dialog } = load('android', { nativeGlass: true });
+    const onOpenChange = jest.fn();
     await render(
-      <Dialog open>
+      <Dialog open onOpenChange={onOpenChange}>
         <Dialog.Content glass>
           <Dialog.Title>Delete?</Dialog.Title>
+          <Dialog.Actions>
+            <Dialog.Action>Keep</Dialog.Action>
+            <Dialog.Action variant="destructive">Delete</Dialog.Action>
+          </Dialog.Actions>
         </Dialog.Content>
       </Dialog>,
     );
-    expect(screen.getByTestId('panel-dialog-content').props.className).toContain('bg-transparent');
-    expect(screen.getByTestId('native-GlassMenuAndroidView').props.cornerRadius).toBe(32);
+    expect(screen.queryByTestId('panel-dialog-content')).toBeNull();
+    expect(screen.getByTestId('native-GlassMenuAndroidView').props.cornerRadius).toBe(35);
+    expect(screen.getByRole('header')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Delete'));
+    expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 
   it('on iOS the glass dialog draws its own overlay, and Close closes it', async () => {
@@ -353,7 +361,7 @@ describe('Glass, Dialog and SearchBar', () => {
       </Dialog>,
     );
     expect(screen.queryByTestId('panel-dialog-content')).toBeNull();
-    expect(screen.getByTestId('panel-glass').props.radius).toBe(32);
+    expect(screen.getByTestId('panel-glass').props.radius).toBe(35);
     await fireEvent.press(screen.getByText('Keep it'));
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });

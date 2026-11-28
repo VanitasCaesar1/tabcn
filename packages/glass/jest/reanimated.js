@@ -7,4 +7,7 @@ module.exports = {
   useSharedValue: (value) => ({ value }),
   useAnimatedStyle: (fn) => fn(),
   withSpring: (value) => value,
+  withTiming: (value) => value,
+  Easing: { out: (f) => f, cubic: (t) => t },
+  FadeOut: { duration: () => undefined },
 };

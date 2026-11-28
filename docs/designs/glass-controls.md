@@ -417,6 +417,28 @@ Sheets stay out (the owner uses True Sheet).
     photo, the dialog opening, its buttons, closing. **Not checked:** dark mode for these three, the
     search field with tokens, a dialog with a long body.
 
+## Dialog and glass card, measured against Apple's (29 Nov 2026)
+
+The first phase-2 dialog was laid out from memory and the card's material was tuned to nothing. Both
+were then compared with Apple's own on the iOS 26.5 simulator.
+
+-   **Apple's alert** (`Alert.alert`, UIKit's real alert): a 320 pt panel, 35 pt corners, centred in
+    the safe area over a 20% black dim; title 17 pt semibold and message 15 pt at about 74% of the
+    label colour (`#6A6A6B` on the panel), both inset 32 pt; two equal grey capsules 140 × 48, 8 pt
+    apart, inset 16 pt, with red text for the destructive one (not a red fill); three or more stack.
+    It grows in from about 110% while fading, in about 200 ms. The glass `Dialog` now draws exactly
+    this in its own overlay on both platforms, with `Dialog.Actions` / `Dialog.Action` for the buttons
+    (on iOS the panel scales without fading). Side by side, Apple's and ours match in size, position,
+    type, colours and buttons.
+-   **Apple's glass card** (Maps' panel and floating controls): clear, bright glass that keeps the
+    hue behind it, large corners, capsule pills (the status capsule is 32 pt tall). Over the demo's
+    photo, Apple's regular glass lifts the backdrop from 166 to 226; the engine's untinted glass
+    reached 206 and drew a grey outline where the rim's refraction pulled in dark pixels. Android's
+    `Glass` now adds a 42% white tint in light mode and bends the edge at 0.4 of the default: card
+    222 against 226, search field 237 against 237.
+-   **Not checked:** dark mode for the dialog and card against Apple's, and hue over a coloured
+    backdrop (the demo's photos are greyscale).
+
 ## Non-Functional Requirements
 
 -   **Performance:** Goal 3's numbers, measured with `dumpsys gfxinfo` on the emulator during

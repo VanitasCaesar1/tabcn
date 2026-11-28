@@ -56,6 +56,7 @@
     "panelui-native": "~1.4.0",
     "react": ">=19",
     "react-native": ">=0.81",
+    "react-native-safe-area-context": ">=4.0.0",
     "uniwind": ">=1.14"
   },
   "peerDependenciesMeta": {
@@ -76,6 +77,7 @@
     "react-native": "0.88.1",
     "react-native-builder-bob": "^0.44.1",
     "react-native-reanimated": "4.7.1",
+    "react-native-safe-area-context": "~5.11.1",
     "react-native-worklets": "0.13.0",
     "typescript": "~6.0.3",
     "uniwind": "^1.14.0"
@@ -123,7 +125,8 @@
       "^panelui-native/components/search-bar$": "<rootDir>/jest/panelui-search-bar.js",
       "^panelui-native/primitives/portal$": "<rootDir>/jest/panelui-portal.js",
       "^panelui-native/primitives/scrim$": "<rootDir>/jest/panelui-scrim.js",
-      "^react-native-reanimated$": "<rootDir>/jest/reanimated.js"
+      "^react-native-reanimated$": "<rootDir>/jest/reanimated.js",
+      "^react-native-safe-area-context$": "<rootDir>/jest/safe-area.js"
     }
   }
 }

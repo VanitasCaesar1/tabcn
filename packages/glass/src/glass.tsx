@@ -88,7 +88,9 @@ function AndroidGlass({
     shine: interactive ? 1 : 0,
     // `clear` is the thinner material, for glass over its own artwork.
     blur: material?.blur ?? (variant === 'clear' ? 0.4 : 1),
-    refraction: material?.refraction ?? 1,
+    // Apple's cards bend the edge only slightly; at full strength the rim pulls in dark pixels and
+    // reads as a grey outline.
+    refraction: material?.refraction ?? 0.4,
   };
   if (material?.tint) {
     triggerConfig.tintColor = material.tint[scheme];
@@ -96,6 +98,11 @@ function AndroidGlass({
   } else if (tint) {
     triggerConfig.tintColor = tint;
     triggerConfig.tintOpacity = 0.35;
+  } else if (scheme === 'light' && variant === 'regular') {
+    // Measured on iOS 26.5 over the same photo: Apple's regular glass lifts what's behind by about
+    // 60 levels (166 to 226); untinted, the engine lifts it by 40.
+    triggerConfig.tintColor = '#FFFFFF';
+    triggerConfig.tintOpacity = 0.42;
   } else if (scheme === 'dark') {
     // iOS's regular glass in dark mode is near-black, not grey.
     triggerConfig.tintColor = '#000000';
