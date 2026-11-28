@@ -8,14 +8,14 @@ import expo.modules.kotlin.records.Record
  * and the drawing never disagree.
  */
 internal class GlassSwitchMetricsRecord : Record {
-  @Field val trackWidth: Float = 64f
+  @Field val trackWidth: Float = 63f
   @Field val trackHeight: Float = 28f
   @Field val thumbWidth: Float = 38f
   @Field val thumbHeight: Float = 24f
-  @Field val lensWidth: Float = 52f
-  @Field val lensHeight: Float = 36f
+  @Field val lensWidth: Float = 57f
+  @Field val lensHeight: Float = 38f
   /** Room drawn around the track for the lens to grow into. */
-  @Field val overflow: Float = 8f
+  @Field val overflow: Float = 14f
   @Field val magnify: Float = 1.25f
   /** Thumb travel spring, as SwiftUI states one. */
   @Field val travelResponse: Float = 0.35f

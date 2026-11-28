@@ -19,7 +19,7 @@ import { Platform, StyleSheet, View, type ViewProps } from 'react-native';
 import { SWITCH_METRICS, SWITCH_ON_COLOR } from './metrics';
 import { nativeGlassAvailable, requireGlassView } from './native';
 import { useGlassScheme } from './scheme';
-import { swiftUIAvailable } from './swiftui';
+import { swiftUI } from './swiftui';
 import { warnOnce } from './warn';
 
 export interface SwitchProps extends PanelSwitchProps {
@@ -50,13 +50,38 @@ export function Switch({ glass = false, ref, ...props }: SwitchProps & { ref?: R
     warnOnce("Switch glass ignores `size` and `className`: it draws iOS's switch.");
   }
 
-  if (Platform.OS === 'ios' && swiftUIAvailable()) {
-    return <PanelUISwitch ref={ref} {...props} native />;
-  }
+  if (Platform.OS === 'ios' && swiftUI()) return <IosSwitch {...props} />;
   if (NativeSwitch && nativeGlassAvailable && !glassFailed && props.interactive !== false) {
     return <AndroidGlassSwitch {...props} onGlassUnavailable={() => setGlassFailed(true)} />;
   }
   return <PanelUISwitch ref={ref} {...props} />;
+}
+
+/**
+ * Apple's toggle with its label hidden. PanelUI's native switch draws `label` (and
+ * `accessibilityLabel`) as visible text beside the toggle; here the label only names it to
+ * VoiceOver, so the switch sits in its row like iOS's own.
+ */
+function IosSwitch({
+  value,
+  onValueChange,
+  disabled = false,
+  label,
+  accessibilityLabel,
+}: PanelSwitchProps) {
+  const ui = swiftUI();
+  if (!ui) return null;
+  const { Host, Toggle } = ui;
+  return (
+    <Host matchContents>
+      <Toggle
+        isOn={value}
+        label={accessibilityLabel ?? label ?? ''}
+        onIsOnChange={(next: boolean) => onValueChange?.(next)}
+        modifiers={[ui.labelsHidden(), ...(disabled ? [ui.disabled(true)] : [])]}
+      />
+    </Host>
+  );
 }
 
 function AndroidGlassSwitch({

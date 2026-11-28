@@ -14,8 +14,10 @@ uniform float2 halfSize;
 uniform float radius;
 uniform float amount;
 uniform float magnify;
-uniform float rimWidth;
+uniform float bandWidth;
+uniform float edgeWidth;
 uniform float4 rimColor;
+uniform float edgeDark;
 uniform float frost;
 
 float roundedBox(float2 p, float2 b, float r) {
@@ -34,17 +36,28 @@ half4 main(float2 coord) {
   // Magnified in the middle; toward the rim the sample point swings outward, which reads as the
   // glass bending light at its edge.
   float scale = 1.0 / magnify + 0.55 * edge * edge * edge;
-  half4 color = content.eval(center + p * scale);
+  float2 ray = p * scale;
+  // A slight split of red and blue toward the rim: iOS's lens shows a thin rainbow fringe there.
+  float split = 0.05 * edge * edge;
+  half4 green = content.eval(center + ray);
+  half4 red = content.eval(center + ray * (1.0 + split));
+  half4 blue = content.eval(center + ray * (1.0 - split));
+  half4 color = half4(red.r, green.g, blue.b, green.a);
 
   // A thin frost so the lens is visible where there is no track behind it.
   half4 body = half4(frost, frost, frost, frost);
   color = color + body * (1.0 - color.a);
   color.rgb = min(color.rgb + 0.05 * color.a, color.a);
 
-  // Lit rim, brighter on the upper edge.
-  float rim = smoothstep(-rimWidth, 0.0, d) * (0.75 + 0.25 * clamp(-p.y / halfSize.y, -1.0, 1.0));
-  half4 rimPremul = half4(rimColor.rgb * rimColor.a, rimColor.a) * rim;
-  color = color * (1.0 - rimPremul.a) + rimPremul;
+  // iOS's lens edge: a thin dark outline right at the rim, and inside it a white band of reflected
+  // light, bold along the bottom and fainter along the top.
+  float outline = smoothstep(-edgeWidth, 0.0, d);
+  float band = smoothstep(-bandWidth, -edgeWidth, d) * (1.0 - outline);
+  float weight = p.y > 0.0 ? 1.0 : 0.5;
+  float light = band * weight * rimColor.a;
+  color = color * (1.0 - light) + half4(rimColor.rgb, 1.0) * light;
+  float dark = outline * edgeDark;
+  color = half4(color.rgb * (1.0 - dark), max(color.a, dark));
 
   float cover = clamp(0.5 - d, 0.0, 1.0);
   return color * cover * amount;

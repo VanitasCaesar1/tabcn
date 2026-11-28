@@ -1,16 +1,40 @@
-let available: boolean | undefined;
+import type { ComponentType } from 'react';
+
+interface SwiftUI {
+  Host: ComponentType<Record<string, unknown>>;
+  Toggle: ComponentType<Record<string, unknown>>;
+  labelsHidden: () => unknown;
+  disabled: (value: boolean) => unknown;
+}
+
+let loaded: SwiftUI | null | undefined;
 
 /**
- * Whether `@expo/ui`'s SwiftUI views load here, which PanelUI's native paths need. Checked once;
- * an older or missing `@expo/ui` means PanelUI's own control rather than a crash.
+ * `@expo/ui`'s SwiftUI views and the modifiers this package uses, or null when they don't load
+ * here. Checked once; an older or missing `@expo/ui` means PanelUI's own control rather than a
+ * crash.
  */
-export function swiftUIAvailable(): boolean {
-  if (available !== undefined) return available;
+export function swiftUI(): SwiftUI | null {
+  if (loaded !== undefined) return loaded;
   try {
-    const ui = require('@expo/ui/swift-ui') as { Host?: unknown; Button?: unknown };
-    available = !!ui.Host && !!ui.Button;
+    const ui = require('@expo/ui/swift-ui') as Partial<SwiftUI> & { Button?: unknown };
+    const mods = require('@expo/ui/swift-ui/modifiers') as Partial<SwiftUI>;
+    loaded =
+      ui.Host && ui.Toggle && ui.Button && mods.labelsHidden && mods.disabled
+        ? {
+            Host: ui.Host,
+            Toggle: ui.Toggle,
+            labelsHidden: mods.labelsHidden,
+            disabled: mods.disabled,
+          }
+        : null;
   } catch {
-    available = false;
+    loaded = null;
   }
-  return available;
+  return loaded;
+}
+
+/** Whether PanelUI's native paths can run here. */
+export function swiftUIAvailable(): boolean {
+  return swiftUI() !== null;
 }

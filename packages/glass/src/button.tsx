@@ -16,9 +16,15 @@ import {
 import { IconColorProvider } from 'panelui-native/icons';
 import type { ViewRef } from 'panelui-native/primitives/refs';
 import { type ReactNode, type Ref, useState } from 'react';
-import { Platform, Pressable, StyleSheet, Text, type ViewProps } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View, type ViewProps } from 'react-native';
 import { useCSSVariable } from 'uniwind';
-import { BUTTON_METRICS, PROMINENT_TINT_OPACITY } from './metrics';
+import {
+  BUTTON_JELLY,
+  BUTTON_METRICS,
+  BUTTON_SHINE,
+  PROMINENT_TINT,
+  PROMINENT_TINT_OPACITY,
+} from './metrics';
 import { nativeGlassAvailable, requireGlassView } from './native';
 import { useGlassScheme } from './scheme';
 import { swiftUIAvailable } from './swiftui';
@@ -104,9 +110,6 @@ function AndroidGlassButton({
 }: PanelButtonProps & { onGlassUnavailable: () => void }) {
   const scheme = useGlassScheme();
   const prominent = variant === 'primary' || variant === 'destructive';
-  const accent = useCSSVariable(
-    variant === 'destructive' ? '--color-destructive' : '--color-primary',
-  );
   const foreground = useCSSVariable('--color-foreground');
   const metrics = BUTTON_METRICS[size];
   // On tinted glass the label is white, as on Apple's prominent button; on clear glass it is the
@@ -116,13 +119,19 @@ function AndroidGlassButton({
     : typeof foreground === 'string'
       ? foreground
       : undefined;
-  const triggerConfig =
-    prominent && typeof accent === 'string'
-      ? { tintColor: accent, tintOpacity: PROMINENT_TINT_OPACITY }
-      : {};
+  // iOS tints prominent glass with the system accent, not the app theme; so does this.
+  const triggerConfig = prominent
+    ? {
+        tintColor: PROMINENT_TINT[variant === 'destructive' ? 'destructive' : 'primary'][scheme],
+        tintOpacity: PROMINENT_TINT_OPACITY,
+        jelly: BUTTON_JELLY,
+        shine: BUTTON_SHINE,
+      }
+    : { jelly: BUTTON_JELLY, shine: BUTTON_SHINE };
 
   if (!NativeGlass) return null;
   const square = size === 'icon';
+  const slop = Math.max(0, (44 - metrics.height) / 2);
 
   return (
     <NativeGlass
@@ -142,26 +151,34 @@ function AndroidGlassButton({
         disabled={disabled}
         onPress={onPress}
         testID={testID}
+        // iOS draws the glass smaller than its touch target; the slop gives back 44pt.
+        hitSlop={{ top: slop, bottom: slop, left: square ? slop : 0, right: square ? slop : 0 }}
         style={[
           styles.content,
           { height: metrics.height, minWidth: metrics.height },
           square ? { width: metrics.height } : { paddingHorizontal: metrics.paddingX },
         ]}
       >
-        {typeof children === 'string' ? (
-          <Text
-            numberOfLines={1}
-            style={{
-              fontSize: metrics.fontSize,
-              fontWeight: metrics.fontWeight,
-              color: labelColor,
-            }}
-          >
-            {children}
-          </Text>
-        ) : (
-          <IconColorProvider color={labelColor ?? '#000000'}>{children}</IconColorProvider>
-        )}
+        {({ pressed }) =>
+          // iOS's label goes translucent while the glass swells under the finger.
+          typeof children === 'string' ? (
+            <Text
+              numberOfLines={1}
+              style={{
+                fontSize: metrics.fontSize,
+                fontWeight: metrics.fontWeight,
+                color: labelColor,
+                opacity: pressed ? 0.7 : 1,
+              }}
+            >
+              {children}
+            </Text>
+          ) : (
+            <View style={{ opacity: pressed ? 0.7 : 1 }}>
+              <IconColorProvider color={labelColor ?? '#000000'}>{children}</IconColorProvider>
+            </View>
+          )
+        }
       </Pressable>
     </NativeGlass>
   );

@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.RectF
 import android.graphics.RenderEffect
 import android.graphics.RenderNode
@@ -51,8 +52,13 @@ class GlassSwitchView(context: Context, appContext: AppContext) : ExpoView(conte
       field = next
       pending = null
       // The first value is where the thumb starts; later ones are where it springs to.
-      if (!attached) position.reset(if (next) 1f else 0f)
-      else if (!dragging) position.target(if (next) 1f else 0f, travelSpec)
+      if (!attached) {
+        position.reset(if (next) 1f else 0f)
+        tint.reset(if (next) 1f else 0f)
+      } else {
+        if (!dragging) position.target(if (next) 1f else 0f, travelSpec)
+        tint.target(if (next) 1f else 0f, travelSpec)
+      }
       kick()
     }
 
@@ -79,6 +85,9 @@ class GlassSwitchView(context: Context, appContext: AppContext) : ExpoView(conte
   private val position = GlassSpring(0.001f, 0.01f)
   private val press = GlassSpring(0.002f, 0.02f)
   private val lean = GlassSpring(0.002f, 0.02f)
+  // The track's colour follows the value, not the thumb: on iOS it stays grey while you drag and
+  // turns green when you let go.
+  private val tint = GlassSpring(0.001f, 0.01f)
 
   private var attached = false
   private var dragging = false
@@ -90,9 +99,12 @@ class GlassSwitchView(context: Context, appContext: AppContext) : ExpoView(conte
   private var lastFrame = 0L
 
   private val track = RectF()
+  private val lensHole = Path()
   private val thumb = RectF()
   private val trackPaint = Paint(Paint.ANTI_ALIAS_FLAG)
   private val thumbPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
+  // Nearly clear fill with a translucent shadow colour: the shadow keeps its own alpha.
+  private val lensShadowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.argb(1, 0, 0, 0) }
 
   private var trackNode: RenderNode? = null
   private var lensNode: RenderNode? = null
@@ -103,6 +115,7 @@ class GlassSwitchView(context: Context, appContext: AppContext) : ExpoView(conte
     pending = null
     if (wanted != value) {
       position.target(if (value) 1f else 0f, travelSpec)
+      tint.target(if (value) 1f else 0f, travelSpec)
       kick()
     }
   }
@@ -134,7 +147,8 @@ class GlassSwitchView(context: Context, appContext: AppContext) : ExpoView(conte
   private fun px(dp: Float) = dp * density
 
   private val offColor
-    get() = if (dark) Color.argb(82, 120, 120, 128) else Color.argb(41, 120, 120, 128)
+    // Light: measured #C5C5C7 over white on iOS 26.5. Dark: iOS's systemFill at the same weight.
+    get() = if (dark) Color.argb(120, 120, 120, 128) else Color.argb(110, 120, 120, 128)
 
   private val travel
     get() = px(metrics.trackWidth - metrics.thumbWidth) - 2f * inset
@@ -179,6 +193,7 @@ class GlassSwitchView(context: Context, appContext: AppContext) : ExpoView(conte
             },
           )
           pending = next
+          tint.target(if (next) 1f else 0f, travelSpec)
           onValueChange(mapOf("value" to next))
           removeCallbacks(revert)
           postDelayed(revert, RevertDelay)
@@ -209,6 +224,7 @@ class GlassSwitchView(context: Context, appContext: AppContext) : ExpoView(conte
     position.advance(seconds)
     press.advance(seconds)
     lean.advance(seconds)
+    tint.advance(seconds)
 
     val p = position.value.coerceIn(0f, 1f)
     val trackWidth = px(metrics.trackWidth)
@@ -216,7 +232,7 @@ class GlassSwitchView(context: Context, appContext: AppContext) : ExpoView(conte
     val left = (width - trackWidth) / 2f
     val top = (height - trackHeight) / 2f
     track.set(left, top, left + trackWidth, top + trackHeight)
-    trackPaint.color = blend(offColor, onColor, p)
+    trackPaint.color = blend(offColor, onColor, tint.value)
 
     // The thumb: rest size growing to the lens size with the press, widened in the drag direction.
     val grow = press.value.coerceIn(0f, 1.2f)
@@ -246,7 +262,9 @@ class GlassSwitchView(context: Context, appContext: AppContext) : ExpoView(conte
       runCatching { drawFlat(canvas, 0f) }
     }
 
-    if (!position.isSettled || !press.isSettled || !lean.isSettled) postInvalidateOnAnimation()
+    if (!position.isSettled || !press.isSettled || !lean.isSettled || !tint.isSettled) {
+      postInvalidateOnAnimation()
+    }
   }
 
   private fun drawTrack(canvas: Canvas) {
@@ -278,9 +296,25 @@ class GlassSwitchView(context: Context, appContext: AppContext) : ExpoView(conte
     drawTrack(recording)
     trackRecording.endRecording()
 
-    // The white thumb fades out as the lens fades in.
+    // The white thumb fades out as the lens fades in; the lens casts a soft shadow, as on iOS.
+    // The track is translucent, so under the lens it is left out: the lens draws it, magnified,
+    // and drawing it twice would darken it.
+    val holeRadius = thumb.height() / 2f
+    lensHole.rewind()
+    lensHole.addRoundRect(thumb, holeRadius, holeRadius, Path.Direction.CW)
+    val save = canvas.save()
+    if (lensAmount >= 0.99f) canvas.clipOutPath(lensHole)
     canvas.drawRenderNode(trackRecording)
+    canvas.restoreToCount(save)
     drawThumbOnly(canvas, lensAmount)
+    val lensRadius = thumb.height() / 2f
+    lensShadowPaint.setShadowLayer(
+      px(8f),
+      0f,
+      px(3f),
+      Color.argb(((if (dark) 90 else 45) * lensAmount).toInt(), 0, 0, 0),
+    )
+    canvas.drawRoundRect(thumb, lensRadius, lensRadius, lensShadowPaint)
 
     val shader = lens ?: RuntimeShader(GlassSwitchLensShader).also { lens = it }
     shader.setFloatUniform("center", thumb.centerX(), thumb.centerY())
@@ -288,9 +322,11 @@ class GlassSwitchView(context: Context, appContext: AppContext) : ExpoView(conte
     shader.setFloatUniform("radius", thumb.height() / 2f)
     shader.setFloatUniform("amount", lensAmount)
     shader.setFloatUniform("magnify", metrics.magnify)
-    shader.setFloatUniform("rimWidth", px(1.5f))
-    shader.setFloatUniform("rimColor", 1f, 1f, 1f, if (dark) 0.55f else 0.9f)
-    shader.setFloatUniform("frost", if (dark) 0.10f else 0.22f)
+    shader.setFloatUniform("bandWidth", px(4.5f))
+    shader.setFloatUniform("edgeWidth", px(1.2f))
+    shader.setFloatUniform("rimColor", 1f, 1f, 1f, if (dark) 0.6f else 0.95f)
+    shader.setFloatUniform("edgeDark", if (dark) 0.25f else 0.4f)
+    shader.setFloatUniform("frost", 0.04f)
 
     val node = lensNode ?: RenderNode("GlassSwitch.lens").also { lensNode = it }
     node.setPosition(0, 0, width, height)
