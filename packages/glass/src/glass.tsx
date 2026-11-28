@@ -21,6 +21,8 @@ import { useGlassScheme } from './scheme';
 
 export type GlassProps = PanelGlassProps;
 
+const IOS_HOLD = { light: 'rgba(255, 255, 255, 0.25)', dark: 'rgba(0, 0, 0, 0.45)' } as const;
+
 /**
  * How the Android material is mixed, for this package's own panels. A large panel needs more frost,
  * a gentler edge and a light tint to keep its text legible, as iOS 26's alerts are.
@@ -31,7 +33,7 @@ export interface GlassMaterial {
   /** How strongly the edge bends what is behind, as a multiple of the default. */
   refraction?: number;
   tint?: { light: string; dark: string };
-  tintOpacity?: number;
+  tintOpacity?: number | { light: number; dark: number };
 }
 
 interface NativeGlassProps extends ViewProps {
@@ -57,11 +59,16 @@ export function Glass(props: GlassProps) {
 /** `Glass` with a material for this package's own panels. Not exported from the package. */
 export function GlassSurface(props: GlassProps & { material?: GlassMaterial }) {
   const [failed, setFailed] = useState(false);
+  const scheme = useGlassScheme();
   if (Platform.OS === 'android' && NativeGlass && nativeGlassAvailable && !failed) {
     return <AndroidGlass {...props} onGlassUnavailable={() => setFailed(true)} />;
   }
   const { material: _material, ...panel } = props;
-  return <PanelUIGlass {...panel} />;
+  // Apple's glass adapts to what's behind it: over a bright photo it turns light even in dark mode,
+  // and Apple's own symbols flip to stay readable. Text drawn here can't flip, so the glass is held
+  // to the theme with a light tint (measured on iOS 26.5 over the demo photo, 29 Nov 2026).
+  const tint = panel.tint ?? (Platform.OS === 'ios' ? IOS_HOLD[scheme] : undefined);
+  return <PanelUIGlass {...panel} tint={tint} />;
 }
 
 function AndroidGlass({
@@ -94,7 +101,8 @@ function AndroidGlass({
   };
   if (material?.tint) {
     triggerConfig.tintColor = material.tint[scheme];
-    triggerConfig.tintOpacity = material.tintOpacity ?? 0.5;
+    const opacity = material.tintOpacity ?? 0.5;
+    triggerConfig.tintOpacity = typeof opacity === 'number' ? opacity : opacity[scheme];
   } else if (tint) {
     triggerConfig.tintColor = tint;
     triggerConfig.tintOpacity = 0.35;
@@ -104,9 +112,10 @@ function AndroidGlass({
     triggerConfig.tintColor = '#FFFFFF';
     triggerConfig.tintOpacity = 0.42;
   } else if (scheme === 'dark') {
-    // iOS's regular glass in dark mode is near-black, not grey.
+    // iOS's regular glass in dark mode is near-black, not grey: over the demo photo it reads 57
+    // (card) and 63 (search field); at 0.45 the engine gave 79 and 89.
     triggerConfig.tintColor = '#000000';
-    triggerConfig.tintOpacity = 0.45;
+    triggerConfig.tintOpacity = 0.6;
   }
 
   return (

@@ -19,6 +19,7 @@ interface SwiftUI {
   tag: (value: string) => unknown;
   labelStyle: (style: 'iconOnly' | 'titleAndIcon') => unknown;
   tint: (color: string) => unknown;
+  buttonBorderShape: (shape: 'circle' | 'capsule') => unknown;
 }
 
 let loaded: SwiftUI | null | undefined;
@@ -49,6 +50,7 @@ export function swiftUI(): SwiftUI | null {
       tag: mods.tag,
       labelStyle: mods.labelStyle,
       tint: mods.tint,
+      buttonBorderShape: mods.buttonBorderShape,
     };
     loaded = Object.values(parts).every(Boolean) ? (parts as SwiftUI) : null;
   } catch {

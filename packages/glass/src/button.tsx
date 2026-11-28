@@ -95,6 +95,9 @@ export function GlassButton({ ref, ...props }: PanelButtonProps & { ref?: Ref<Vi
     if (props.variant === 'destructive' && typeof props.children === 'string') {
       return <IosDestructiveButton {...props} />;
     }
+    // An icon button with an SF Symbol: Apple draws the symbol, so it flips light or dark with the
+    // glass under it (a React icon keeps the theme's colour and can vanish on adaptive glass).
+    if (props.size === 'icon' && props.systemImage) return <IosSymbolButton {...props} />;
     return <PanelUIButton ref={ref} {...props} native glass />;
   }
   if (NativeGlass && nativeGlassAvailable && !glassFailed) {
@@ -127,6 +130,36 @@ function IosDestructiveButton({ children, size = 'md', disabled, onPress }: Pane
           ui.buttonStyle('glassProminent'),
           ui.tint(PROMINENT_TINT.destructive[scheme]),
           ui.controlSize(IOS_CONTROL_SIZE[size]),
+          ...(disabled ? [ui.disabled(true)] : []),
+        ]}
+      />
+    </Host>
+  );
+}
+
+/** Apple's round glass icon button, drawing an SF Symbol. */
+function IosSymbolButton({
+  systemImage,
+  variant,
+  disabled,
+  onPress,
+  accessibilityLabel,
+}: PanelButtonProps) {
+  const ui = swiftUI();
+  if (!ui || !systemImage) return null;
+  const { Host, Button: SwiftButton } = ui;
+  const prominent = variant === 'primary' || variant === 'destructive';
+  return (
+    <Host matchContents>
+      <SwiftButton
+        label={accessibilityLabel ?? ''}
+        systemImage={systemImage}
+        onPress={() => onPress?.(undefined as never)}
+        modifiers={[
+          ui.buttonStyle(prominent ? 'glassProminent' : 'glass'),
+          ui.buttonBorderShape('circle'),
+          ui.labelStyle('iconOnly'),
+          ui.controlSize('large'),
           ...(disabled ? [ui.disabled(true)] : []),
         ]}
       />

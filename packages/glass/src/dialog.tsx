@@ -66,7 +66,8 @@ const ALERT = {
   padTop: 21,
   padBottom: 16,
   padX: 16,
-  textInset: 16,
+  // Text starts 30pt in from the panel's edge (16 + 14), measured against Apple's wrapping.
+  textInset: 14,
   titleSize: 17,
   messageSize: 15,
   titleGap: 4,
@@ -78,19 +79,20 @@ const ALERT = {
 const COLORS = {
   light: {
     title: '#000000',
-    // Measured: #6A6A6B on the panel, darker than iOS's usual secondary label.
-    message: 'rgba(60, 60, 67, 0.74)',
-    action: 'rgba(118, 118, 128, 0.2)',
-    actionPressed: 'rgba(118, 118, 128, 0.34)',
+    // All measured against Apple's alert on iOS 26.5 (light: message #686869, buttons #CFCFCE).
+    message: 'rgba(58, 58, 60, 0.75)',
+    action: 'rgba(118, 118, 118, 0.24)',
+    actionPressed: 'rgba(118, 118, 118, 0.38)',
     label: '#000000',
     destructive: '#FF383C',
     dim: 'rgba(0, 0, 0, 0.2)',
   },
   dark: {
-    title: '#FFFFFF',
-    message: 'rgba(235, 235, 245, 0.74)',
-    action: 'rgba(118, 118, 128, 0.32)',
-    actionPressed: 'rgba(118, 118, 128, 0.48)',
+    // Dark: title #F3F3F3, message #A3A3A3, buttons #313131 on a #242425 panel.
+    title: 'rgba(255, 255, 255, 0.95)',
+    message: 'rgba(235, 235, 235, 0.66)',
+    action: 'rgba(118, 118, 118, 0.27)',
+    actionPressed: 'rgba(118, 118, 118, 0.38)',
     label: '#FFFFFF',
     destructive: '#FF4245',
     dim: 'rgba(0, 0, 0, 0.48)',
@@ -102,7 +104,9 @@ const PANEL_MATERIAL = {
   blur: 3.5,
   refraction: 0.35,
   tint: { light: '#FFFFFF', dark: '#1C1C1E' },
-  tintOpacity: 0.75,
+  // Apple's alert stays near-white over a bright, saturated backdrop; at 0.75 the colours behind
+  // still showed through the light panel. Dark was already right.
+  tintOpacity: { light: 0.9, dark: 0.75 },
 };
 
 interface OpenState {
@@ -236,7 +240,9 @@ function DialogContent({ glass = false, className, children, ...props }: DialogC
     );
   }
   return (
-    <GlassAlert state={state} dismissible={props.dismissible ?? true}>
+    // Apple's alert stays open on a tap outside (checked on iOS 26.5), so the glass one does too
+    // unless `dismissible` says otherwise. Back still closes it on Android.
+    <GlassAlert state={state} dismissible={props.dismissible ?? false}>
       {children}
     </GlassAlert>
   );
@@ -267,15 +273,15 @@ function GlassAlert({
     fade.value = withTiming(1, timing);
   }, [state.open, scale, fade]);
 
-  // Back closes it on Android, when a tap outside would.
+  // Back closes it on Android, as every Android dialog does.
   useEffect(() => {
-    if (!state.open || !dismissible) return;
+    if (!state.open) return;
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
       state.setOpen(false);
       return true;
     });
     return () => subscription.remove();
-  }, [state.open, dismissible, state]);
+  }, [state.open, state]);
 
   const dimStyle = useAnimatedStyle(() => ({ opacity: fade.value }));
   // iOS: scale only, since Apple's material never renders if it starts transparent.

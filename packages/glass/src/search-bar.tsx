@@ -10,7 +10,9 @@ import {
   type SearchBarProps as PanelSearchBarProps,
   SearchBar as PanelUISearchBar,
 } from 'panelui-native/components/search-bar';
+import { SearchIcon } from 'panelui-native/icons';
 import { StyleSheet } from 'react-native';
+import { useCSSVariable } from 'uniwind';
 import { Glass } from './glass';
 import { warnOnce } from './warn';
 
@@ -27,6 +29,11 @@ function SearchBarRoot({ glass = false, ...props }: SearchBarProps) {
   ) {
     warnOnce('SearchBar glass draws the field alone: `panel` and `cancel` are not drawn.');
   }
+  return <GlassSearchBar {...props} />;
+}
+
+function GlassSearchBar(props: PanelSearchBarProps) {
+  const foreground = useCSSVariable('--color-foreground');
   return (
     <Glass radius={999} fallbackClassName="bg-transparent" style={styles.capsule}>
       <PanelUISearchBar
@@ -34,6 +41,16 @@ function SearchBarRoot({ glass = false, ...props }: SearchBarProps) {
         shape="pill"
         panel="never"
         cancel="never"
+        // Apple's search field has a bold, full-strength magnifier, not a thin grey one.
+        icon={
+          props.icon ?? (
+            <SearchIcon
+              size={18}
+              strokeWidth={2.6}
+              color={typeof foreground === 'string' ? foreground : undefined}
+            />
+          )
+        }
         // The glass is the field's surface.
         className={`border-transparent bg-transparent ${props.className ?? ''}`}
       />

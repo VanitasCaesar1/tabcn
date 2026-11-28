@@ -61,6 +61,7 @@ function load(
         tag: (v: string) => `tag:${v}`,
         labelStyle: (v: string) => `labelStyle:${v}`,
         tint: (v: string) => `tint:${v}`,
+        buttonBorderShape: (v: string) => `shape:${v}`,
       }),
       { virtual: true },
     );

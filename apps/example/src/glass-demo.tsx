@@ -82,6 +82,7 @@ export function GlassDemo() {
                 variant="secondary"
                 size="icon"
                 accessibilityLabel="Back"
+                systemImage="chevron.left"
                 onPress={() => router.back()}
               >
                 <ChevronLeftIcon size={22} />
@@ -93,11 +94,18 @@ export function GlassDemo() {
                 variant="secondary"
                 size="icon"
                 accessibilityLabel={liked ? 'Unlike' : 'Like'}
+                systemImage={liked ? 'heart.fill' : 'heart'}
                 onPress={() => setLiked((value) => !value)}
               >
                 <HeartIcon size={20} />
               </Button>
-              <Button glass variant="secondary" size="icon" accessibilityLabel="Save">
+              <Button
+                glass
+                variant="secondary"
+                size="icon"
+                accessibilityLabel="Save"
+                systemImage="bookmark"
+              >
                 <BookmarkIcon size={20} />
               </Button>
             </View>

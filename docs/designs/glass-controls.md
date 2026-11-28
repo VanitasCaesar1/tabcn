@@ -439,6 +439,29 @@ were then compared with Apple's own on the iOS 26.5 simulator.
 -   **Not checked:** dark mode for the dialog and card against Apple's, and hue over a coloured
     backdrop (the demo's photos are greyscale).
 
+## Dialog, search field and card: second pass against Apple's (29 Nov 2026)
+
+Light and dark, iOS 26.5 simulator and Android 16 emulator, with a temporary harness (Apple's alert
+with two and three buttons, ours with three and a long message, a glass card over a colour gradient).
+
+-   **Dialog behaviour:** Apple's alert stays open on a tap outside, so the glass dialog does too
+    (`dismissible` defaults to false); Back still closes it on Android. Three or more actions stack,
+    in Apple's order; a long message wraps at the same words as Apple's.
+-   **Dialog colours,** Apple then ours after tuning: light buttons 207/207, message 104/101; dark
+    buttons 49/~49, message 163/~163, title 243/243. Text inset 30 pt. Android's light panel is now
+    90% white so a saturated backdrop doesn't show through, as Apple's doesn't.
+-   **Search field:** Apple's (Maps) has a bold, full-strength magnifier and 17 pt-sized placeholder;
+    ours matched the text size and now draws the magnifier at 2.6 stroke in the foreground colour.
+-   **Adaptive glass on iOS:** Apple's material turns light over a bright backdrop even in dark mode,
+    and Apple's own symbols flip dark to stay readable. React text and icons can't flip, so they
+    vanished (white on light glass). Fixes: `Glass` on iOS holds the theme with a light tint (white
+    25% / black 45%), and a glass icon `Button` with `systemImage` is drawn as Apple's own symbol
+    button, which flips like Apple's. Android doesn't copy the flip: its glass stays dark in dark mode.
+-   **Card over colour:** both platforms keep the hue (pastel in light, darkened in dark). Android
+    dark glass is now tinted black at 60%: card 57 vs Apple's 57, search field 64 vs 63.
+-   **Not checked:** dynamic type, VoiceOver/TalkBack inside the glass dialog, the dialog's exit
+    motion against Apple's.
+
 ## Non-Functional Requirements
 
 -   **Performance:** Goal 3's numbers, measured with `dumpsys gfxinfo` on the emulator during
