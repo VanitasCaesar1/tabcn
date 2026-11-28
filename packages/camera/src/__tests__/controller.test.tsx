@@ -1,7 +1,8 @@
 import { act, renderHook } from '@testing-library/react-native';
+import { isCameraActive } from '../controller/lifecycle';
 import { useCameraController } from '../controller/use-camera-controller';
 import { createDemoEngine } from '../engine/demo';
-import type { CameraEngine, EngineSession, Shot } from '../engine/types';
+import type { CameraDeviceInfo, CameraEngine, EngineSession, Shot } from '../engine/types';
 
 const shot: Shot = { kind: 'photo', uri: 'file:///a.jpg', width: 3, height: 4, timestamp: 1 };
 
@@ -192,5 +193,80 @@ describe('useCameraController', () => {
     );
     expect(result.current.state.name).toBe('idle');
     expect(result.current.active).toBe(false);
+  });
+
+  it('ignores setMode during a countdown and keeps the mode', async () => {
+    jest.useFakeTimers();
+    const { result } = await renderHook(() => useCameraController({ engine: createDemoEngine() }));
+    await act(() => result.current.actions.setTimer(3));
+    await act(async () => result.current.actions.capture());
+    expect(result.current.state.name).toBe('timer.counting');
+    await act(() => result.current.actions.setMode('video'));
+    expect(result.current.state.name).toBe('timer.counting');
+    expect(result.current.mode).toBe('photo');
+    await act(() => result.current.actions.cancelTimer());
+    expect(result.current.mode).toBe('photo');
+    jest.useRealTimers();
+  });
+
+  it('cancels the recorder when a recording fails, so the next start is free', async () => {
+    const cancelRecording = jest.fn(async () => {});
+    let fire!: (error: Error) => void;
+    const { result } = await renderHook(() =>
+      useCameraController({
+        engine: fakeEngine({
+          startRecording: async () => {},
+          cancelRecording,
+          onRecordingError: (listener) => {
+            fire = listener;
+            return () => {};
+          },
+        }),
+      }),
+    );
+    await act(async () => result.current.actions.startRecording());
+    expect(result.current.recording).toBe(true);
+    await act(async () => fire(new Error('disk full')));
+    expect(result.current.state.name).toBe('error');
+    expect(cancelRecording).toHaveBeenCalled();
+    await act(() => result.current.actions.recover());
+    expect(result.current.state.name).toBe('photo.ready');
+  });
+
+  it('shows a restricted camera as its own state', async () => {
+    const demo = createDemoEngine();
+    const { result } = await renderHook(() =>
+      useCameraController({
+        engine: { ...demo, permission: (kind) => (kind === 'camera' ? 'restricted' : 'granted') },
+      }),
+    );
+    expect(result.current.permissions.camera).toBe('restricted');
+    expect(result.current.state.name).toBe('idle');
+  });
+
+  it('leaves idle when the devices arrive after the first render', async () => {
+    const demo = createDemoEngine();
+    let devices: CameraDeviceInfo[] = [];
+    let notify = () => {};
+    const engine: CameraEngine = {
+      ...demo,
+      devices: () => devices,
+      onDevicesChanged: (listener) => {
+        notify = listener;
+        return () => {};
+      },
+    };
+    const { result } = await renderHook(() => useCameraController({ engine }));
+    expect(result.current.state.name).toBe('idle');
+    devices = demo.devices();
+    await act(async () => notify());
+    expect(result.current.state.name).toBe('photo.ready');
+  });
+
+  it('keeps the session running while the app is inactive', () => {
+    expect(isCameraActive({ focused: true, appState: 'inactive', unmounting: false })).toBe(true);
+    expect(isCameraActive({ focused: true, appState: 'background', unmounting: false })).toBe(
+      false,
+    );
   });
 });

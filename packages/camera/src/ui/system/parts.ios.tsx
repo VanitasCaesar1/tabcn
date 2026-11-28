@@ -66,6 +66,7 @@ export function GlassCircle({
           mods.buttonBorderShape('circle'),
           mods.controlSize('large'),
           mods.accessibilityLabel(label),
+          ...(hidden ? [mods.accessibilityHidden(true)] : []),
           ...(disabled ? [mods.disabled(true)] : []),
         ]}
       >

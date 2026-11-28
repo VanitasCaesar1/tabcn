@@ -10,6 +10,13 @@ import { haptic } from './optional';
 
 const SWIPE_PT = 60;
 const LOCK_MS = 500;
+const EXPOSURE_RANGE_EV = 2;
+
+/** Where the pills' band is measured from: the frame's bottom, or the view's if no frame is known. */
+function edge(viewHeight: number, frame: number): number {
+  'worklet';
+  return frame > 0 ? Math.min(frame, viewHeight) : viewHeight;
+}
 const SETTLE_MS = 250;
 
 export interface PreviewGesturesProps {
@@ -23,6 +30,11 @@ export interface PreviewGesturesProps {
    * and a tap on a pill must not also move the focus.
    */
   ignoreBottom?: number;
+  /**
+   * The visible preview frame's height, when it is shorter than this view (a letterboxed photo
+   * frame, aligned to the top). The `ignoreBottom` band is measured from the frame's bottom.
+   */
+  frameHeight?: number;
   /** Replaces the tap-to-focus: the tray is open and a tap closes it. */
   onTap?: () => void;
   children: ReactNode;
@@ -42,6 +54,7 @@ export function PreviewGestures({
   onSwipeDown,
   onTap,
   ignoreBottom = 0,
+  frameHeight = 0,
   children,
 }: PreviewGesturesProps) {
   const { zoom, exposure, device, focusTarget } = controller;
@@ -51,6 +64,10 @@ export function PreviewGestures({
   useEffect(() => {
     band.value = ignoreBottom;
   }, [band, ignoreBottom]);
+  const frameBottom = useSharedValue(frameHeight);
+  useEffect(() => {
+    frameBottom.value = frameHeight;
+  }, [frameBottom, frameHeight]);
   const pinchStart = useSharedValue(1);
   const panMode = useSharedValue(0);
   const exposureStart = useSharedValue(0);
@@ -80,6 +97,9 @@ export function PreviewGestures({
   const pinchMax = device ? maxPinchZoom(device) : 1;
   const minEv = device?.minExposureBias ?? 0;
   const maxEv = device?.maxExposureBias ?? 0;
+  // The same window as the sliders: at most +-2 EV, within what the device allows.
+  const loEv = Math.max(-EXPOSURE_RANGE_EV, minEv);
+  const hiEv = Math.min(EXPOSURE_RANGE_EV, maxEv);
 
   const gesture = useMemo(() => {
     const pinch = Gesture.Pinch()
@@ -115,7 +135,7 @@ export function PreviewGestures({
         'worklet';
         if (panMode.value !== 1) return;
         const ev = exposureStart.value - e.translationY * exposurePerPoint(minEv, maxEv);
-        exposure.value = clampZoom(ev, minEv, maxEv);
+        exposure.value = clampZoom(ev, loEv, hiEv);
         // Keep the slider open while the finger is down.
         if (exposureUntil.value - Date.now() < EXPOSURE_WINDOW_MS - 1000) {
           exposureUntil.value = Date.now() + EXPOSURE_WINDOW_MS;
@@ -138,7 +158,7 @@ export function PreviewGestures({
       .minDuration(LOCK_MS)
       .onStart((e) => {
         'worklet';
-        if (e.y > height.value - band.value) return;
+        if (e.y > edge(height.value, frameBottom.value) - band.value) return;
         runOnJS(lock)({ x: e.x, y: e.y });
         runOnJS(haptic.medium)();
       });
@@ -147,7 +167,8 @@ export function PreviewGestures({
       .maxDistance(10)
       .onEnd((e, success) => {
         'worklet';
-        if (success && e.y <= height.value - band.value) runOnJS(focus)({ x: e.x, y: e.y });
+        if (success && e.y <= edge(height.value, frameBottom.value) - band.value)
+          runOnJS(focus)({ x: e.x, y: e.y });
       });
 
     return Gesture.Simultaneous(pinch, Gesture.Race(pan, hold, tap));
@@ -163,6 +184,9 @@ export function PreviewGestures({
     pinchMax,
     minEv,
     maxEv,
+    loEv,
+    hiEv,
+    frameBottom,
     focus,
     lock,
     swipeMode,

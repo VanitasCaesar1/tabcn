@@ -34,8 +34,8 @@ const NEXT_ASPECT = { '4:3': '16:9', '16:9': '1:1', '1:1': '4:3' } as const;
 const GLYPH = 30;
 
 /** FLASH, TIMER, EXPOSURE, ASPECT, GRID, LEVEL and FORMAT: tapping one cycles its value. */
-export function builtIns(controller: CameraController): Cell[] {
-  const { settings, actions, exposure } = controller;
+export function builtIns(controller: CameraController, exposureActive: boolean): Cell[] {
+  const { settings, actions } = controller;
   const { flash, timer, aspect, grid, level } = settings;
   const on = (yes: boolean) => (yes ? YELLOW : '#fff');
   return [
@@ -62,7 +62,7 @@ export function builtIns(controller: CameraController): Cell[] {
       key: 'exposure',
       label: 'Exposure',
       hint: 'Adjust exposure',
-      glyph: <Glyph name="exposure" size={GLYPH} color={on(exposure.value !== 0)} />,
+      glyph: <Glyph name="exposure" size={GLYPH} color={on(exposureActive)} />,
       slider: true,
     },
     {

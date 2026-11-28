@@ -82,7 +82,7 @@ export interface FocusRequest {
   adaptiveness: 'continuous' | 'locked';
 }
 
-export type PermissionState = 'granted' | 'denied' | 'undetermined';
+export type PermissionState = 'granted' | 'denied' | 'restricted' | 'undetermined';
 
 /**
  * The imperative half of an engine: what the shutter and the buttons call. One session belongs to
@@ -97,8 +97,13 @@ export interface EngineSession {
   stopRecording(): Promise<Shot>;
   pauseRecording(): Promise<void>;
   resumeRecording(): Promise<void>;
-  /** Discards the recording and its file. */
+  /**
+   * Discards the recording and its file. A recording that is still starting is stopped as soon as
+   * it has started.
+   */
   cancelRecording(): Promise<void>;
+  /** The recorder failed on its own (disk full, interruption). Returns the unsubscribe. */
+  onRecordingError?(listener: (error: Error) => void): () => void;
   focus(request: FocusRequest): Promise<void>;
   /** Clears an AE/AF lock and goes back to continuous focus. */
   resetFocus(): Promise<void>;
@@ -131,6 +136,8 @@ export interface CameraEngine {
   id: EngineId;
   /** Cameras this phone has. Empty when there is none. */
   devices(): CameraDeviceInfo[];
+  /** Calls `listener` when the list of cameras changes, or first arrives. Returns the unsubscribe. */
+  onDevicesChanged?(listener: () => void): () => void;
   createSession(): EngineSession;
   Preview: ComponentType<PreviewProps>;
   /** Asks the system for the camera, or the microphone. Resolves whether it is now allowed. */

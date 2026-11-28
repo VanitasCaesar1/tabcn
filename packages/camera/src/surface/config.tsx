@@ -1,4 +1,4 @@
-import { createContext, type ReactNode, use, useEffect, useMemo, useState } from 'react';
+import { createContext, type ReactNode, use, useMemo, useSyncExternalStore } from 'react';
 import { AccessibilityInfo, Platform } from 'react-native';
 import type { DemoSource } from '../engine/demo';
 import type { EnginePreference } from '../engine/types';
@@ -78,20 +78,51 @@ export function reportGlassFailure() {
   glassFailed = true;
 }
 
+// One shared store for Reduce Transparency: one listener however many surfaces ask, and the value
+// is fetched when this module loads, so by the time a camera opens it is almost always known and
+// the first render does not guess "off" and then remount to the fill.
+let reduceTransparency: boolean | null = null;
+const reduceListeners = new Set<() => void>();
+let reduceSubscription: { remove: () => void } | null = null;
+
+function setReduceTransparency(value: boolean) {
+  if (value === reduceTransparency) return;
+  reduceTransparency = value;
+  for (const listener of reduceListeners) listener();
+}
+
+function refreshReduceTransparency() {
+  AccessibilityInfo.isReduceTransparencyEnabled().then(setReduceTransparency, () => {});
+}
+
+if (Platform.OS === 'ios') refreshReduceTransparency();
+
+function subscribeReduceTransparency(listener: () => void) {
+  if (Platform.OS !== 'ios') return () => {};
+  reduceListeners.add(listener);
+  if (reduceListeners.size === 1) {
+    reduceSubscription = AccessibilityInfo.addEventListener(
+      'reduceTransparencyChanged',
+      setReduceTransparency,
+    );
+    refreshReduceTransparency();
+  }
+  return () => {
+    reduceListeners.delete(listener);
+    if (reduceListeners.size === 0) {
+      reduceSubscription?.remove();
+      reduceSubscription = null;
+    }
+  };
+}
+
 /** Whether the system's Reduce Transparency setting is on, kept up to date. iOS only. */
 export function useReduceTransparency(): boolean {
-  const [on, setOn] = useState(false);
-  useEffect(() => {
-    if (Platform.OS !== 'ios') return;
-    let alive = true;
-    AccessibilityInfo.isReduceTransparencyEnabled().then((value) => alive && setOn(value));
-    const subscription = AccessibilityInfo.addEventListener('reduceTransparencyChanged', setOn);
-    return () => {
-      alive = false;
-      subscription.remove();
-    };
-  }, []);
-  return on;
+  return useSyncExternalStore(
+    subscribeReduceTransparency,
+    () => reduceTransparency ?? false,
+    () => false,
+  );
 }
 
 /**

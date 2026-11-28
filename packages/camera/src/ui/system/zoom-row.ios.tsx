@@ -71,6 +71,7 @@ export function SystemZoomRow({ controller }: SystemZoomRowProps) {
                   modifiers={[
                     mods.buttonStyle('plain'),
                     mods.accessibilityLabel(`${stop.label} times zoom`),
+                    ...(on ? [mods.accessibilityAddTraits(['isSelected'])] : []),
                   ]}
                 >
                   <ui.Text
@@ -79,12 +80,14 @@ export function SystemZoomRow({ controller }: SystemZoomRowProps) {
                       mods.foregroundStyle(on ? YELLOW : WHITE),
                       // A soft shadow keeps bare numbers readable over a bright scene, as Apple's.
                       mods.shadow({ radius: 3, y: 0.5, color: 'rgba(0,0,0,0.55)' }),
-                      mods.frame({ width: PILL, height: PILL }),
+                      // Grows past the circle for "10.5×" instead of truncating it.
+                      mods.frame({ minWidth: PILL }),
+                      mods.frame({ height: PILL }),
                       ...(on
                         ? [
                             mods.glassEffect({
                               glass: { variant: 'regular', tint: 'rgba(0,0,0,0.45)' },
-                              shape: 'circle',
+                              shape: 'capsule',
                             }),
                             mods.glassEffectId('zoom-selected', namespace),
                           ]

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AppState } from 'react-native';
 import { Easing, type SharedValue, useSharedValue, withTiming } from 'react-native-reanimated';
 import { resolveEngine } from '../engine/resolve';
 import {
@@ -86,7 +87,23 @@ export function useCameraController(options: UseCameraControllerOptions = {}) {
   const [live, setLive] = useState<Record<string, LiveDevice>>({});
   const [permissionTick, setPermissionTick] = useState(0);
 
-  const devices = useMemo(() => engine.devices(), [engine]);
+  // VisionCamera loads its device list after the first render; the engine says when it arrives.
+  const [devicesTick, setDevicesTick] = useState(0);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `devicesTick` re-reads the engine's list.
+  const devices = useMemo(() => engine.devices(), [engine, devicesTick]);
+  const devicesKey = devices.map((d) => d.id).join(',');
+  const devicesKeyRef = useRef(devicesKey);
+  devicesKeyRef.current = devicesKey;
+  useEffect(() => {
+    const unsubscribe = engine.onDevicesChanged?.(() => setDevicesTick((t) => t + 1));
+    // The list may have arrived between the first render and this subscription.
+    const now = engine
+      .devices()
+      .map((d) => d.id)
+      .join(',');
+    if (now !== devicesKeyRef.current) setDevicesTick((t) => t + 1);
+    return unsubscribe;
+  }, [engine]);
   const baseDevice = devices.find((d) => d.position === position) ?? devices[0];
   const device = useMemo(
     () => (baseDevice ? { ...baseDevice, ...live[baseDevice.id] } : undefined),
@@ -103,6 +120,13 @@ export function useCameraController(options: UseCameraControllerOptions = {}) {
     () => ({ camera: engine.permission('camera'), microphone: engine.permission('microphone') }),
     [engine, permissionTick],
   );
+  // Coming back from Settings: the user may have changed an answer there.
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (next) => {
+      if (next === 'active') setPermissionTick((t) => t + 1);
+    });
+    return () => subscription.remove();
+  }, []);
   const active = useCameraActive({ focused: options.focused, unmounting });
   const cameraAllowed = permissions.camera === 'granted';
 
@@ -116,28 +140,47 @@ export function useCameraController(options: UseCameraControllerOptions = {}) {
     }
   }, [active, cameraAllowed, device, mode, send, session]);
 
-  // A cancelled recording or a vanished view must not leave a recorder running.
-  useEffect(
-    () => () => {
-      void session.cancelRecording().catch(() => {});
-    },
-    [session],
-  );
-
-  // The microphone is asked for on the first visit to Video, not before.
+  // A cancelled recording or a vanished view must not leave a recorder running, and a shot that
+  // arrives after the view is gone is dropped.
+  const alive = useRef(true);
   useEffect(() => {
-    if (mode === 'video' && permissions.microphone === 'undetermined' && cameraAllowed) {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+      void session.cancelRecording().catch(() => {});
+    };
+  }, [session]);
+
+  // The microphone is asked for once the camera is up and a recording is possible (Video, or a
+  // held shutter in Photo), so a first clip is never silent and the prompt never lands mid-recording.
+  const askedMicrophone = useRef(false);
+  useEffect(() => {
+    const canRecord = modes.includes('video') || modes.includes('photo');
+    if (
+      canRecord &&
+      active &&
+      device &&
+      cameraAllowed &&
+      permissions.microphone === 'undetermined' &&
+      !askedMicrophone.current
+    ) {
+      askedMicrophone.current = true;
       void engine.requestPermission('microphone').then(() => setPermissionTick((t) => t + 1));
     }
-  }, [mode, permissions.microphone, cameraAllowed, engine]);
+  }, [modes, active, device, permissions.microphone, cameraAllowed, engine]);
 
   const fail = useCallback(
     (error: unknown) => {
+      // A failed state must not leave a recorder behind: the next start would find it busy.
+      if (isRecording(stateRef.current)) void session.cancelRecording().catch(() => {});
       const reason = error instanceof CameraError ? error.code : 'session-error';
       send({ type: 'fail', reason });
     },
-    [send],
+    [send, session],
   );
+
+  // The recorder failing by itself (disk full, interruption) ends the recording.
+  useEffect(() => session.onRecordingError?.(fail), [session, fail]);
 
   const deliver = useCallback(
     (shot: Shot) => {
@@ -156,6 +199,8 @@ export function useCameraController(options: UseCameraControllerOptions = {}) {
     const { flash, flow: flowNow, onWillCapture } = optionsRef.current;
     try {
       const shot = await session.takePhoto({ flash, onWillCapture });
+      // The screen went away, or stopped, while the shutter was busy.
+      if (!alive.current || stateRef.current.name !== 'photo.capturing') return;
       send({ type: 'captured', shot, single: flowNow === 'single' });
       deliver(shot);
     } catch (error) {
@@ -197,7 +242,8 @@ export function useCameraController(options: UseCameraControllerOptions = {}) {
     try {
       await started;
     } catch (error) {
-      fail(error);
+      // A start that failed after a stop or cancel has nothing left to fail.
+      if (isRecording(stateRef.current)) fail(error);
     }
   }, [send, session, fail]);
 
@@ -207,6 +253,7 @@ export function useCameraController(options: UseCameraControllerOptions = {}) {
       await starting.current;
       if (!isRecording(stateRef.current)) return;
       const shot = await session.stopRecording();
+      if (!alive.current) return;
       send({ type: 'recorded', shot, single: optionsRef.current.flow === 'single' });
       deliver(shot);
     } catch (error) {
@@ -218,9 +265,11 @@ export function useCameraController(options: UseCameraControllerOptions = {}) {
   const captureStill = useCallback(async () => {
     if (!isRecording(stateRef.current)) return;
     try {
-      deliver(
-        await session.takePhoto({ flash: 'off', onWillCapture: optionsRef.current.onWillCapture }),
-      );
+      const still = await session.takePhoto({
+        flash: 'off',
+        onWillCapture: optionsRef.current.onWillCapture,
+      });
+      if (alive.current && isRecording(stateRef.current)) deliver(still);
     } catch {
       // A missed still must not end the recording.
     }
@@ -239,7 +288,9 @@ export function useCameraController(options: UseCameraControllerOptions = {}) {
 
   const setMode = useCallback(
     (next: CameraMode) => {
-      if (!modes.includes(next) || isRecording(stateRef.current)) return;
+      // Only a camera that is ready changes mode: not mid-countdown, capture or recording.
+      const current = stateRef.current.name;
+      if (!modes.includes(next) || (current !== 'photo.ready' && current !== 'video.ready')) return;
       setModeState(next);
       send({ type: 'setMode', mode: next });
     },
@@ -361,6 +412,12 @@ export function useCameraController(options: UseCameraControllerOptions = {}) {
     ],
   );
 
+  // The audio track is part of the video output: changing it rebuilds the output, so it holds
+  // its value while a recording runs.
+  const audioRef = useRef(false);
+  if (!isRecording(state)) audioRef.current = permissions.microphone === 'granted';
+  const audioNow = audioRef.current;
+
   /** Everything `engine.Preview` takes, ready to spread: `<controller.engine.Preview {...controller.previewProps} />`. */
   const previewProps: PreviewProps | undefined = device
     ? {
@@ -369,9 +426,9 @@ export function useCameraController(options: UseCameraControllerOptions = {}) {
         active,
         zoom,
         exposure,
-        torch: isRecording(state) && settings.flash !== 'off',
-        quality: 'speed',
-        audio: permissions.microphone === 'granted',
+        torch: isRecording(state) && settings.flash !== 'off' && !!device.hasTorch,
+        quality: device.supportsSpeedQuality ? 'speed' : 'balanced',
+        audio: audioNow,
         fit: 'cover',
         onUIRotation,
         onLive,

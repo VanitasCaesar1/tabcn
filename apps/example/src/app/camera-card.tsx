@@ -47,7 +47,12 @@ export default function CameraCardScreen() {
   }, []);
   const composer = useRef<ComponentRef<typeof View>>(null);
   const menu = useRef<ComponentRef<typeof View>>(null);
-  const composerAt = useRef<CameraCardFrame | null>(null);
+  // Where the composer was last measured, and the bottom padding it had then: the composer rides
+  // on the keyboard, so a later keyboard change moves it by the padding's difference.
+  const [composerAt, setComposerAt] = useState<{ frame: CameraCardFrame; pad: number } | null>(
+    null,
+  );
+  const composerPad = keyboard > 0 ? keyboard + 8 : Math.max(insets.bottom, 8);
   const [from, setFrom] = useState<CameraCardFrame | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [open, setOpen] = useState(false);
@@ -59,9 +64,15 @@ export default function CameraCardScreen() {
     transform: [{ scale: 0.96 + 0.04 * menuShown.value }],
   }));
 
+  const measureComposer = () => {
+    composer.current?.measureInWindow((x, y, width, height) =>
+      setComposerAt({ frame: { x, y, width, height }, pad: composerPad }),
+    );
+  };
+
   const openCamera = () => {
     composer.current?.measureInWindow((cx, cy, cw, ch) => {
-      composerAt.current = { x: cx, y: cy, width: cw, height: ch };
+      setComposerAt({ frame: { x: cx, y: cy, width: cw, height: ch }, pad: composerPad });
       menu.current?.measureInWindow((x, y, width, height) => {
         setFrom({ x, y, width, height });
         setFlying(false);
@@ -81,7 +92,10 @@ export default function CameraCardScreen() {
   };
 
   const taken = shot !== null || flying;
-  const at = composerAt.current;
+  const at = composerAt && {
+    ...composerAt.frame,
+    y: composerAt.frame.y - (composerPad - composerAt.pad),
+  };
   // The composer opens up a tray row; the shot lands in its top-left slot.
   const slot = at && {
     x: at.x + 12,
@@ -108,7 +122,7 @@ export default function CameraCardScreen() {
       <Pressable style={styles.chat} onPress={() => setMenuOpen(false)} />
       <View
         style={{
-          paddingBottom: keyboard > 0 ? keyboard + 8 : Math.max(insets.bottom, 8),
+          paddingBottom: composerPad,
           paddingHorizontal: 12,
         }}
       >
@@ -197,6 +211,9 @@ export default function CameraCardScreen() {
           shotTarget={slot ?? undefined}
           demoSource={require('../../assets/camera/demo.mp4')}
           onFlightStart={() => {
+            // Measure before the keyboard and the tray row move the composer; later keyboard
+            // changes shift the target by their padding delta.
+            measureComposer();
             setFlying(true);
             held.current = false;
             input.current?.focus();

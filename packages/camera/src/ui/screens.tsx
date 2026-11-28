@@ -21,6 +21,26 @@ export function PermissionScreen({
   onClose?: () => void;
 }) {
   const denied = state === 'denied';
+  const restricted = state === 'restricted';
+  // Restricted (parental controls, device management): Settings can't change it, so no button.
+  if (restricted) {
+    return (
+      <View style={styles.center}>
+        <Text accessibilityRole="header" style={styles.title}>
+          Camera access is restricted
+        </Text>
+        <Text style={styles.body}>
+          This device doesn't allow this app to use the camera. Ask whoever manages it to change
+          that.
+        </Text>
+        {onClose ? (
+          <Pressable accessibilityRole="button" onPress={onClose} style={styles.secondary}>
+            <Text style={styles.secondaryText}>Close</Text>
+          </Pressable>
+        ) : null}
+      </View>
+    );
+  }
   return (
     <View style={styles.center}>
       <Text accessibilityRole="header" style={styles.title}>

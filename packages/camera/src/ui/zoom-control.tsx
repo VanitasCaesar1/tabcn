@@ -4,9 +4,11 @@ import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import type { SharedValue } from 'react-native-reanimated';
 import Animated, {
   useAnimatedProps,
+  useAnimatedReaction,
   useAnimatedStyle,
   useSharedValue,
 } from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
 import type { CameraController } from '../controller/use-camera-controller';
 import { formatZoom, pillText, selectedStop, type ZoomStop } from '../controller/zoom';
 import { useCameraMaterial } from '../surface/config';
@@ -38,6 +40,14 @@ function Pill({ stop, stops, zoom, ratio, rotation, onPress }: PillProps) {
     'worklet';
     return selectedStop(stops, z)?.zoom === stop.zoom;
   };
+  const [selected, setSelected] = useState(false);
+  useAnimatedReaction(
+    () => chosen(zoom.value),
+    (now, prev) => {
+      if (now !== prev) scheduleOnRN(setSelected, now);
+    },
+    [stops, stop],
+  );
   const circle = useAnimatedStyle(() => {
     const on = chosen(zoom.value);
     return {
@@ -64,6 +74,7 @@ function Pill({ stop, stops, zoom, ratio, rotation, onPress }: PillProps) {
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`${stop.label} times zoom`}
+      accessibilityState={{ selected }}
       onPress={onPress}
       hitSlop={4}
     >
@@ -112,7 +123,7 @@ export function ZoomControl({
     () =>
       Gesture.Race(
         makePan().activeOffsetX([-8, 8]).failOffsetY([-16, 16]),
-        makePan().activateAfterLongPress(HOLD_MS),
+        makePan(1).activateAfterLongPress(HOLD_MS),
       ),
     [makePan],
   );
@@ -125,7 +136,11 @@ export function ZoomControl({
   return (
     <View style={styles.root}>
       <GestureDetector gesture={rowGesture}>
-        <Animated.View style={rowStyle}>
+        <Animated.View
+          style={rowStyle}
+          accessibilityElementsHidden={open}
+          importantForAccessibility={open ? 'no-hide-descendants' : 'auto'}
+        >
           {system ? (
             <SystemZoomRow controller={controller} />
           ) : (

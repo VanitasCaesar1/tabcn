@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
@@ -55,22 +55,32 @@ export function ModeDial({ controller, onSwipeUp }: ModeDialProps) {
 
   const inner = useAnimatedStyle(() => ({ width: w.value, transform: [{ translateX: x.value }] }));
 
-  const step = (dir: 1 | -1) => {
-    const next = modes[index + dir];
-    if (next && !recording) {
-      haptic.select();
-      actions.setMode(next);
-    }
-  };
+  const step = useCallback(
+    (dir: 1 | -1) => {
+      const next = modes[index + dir];
+      if (next && !recording) {
+        haptic.select();
+        actions.setMode(next);
+      }
+    },
+    [modes, index, recording, actions],
+  );
 
-  const pan = Gesture.Pan()
-    .activeOffsetX([-12, 12])
-    .activeOffsetY(onSwipeUp ? -12 : [-1e4, 1e4])
-    .onEnd((e) => {
-      if (Math.abs(e.translationX) > 24 && Math.abs(e.translationX) > Math.abs(e.translationY)) {
-        scheduleOnRN(step, e.translationX < 0 ? 1 : -1);
-      } else if (onSwipeUp && e.translationY < -24) scheduleOnRN(onSwipeUp);
-    });
+  const pan = useMemo(
+    () =>
+      Gesture.Pan()
+        .activeOffsetX([-12, 12])
+        .activeOffsetY(onSwipeUp ? -12 : [-1e4, 1e4])
+        .onEnd((e) => {
+          if (
+            Math.abs(e.translationX) > 24 &&
+            Math.abs(e.translationX) > Math.abs(e.translationY)
+          ) {
+            scheduleOnRN(step, e.translationX < 0 ? 1 : -1);
+          } else if (onSwipeUp && e.translationY < -24) scheduleOnRN(onSwipeUp);
+        }),
+    [step, onSwipeUp],
+  );
 
   return (
     <GestureDetector gesture={pan}>

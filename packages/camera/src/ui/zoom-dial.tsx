@@ -90,13 +90,17 @@ export function useDialPan(
   const { zoom, stops } = controller;
   const startT = useSharedValue(0);
   const lastDetent = useSharedValue(-1);
-  const started = useSharedValue(0);
+  // One flag per pan: in a `Race` the loser is finalized without ever starting, and must not
+  // schedule the hide of a dial the winner is still turning.
+  const startedA = useSharedValue(0);
+  const startedB = useSharedValue(0);
   const detents = useMemo(() => dialDetents(stops), [stops]);
   const { min, max, radius } = range;
 
   return useCallback(
-    () =>
-      Gesture.Pan()
+    (slot: 0 | 1 = 0) => {
+      const started = slot === 0 ? startedA : startedB;
+      return Gesture.Pan()
         .onStart(() => {
           'worklet';
           cancelAnimation(zoom);
@@ -125,8 +129,22 @@ export function useDialPan(
               if (finished) runOnJS(onHidden)();
             }),
           );
-        }),
-    [zoom, visible, startT, lastDetent, started, detents, min, max, radius, onShow, onHidden],
+        });
+    },
+    [
+      zoom,
+      visible,
+      startT,
+      lastDetent,
+      startedA,
+      startedB,
+      detents,
+      min,
+      max,
+      radius,
+      onShow,
+      onHidden,
+    ],
   );
 }
 

@@ -20,7 +20,18 @@ export function loadSwift(): Swift | null {
       ui.Namespace &&
       ui.Image &&
       ui.Text &&
-      ui.HStack
+      ui.HStack &&
+      ui.VStack &&
+      ui.ZStack &&
+      ui.Spacer &&
+      ui.Group &&
+      ui.Grid?.Row &&
+      ui.Slider &&
+      ui.BottomSheet &&
+      ui.Menu &&
+      ui.Section &&
+      ui.Toggle &&
+      mods.Animation
         ? { ui: ui as SwiftUI, mods }
         : null;
   } catch {

@@ -115,12 +115,29 @@ interface Attached {
 interface ActiveRecording {
   recorder: Recorder;
   finished: Promise<Shot>;
+  /** Read before the stop: Android resets `recordedDuration` to 0 as soon as it is asked to stop. */
+  meta: { duration?: number };
+}
+
+/** A start that has begun but not finished; a cancel in that window sets `cancelled`. */
+interface PendingStart {
+  cancelled: boolean;
+}
+
+/** A video's size as displayed: portrait output is taller than wide, whatever the sensor says. */
+function displaySize(size: { width: number; height: number } | undefined, orientation: string) {
+  const long = Math.max(size?.width ?? 0, size?.height ?? 0);
+  const short = Math.min(size?.width ?? 0, size?.height ?? 0);
+  const portrait = orientation === 'up' || orientation === 'down';
+  return portrait ? { width: short, height: long } : { width: long, height: short };
 }
 
 /** Forwards the session's calls to the mounted preview's outputs. */
 class VisionSession implements EngineSession {
   private attached: Attached | null = null;
   private recording: ActiveRecording | null = null;
+  private pending: PendingStart | null = null;
+  private errorListeners = new Set<(error: Error) => void>();
 
   bind(attached: Attached | null) {
     this.attached = attached;
@@ -155,43 +172,77 @@ class VisionSession implements EngineSession {
 
   async startRecording() {
     const { video } = this.need();
-    if (this.recording) throw new CameraError('recording-failed', 'Already recording.');
+    if (this.recording || this.pending)
+      throw new CameraError('recording-failed', 'Already recording.');
+    const pending: PendingStart = { cancelled: false };
+    this.pending = pending;
     try {
       const recorder = await video.createRecorder({});
+      if (pending.cancelled) return;
       let settle!: { ok: (shot: Shot) => void; fail: (error: Error) => void };
       const finished = new Promise<Shot>((ok, fail) => {
         settle = { ok, fail };
       });
       // Nobody may be waiting on `finished` when a cancel rejects it.
       finished.catch(() => {});
+      const meta: ActiveRecording['meta'] = {};
+      const orientation = video.outputOrientation;
+      this.recording = { recorder, finished, meta };
       await recorder.startRecording(
         (filePath) => {
-          const size = video.currentResolution;
+          const size = displaySize(video.currentResolution, orientation);
           settle.ok({
             kind: 'video',
             uri: toUri(filePath),
-            width: size?.width ?? 0,
-            height: size?.height ?? 0,
-            duration: recorder.recordedDuration,
+            width: size.width,
+            height: size.height,
+            duration: meta.duration ?? recorder.recordedDuration,
             timestamp: Date.now(),
           });
         },
-        (error) => settle.fail(new CameraError('recording-failed', error.message)),
+        (error) => {
+          settle.fail(new CameraError('recording-failed', error.message));
+          // The recorder is dead: free the slot so a retry can start, and tell the controller.
+          if (this.recording?.recorder === recorder) this.recording = null;
+          for (const listener of this.errorListeners) listener(error);
+        },
       );
-      this.recording = { recorder, finished };
+      if (pending.cancelled) {
+        // A cancel came in while the recorder was starting: stop what just began.
+        if (this.recording?.recorder === recorder) this.recording = null;
+        await recorder.cancelRecording().catch(() => {});
+      }
     } catch (error) {
+      this.recording = null;
       throw error instanceof CameraError
         ? error
         : new CameraError('recording-failed', String(error));
+    } finally {
+      if (this.pending === pending) this.pending = null;
     }
+  }
+
+  onRecordingError(listener: (error: Error) => void) {
+    this.errorListeners.add(listener);
+    return () => {
+      this.errorListeners.delete(listener);
+    };
   }
 
   async stopRecording(): Promise<Shot> {
     const active = this.recording;
     if (!active) throw new CameraError('recording-failed', 'Not recording.');
-    this.recording = null;
-    await active.recorder.stopRecording();
-    return active.finished;
+    try {
+      active.meta.duration = active.recorder.recordedDuration;
+      await active.recorder.stopRecording();
+      return await active.finished;
+    } catch (error) {
+      // A recorder that failed to stop must not block the next recording.
+      await active.recorder.cancelRecording().catch(() => {});
+      throw error;
+    } finally {
+      if (this.recording === active) this.recording = null;
+    }
   }
 
   async pauseRecording() {
@@ -203,6 +254,7 @@ class VisionSession implements EngineSession {
   }
 
   async cancelRecording() {
+    if (this.pending) this.pending.cancelled = true;
     const active = this.recording;
     this.recording = null;
     await active?.recorder.cancelRecording();
@@ -211,7 +263,12 @@ class VisionSession implements EngineSession {
   async focus({ point, adaptiveness }: FocusRequest) {
     const camera = this.need().camera();
     if (!camera) throw new CameraError('engine-not-ready');
-    await camera.focusTo(point, { adaptiveness, responsiveness: 'snappy' });
+    // A lock holds until `resetFocus`; VisionCamera's default drops it after 5 seconds.
+    await camera.focusTo(point, {
+      adaptiveness,
+      responsiveness: 'snappy',
+      autoResetAfter: adaptiveness === 'locked' ? null : undefined,
+    });
   }
 
   async resetFocus() {
@@ -230,7 +287,9 @@ function VisionPreview(props: PreviewProps) {
     () => vision.getAllCameraDevices().find((d) => d.id === deviceId),
     [deviceId, vision],
   );
-  const photo = usePhotoOutput({ qualityPrioritization: props.quality });
+  // 'speed' throws on a device that doesn't support it.
+  const quality = device?.supportsSpeedQualityPrioritization ? props.quality : 'balanced';
+  const photo = usePhotoOutput({ qualityPrioritization: quality });
   // Persistent, so a recording survives a flip between the front and back cameras.
   const video = useVideoOutput({ enableAudio: props.audio, enablePersistentRecorder: true });
   const outputs = useMemo(() => [photo, video], [photo, video]);
@@ -285,12 +344,20 @@ function permission(kind: 'camera' | 'microphone'): PermissionState {
       ? vision.VisionCamera.cameraPermissionStatus
       : vision.VisionCamera.microphonePermissionStatus;
   if (status === 'authorized') return 'granted';
+  if (status === 'restricted') return 'restricted';
   return status === 'not-determined' ? 'undetermined' : 'denied';
 }
 
 export const visionEngine: CameraEngine = {
   id: 'vision',
   devices: listDevices,
+  onDevicesChanged(listener) {
+    const vision = loadVision();
+    if (!vision) return () => {};
+    // VisionCamera fills its device list once the native factory resolves, and again on a change.
+    const subscription = vision.addOnCameraDevicesChangedListener(() => listener());
+    return () => subscription.remove();
+  },
   createSession: () => new VisionSession(),
   Preview: VisionPreview,
   permission,

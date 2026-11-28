@@ -30,6 +30,8 @@ export interface PreviewStageProps {
   radius?: number;
   /** Drawn over the bottom of the frame, above the grid (the zoom pills). */
   overlay?: ReactNode;
+  /** Called with the frame's height whenever it changes (the pills sit at its bottom edge). */
+  onFrameHeight?: (height: number) => void;
 }
 
 /**
@@ -45,6 +47,7 @@ export function PreviewStage({
   align = 'center',
   radius = 4,
   overlay,
+  onFrameHeight,
 }: PreviewStageProps) {
   const { mode, settings, engine, previewProps } = controller;
   const [area, setArea] = useState({ width: 0, height: 0 });
@@ -64,6 +67,11 @@ export function PreviewStage({
           width: area.width,
           height: Math.min(area.height, area.width * RATIO[settings.aspect]),
         };
+
+  const frameHeight = frame.height;
+  useEffect(() => {
+    onFrameHeight?.(frameHeight);
+  }, [frameHeight, onFrameHeight]);
 
   const card = useAnimatedStyle(() => ({
     transform: [{ perspective: 800 }, { rotateY: `${turn.value}deg` }],

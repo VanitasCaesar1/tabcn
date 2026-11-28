@@ -4,6 +4,7 @@ import type { CameraController } from '../../controller/use-camera-controller';
 import { YELLOW } from '../motion';
 import { haptic } from '../optional';
 import { NEXT_FLASH } from '../top-bar';
+import { useExposureActive } from '../use-exposure-active';
 import { useSwift, WHITE } from './parts.ios';
 import type { SystemSheetProps } from './props';
 import type { SFSymbol } from './types';
@@ -36,8 +37,12 @@ const NEXT_TIMER = { 0: 3, 3: 10, 10: 0 } as const;
 const NEXT_ASPECT = { '4:3': '16:9', '16:9': '1:1', '1:1': '4:3' } as const;
 
 /** FLASH, TIMER, EXPOSURE, ASPECT, GRID, LEVEL, FORMAT: the same cells, values and order as the RN sheet. */
-function cells(controller: CameraController, items: SystemSheetProps['items'] = []): SystemCell[] {
-  const { settings, actions, exposure } = controller;
+function cells(
+  controller: CameraController,
+  exposureActive: boolean,
+  items: SystemSheetProps['items'] = [],
+): SystemCell[] {
+  const { settings, actions } = controller;
   const { flash, timer, aspect, grid, level } = settings;
   return [
     {
@@ -61,7 +66,7 @@ function cells(controller: CameraController, items: SystemSheetProps['items'] = 
       label: 'Exposure',
       hint: 'Adjust exposure',
       face: { symbol: 'plusminus' },
-      active: exposure.value !== 0,
+      active: exposureActive,
       slider: true,
     },
     {
@@ -119,7 +124,8 @@ function cells(controller: CameraController, items: SystemSheetProps['items'] = 
 export function SystemSheet({ controller, open, items, onClose }: SystemSheetProps) {
   const { ui, mods } = useSwift();
   const [slider, setSlider] = useState(false);
-  const [ev, setEv] = useState(controller.exposure.value);
+  const [ev, setEv] = useState(0);
+  const exposureActive = useExposureActive(controller.exposure);
   const { exposure, device } = controller;
   const lo = Math.max(-2, device?.minExposureBias ?? 0);
   const hi = Math.min(2, device?.maxExposureBias ?? 0);
@@ -129,7 +135,7 @@ export function SystemSheet({ controller, open, items, onClose }: SystemSheetPro
   }, [open]);
 
   const readout = `${ev > 0.04 ? '+' : ''}${Math.abs(ev) < 0.05 ? '0.0' : ev.toFixed(1)} EV`;
-  const list = cells(controller, items);
+  const list = cells(controller, exposureActive, items);
   const rows: SystemCell[][] = [];
   for (let i = 0; i < list.length; i += COLUMNS) rows.push(list.slice(i, i + COLUMNS));
 
@@ -251,7 +257,11 @@ export function SystemSheet({ controller, open, items, onClose }: SystemSheetPro
                   exposure.value = next;
                   setEv(next);
                 }}
-                modifiers={[mods.tint(YELLOW)]}
+                modifiers={[
+                  mods.tint(YELLOW),
+                  mods.accessibilityLabel('Exposure'),
+                  mods.accessibilityValue(readout),
+                ]}
               />
               <ui.Button
                 label="Back"

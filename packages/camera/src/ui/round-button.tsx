@@ -33,6 +33,8 @@ export function RoundButton({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
+      accessibilityElementsHidden={hidden}
+      importantForAccessibility={hidden ? 'no-hide-descendants' : 'auto'}
       disabled={disabled || hidden}
       onPress={onPress}
       onPressIn={() => {

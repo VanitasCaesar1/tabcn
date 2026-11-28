@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useCallback, useId, useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { scheduleOnRN } from 'react-native-worklets';
@@ -18,21 +18,31 @@ function Modes({ controller, onSwipeUp }: Pick<SystemBottomRowProps, 'controller
   const { modes, mode, actions, recording } = controller;
   const index = Math.max(0, modes.indexOf(mode));
 
-  const step = (dir: 1 | -1) => {
-    const next = modes[index + dir];
-    if (next && !recording) {
-      haptic.select();
-      actions.setMode(next);
-    }
-  };
-  const pan = Gesture.Pan()
-    .activeOffsetX([-12, 12])
-    .activeOffsetY(onSwipeUp ? -12 : [-1e4, 1e4])
-    .onEnd((e) => {
-      if (Math.abs(e.translationX) > 24 && Math.abs(e.translationX) > Math.abs(e.translationY)) {
-        scheduleOnRN(step, e.translationX < 0 ? 1 : -1);
-      } else if (onSwipeUp && e.translationY < -24) scheduleOnRN(onSwipeUp);
-    });
+  const step = useCallback(
+    (dir: 1 | -1) => {
+      const next = modes[index + dir];
+      if (next && !recording) {
+        haptic.select();
+        actions.setMode(next);
+      }
+    },
+    [modes, index, recording, actions],
+  );
+  const pan = useMemo(
+    () =>
+      Gesture.Pan()
+        .activeOffsetX([-12, 12])
+        .activeOffsetY(onSwipeUp ? -12 : [-1e4, 1e4])
+        .onEnd((e) => {
+          if (
+            Math.abs(e.translationX) > 24 &&
+            Math.abs(e.translationX) > Math.abs(e.translationY)
+          ) {
+            scheduleOnRN(step, e.translationX < 0 ? 1 : -1);
+          } else if (onSwipeUp && e.translationY < -24) scheduleOnRN(onSwipeUp);
+        }),
+    [step, onSwipeUp],
+  );
 
   return (
     <GestureDetector gesture={pan}>
@@ -135,7 +145,12 @@ export function SystemBottomRow({
                   shape: 'circle',
                 }),
                 mods.accessibilityLabel('Review last shot'),
-                ...(lastShot ? [mods.onTapGesture(() => onOpenReview?.())] : []),
+                ...(lastShot
+                  ? [
+                      mods.accessibilityAddTraits(['isButton']),
+                      mods.onTapGesture(() => onOpenReview?.()),
+                    ]
+                  : []),
               ]}
             >
               <ui.RNHostView matchContents>

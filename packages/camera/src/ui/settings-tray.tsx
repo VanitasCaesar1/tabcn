@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
@@ -16,6 +16,7 @@ import { Glyph } from './glyphs';
 import { motion, timing } from './motion';
 import { haptic } from './optional';
 import { builtIns, type Cell, type TrayItem } from './tray-cells';
+import { useExposureActive } from './use-exposure-active';
 import { AnimatedText } from './zoom-dial';
 
 export type { TrayItem } from './tray-cells';
@@ -66,9 +67,10 @@ export function SettingsTray({
   const [slider, setSlider] = useState(false);
   const morph = useSharedValue(0);
   const { exposure } = controller;
+  const exposureActive = useExposureActive(exposure);
 
   const cells: Cell[] = [
-    ...builtIns(controller),
+    ...builtIns(controller, exposureActive),
     ...items.map((item) => ({
       key: item.key,
       label: item.label,
@@ -102,13 +104,17 @@ export function SettingsTray({
   });
 
   // Swipe down closes. A sideways start belongs to the slider.
-  const swipe = Gesture.Pan()
-    .activeOffsetY(14)
-    .failOffsetX([-14, 14])
-    .onEnd((e) => {
-      'worklet';
-      if (e.translationY > 30) scheduleOnRN(onClose);
-    });
+  const swipe = useMemo(
+    () =>
+      Gesture.Pan()
+        .activeOffsetY(14)
+        .failOffsetX([-14, 14])
+        .onEnd((e) => {
+          'worklet';
+          if (e.translationY > 30) scheduleOnRN(onClose);
+        }),
+    [onClose],
+  );
 
   return (
     <GestureDetector gesture={swipe}>

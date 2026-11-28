@@ -4,21 +4,40 @@ describe('the system renderer loader (iOS)', () => {
     jest.dontMock('@expo/ui/swift-ui');
   });
 
-  it('is available when @expo/ui has Host, Button and GlassEffectContainer', () => {
-    const part = () => null;
-    jest.doMock('@expo/ui/swift-ui', () => ({
-      Host: part,
-      RNHostView: part,
-      Button: part,
-      GlassEffectContainer: part,
-      Namespace: part,
-      Image: part,
-      Text: part,
-      HStack: part,
-    }));
-    jest.doMock('@expo/ui/swift-ui/modifiers', () => ({}));
+  const part = () => null;
+  const all = {
+    Host: part,
+    RNHostView: part,
+    Button: part,
+    GlassEffectContainer: part,
+    Namespace: part,
+    Image: part,
+    Text: part,
+    HStack: part,
+    VStack: part,
+    ZStack: part,
+    Spacer: part,
+    Group: part,
+    Grid: Object.assign(part, { Row: part }),
+    Slider: part,
+    BottomSheet: part,
+    Menu: part,
+    Section: part,
+    Toggle: part,
+  };
+
+  it('is available when @expo/ui has every component the renderer draws', () => {
+    jest.doMock('@expo/ui/swift-ui', () => all);
+    jest.doMock('@expo/ui/swift-ui/modifiers', () => ({ Animation: {} }));
     const { systemAvailable } = require('../ui/system/native.ios');
     expect(systemAvailable()).toBe(true);
+  });
+
+  it('is unavailable when only the sheet is missing', () => {
+    jest.doMock('@expo/ui/swift-ui', () => ({ ...all, BottomSheet: undefined }));
+    jest.doMock('@expo/ui/swift-ui/modifiers', () => ({ Animation: {} }));
+    const { systemAvailable } = require('../ui/system/native.ios');
+    expect(systemAvailable()).toBe(false);
   });
 
   it('is unavailable when a part is missing (an older @expo/ui)', () => {

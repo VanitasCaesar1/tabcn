@@ -88,6 +88,11 @@ function Card(props: CameraCardProps) {
   const [mounted, setMounted] = useState(open);
   const [shot, setShot] = useState<Shot | null>(null);
   const sent = useRef(false);
+  // Read from callbacks that outlive a render: whether the card is open, and who gets the shot.
+  const openRef = useRef(open);
+  openRef.current = open;
+  const onShotRef = useRef(onShot);
+  onShotRef.current = onShot;
 
   const width = window.width - SIDE * 2;
   const top = window.height * TOP;
@@ -134,9 +139,19 @@ function Card(props: CameraCardProps) {
     setMounted(false);
     if (taken) onShot(taken);
   }, [onShot]);
+  // If the whole card unmounts mid-flight the landing callback never runs: deliver the shot anyway.
+  useEffect(
+    () => () => {
+      const taken = flying.current;
+      flying.current = null;
+      if (taken) onShotRef.current(taken);
+    },
+    [],
+  );
   const shotTaken = useCallback(
     (taken: Shot) => {
-      if (sent.current) return;
+      // A capture that resolves after the card was closed is not wanted any more.
+      if (sent.current || !openRef.current) return;
       sent.current = true;
       flying.current = taken;
       setShot(taken);

@@ -1,13 +1,17 @@
 import { type Context, createContext, useContext, useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 
-/** The session runs only while the screen is focused, the app is in front, and the view stays. */
+/**
+ * The session runs only while the screen is focused, the app is in front, and the view stays.
+ * iOS reports `'inactive'` for Control Center, the notification shade and system alerts: the app is
+ * still on screen, so the session (and a recording) carries on. Only `'background'` stops it.
+ */
 export function isCameraActive(input: {
   focused: boolean;
   appState: string;
   unmounting: boolean;
 }): boolean {
-  return input.focused && input.appState === 'active' && !input.unmounting;
+  return input.focused && input.appState !== 'background' && !input.unmounting;
 }
 
 /** The part of a navigation object this file uses. */

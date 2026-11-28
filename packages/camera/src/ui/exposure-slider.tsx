@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
@@ -25,20 +26,24 @@ export function ExposureSlider({
   const hi = Math.min(RANGE_EV, device?.maxExposureBias ?? 0);
   const span = hi - lo;
 
-  const pan = Gesture.Pan()
-    .minDistance(0)
-    .onBegin((e) => {
-      'worklet';
-      if (span <= 0) return;
-      exposure.value = clampZoom(lo + ((e.x - PAD) / TRACK) * span, lo, hi);
-    })
-    .onUpdate((e) => {
-      'worklet';
-      if (span <= 0) return;
-      const ev = clampZoom(lo + ((e.x - PAD) / TRACK) * span, lo, hi);
-      // A little magnet at neutral, so zero is easy to find again.
-      exposure.value = Math.abs(ev) < 0.08 ? 0 : ev;
-    });
+  const pan = useMemo(
+    () =>
+      Gesture.Pan()
+        .minDistance(0)
+        .onBegin((e) => {
+          'worklet';
+          if (span <= 0) return;
+          exposure.value = clampZoom(lo + ((e.x - PAD) / TRACK) * span, lo, hi);
+        })
+        .onUpdate((e) => {
+          'worklet';
+          if (span <= 0) return;
+          const ev = clampZoom(lo + ((e.x - PAD) / TRACK) * span, lo, hi);
+          // A little magnet at neutral, so zero is easy to find again.
+          exposure.value = Math.abs(ev) < 0.08 ? 0 : ev;
+        }),
+    [exposure, lo, hi, span, TRACK],
+  );
 
   const thumb = useAnimatedStyle(() => ({
     transform: [{ translateX: span > 0 ? ((exposure.value - lo) / span) * TRACK : TRACK / 2 }],

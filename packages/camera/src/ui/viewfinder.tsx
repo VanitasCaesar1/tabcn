@@ -69,6 +69,7 @@ function Screen(props: ViewfinderProps) {
   const [flying, setFlying] = useState<{ shot: Shot; from: Rect; to: Rect } | null>(null);
   const [reviewing, setReviewing] = useState(false);
   const [trayOpen, setTrayOpen] = useState(false);
+  const [frameHeight, setFrameHeight] = useState(0);
   const tray = useSharedValue(0);
   const rootRef = useRef<ComponentRef<typeof View>>(null);
   const thumbRef = useRef<ComponentRef<typeof View>>(null);
@@ -152,8 +153,10 @@ function Screen(props: ViewfinderProps) {
         .onEnd((e) => {
           'worklet';
           if (e.translationY > 60) scheduleOnRN(close);
-        }),
-    [close],
+        })
+        // Apple's Camera can't be dismissed mid-recording.
+        .enabled(!controller.recording),
+    [close, controller.recording],
   );
 
   // The controls under the sheet fade as it rises.
@@ -207,6 +210,7 @@ function Screen(props: ViewfinderProps) {
         onTap={trayOpen ? closeTray : undefined}
         // The zoom pills: 35 pt above the preview's bottom, about 44 pt tall.
         ignoreBottom={trayOpen ? 0 : 64}
+        frameHeight={frameHeight}
       >
         <PreviewStage
           controller={ui}
@@ -216,8 +220,14 @@ function Screen(props: ViewfinderProps) {
           onFirstFrame={flipper.clear}
           align="top"
           radius={0}
+          onFrameHeight={setFrameHeight}
           overlay={
-            <Animated.View pointerEvents={trayOpen ? 'none' : 'box-none'} style={underTray}>
+            <Animated.View
+              pointerEvents={trayOpen ? 'none' : 'box-none'}
+              accessibilityElementsHidden={trayOpen}
+              importantForAccessibility={trayOpen ? 'no-hide-descendants' : 'auto'}
+              style={underTray}
+            >
               <ZoomControl controller={ui} />
             </Animated.View>
           }
@@ -226,6 +236,8 @@ function Screen(props: ViewfinderProps) {
 
       <Animated.View
         pointerEvents={trayOpen ? 'none' : 'auto'}
+        accessibilityElementsHidden={trayOpen}
+        importantForAccessibility={trayOpen ? 'no-hide-descendants' : 'auto'}
         style={[{ paddingBottom: Math.max(insets.bottom - 10, 12) }, underTray]}
       >
         <ShutterRow controller={ui} onToggleSheet={toggleTray} sheetOpen={trayOpen} />
