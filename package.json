@@ -21,7 +21,7 @@
     "changeset": "changeset",
     "version-packages": "changeset version && biome format --write packages/tabcn/CHANGELOG.md",
     "release": "bun run build && changeset publish",
-    "test": "bun run --cwd packages/tabcn test && bun run --cwd packages/menu test",
+    "test": "bun run --cwd packages/tabcn test && bun run --cwd packages/menu test && bun run --cwd packages/glass test",
     "registry": "bun scripts/check-registry.ts"
   },
   "devDependencies": {

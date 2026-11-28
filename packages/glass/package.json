@@ -104,8 +104,18 @@
   },
   "jest": {
     "preset": "jest-expo",
+    "setupFiles": [
+      "./jest/setup.js"
+    ],
     "testMatch": [
       "<rootDir>/src/**/__tests__/**/*.test.ts?(x)"
-    ]
+    ],
+    "moduleNameMapper": {
+      "^panelui-native/components/button$": "<rootDir>/jest/panelui-button.js",
+      "^panelui-native/components/switch$": "<rootDir>/jest/panelui-switch.js",
+      "^panelui-native/icons$": "<rootDir>/jest/panelui-icons.js",
+      "^panelui-native/theme$": "<rootDir>/jest/panelui-theme.js",
+      "^uniwind$": "<rootDir>/jest/uniwind.js"
+    }
   }
 }

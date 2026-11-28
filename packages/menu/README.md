@@ -23,7 +23,7 @@ The package needs:
 bunx expo install @expo/ui
 ```
 
-On Android 13+ the glass menu needs a development or release build. The native module autolinks; there is no config plugin. Where it isn't linked, Android shows PanelUI's menu.
+On Android 13+ the glass menu needs a development or release build. Its native module comes from [`react-native-tabcn-glass`](../glass/), which installs with the menu and autolinks; there is no config plugin. Where it isn't linked, Android shows PanelUI's menu.
 
 ## Use
 

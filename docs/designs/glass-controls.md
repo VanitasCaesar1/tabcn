@@ -283,6 +283,38 @@ The menu's engine moves to `packages/glass/android` with its history (git mv), r
 
 ---
 
+## Build notes (29 Nov 2026)
+
+What changed from the plan while building, and what was measured:
+
+-   **Resolution and config stay in the menu package for now.** The glass package exposes the
+    shared module (`nativeGlassAvailable`, `requireGlassView`, `GLASS_API_VERSION`); the menu keeps
+    its own `resolve.ts` and `MenuConfigProvider`. `GlassConfigProvider` is not built yet: nothing
+    needs it until a second consumer wants a subtree default.
+-   **The Android button reuses the menu's anchor view.** `GlassMenuAndroidView` with no rows and
+    `glass` on is already a resting glass capsule with the press swell and moving light, so
+    `GlassButtonView` was not written. Its trigger config carries the tint, `jelly` (1.25) and
+    `shine` (0.45).
+-   **The Android switch draws its own lens.** `GlassSwitchView` uses a small AGSL shader of its own
+    over its own track (`toggle/GlassSwitchShader.kt`), not the menu's material shader, and needs no
+    overlay.
+-   **iOS switch:** `@expo/ui`'s `Toggle` with `labelsHidden()`, not PanelUI's `Switch native`,
+    which draws its label as visible text.
+-   **Measured on the iOS 26.5 simulator** (screenshots at 3x and 30 fps recordings, compared frame by
+    frame with the Android 16 emulator):
+    - glass button, control size regular: 33.7 pt tall, 17 pt regular label, about 118 pt wide for
+      "Book a table"; prominent tint is system blue (`#007AFF`, seen as `#007EEF` through the glass);
+      pressed, it grows about 13 to 15% with a local glow and a translucent label;
+    - switch: track about 63 × 28, thumb 37 × 24, off track `#C5C5C7` on white, on `#34C759`; the
+      lens is about 57 × 38, overhangs the track, casts a soft shadow, has a thin dark outline, a white
+      band along its bottom edge and a faint colour fringe; the track stays grey while dragged and
+      turns green on release;
+    - the iOS button's swell starts about 250 ms after touch-down inside a scroll view, which is the
+      scroll view delaying touches, not the glass; Android doesn't copy it.
+-   **Not done yet:** clipping glass to scrolling ancestors, backdrop recording limited to the
+    surfaces, the other button sizes measured, dark mode compared, `parity.py` (the comparison so far
+    is a frame-aligned side-by-side script), the showcase, and a real phone.
+
 ## Non-Functional Requirements
 
 -   **Performance:** Goal 3's numbers, measured with `dumpsys gfxinfo` on the emulator during

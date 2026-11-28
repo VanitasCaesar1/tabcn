@@ -65,7 +65,12 @@
   },
   "overrides": [
     {
-      "includes": ["packages/menu/src/__tests__/**", "packages/menu/jest/**"],
+      "includes": [
+        "packages/menu/src/__tests__/**",
+        "packages/menu/jest/**",
+        "packages/glass/src/__tests__/**",
+        "packages/glass/jest/**"
+      ],
       "linter": {
         "rules": {
           "correctness": {
