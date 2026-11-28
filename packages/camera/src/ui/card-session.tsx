@@ -18,6 +18,7 @@ import { motion, timing } from './motion';
 import { haptic } from './optional';
 import { PreviewGestures } from './preview-gestures';
 import { ErrorScreen, PermissionScreen } from './screens';
+import { SystemCardButton, SystemCardMenu } from './system';
 
 const AnimatedBlur = Animated.createAnimatedComponent(BlurView);
 
@@ -63,6 +64,7 @@ export function CardSession(props: CardSessionProps) {
     },
   });
   const { renderer } = useCameraMaterial(props.material);
+  const system = renderer === 'system';
   const flipper = useFlipTransition(controller);
   const { actions, engine, previewProps } = controller;
   const noop = useCallback(() => {}, []);
@@ -110,13 +112,30 @@ export function CardSession(props: CardSessionProps) {
           <Animated.View style={[StyleSheet.absoluteFill, controls]} pointerEvents="box-none">
             {menu ? <Backdrop onPress={() => setMenu(false)} /> : null}
             <View style={styles.row} pointerEvents="box-none">
-              <CardButton label="Close camera" onPress={onClose} material={renderer}>
-                <BackGlyph />
-              </CardButton>
+              {system ? (
+                <SystemCardButton
+                  label="Close camera"
+                  symbol="chevron.backward"
+                  onPress={onClose}
+                />
+              ) : (
+                <CardButton label="Close camera" onPress={onClose} material={renderer}>
+                  <BackGlyph />
+                </CardButton>
+              )}
               <CardShutter onPress={capture} disabled={frozen} />
-              <CardButton label="More" onPress={() => setMenu((m) => !m)} material={renderer}>
-                <MoreGlyph />
-              </CardButton>
+              {system ? (
+                <SystemCardMenu
+                  flash={controller.settings.flash}
+                  canFlip={controller.devices.length > 1}
+                  onFlip={flipper.start}
+                  onFlash={actions.setFlash}
+                />
+              ) : (
+                <CardButton label="More" onPress={() => setMenu((m) => !m)} material={renderer}>
+                  <MoreGlyph />
+                </CardButton>
+              )}
             </View>
             {menu ? (
               <View style={styles.menuAnchor} pointerEvents="box-none">

@@ -19,6 +19,7 @@ import { PreviewStage } from './preview-stage';
 import { ErrorScreen, type PermissionCopy, PermissionScreen, ReviewScreen } from './screens';
 import { SettingsTray, type TrayItem } from './settings-tray';
 import { ShutterRow } from './shutter-row';
+import { SystemBottomRow, SystemSheet, SystemTopBar } from './system';
 import { TopBar } from './top-bar';
 import { ZoomControl } from './zoom-control';
 
@@ -84,6 +85,7 @@ function Screen(props: ViewfinderProps) {
     },
   });
   const { renderer } = useCameraMaterial(props.material);
+  const system = renderer === 'system';
   const flipper = useFlipTransition(controller);
   const { state, lastShot, modes, mode, actions } = controller;
 
@@ -188,7 +190,11 @@ function Screen(props: ViewfinderProps) {
       <StatusBar hidden />
       <GestureDetector gesture={closeSwipe}>
         <View style={{ paddingTop: insets.top + 8 }}>
-          <TopBar controller={ui} onClose={close} />
+          {system ? (
+            <SystemTopBar controller={ui} onClose={close} />
+          ) : (
+            <TopBar controller={ui} onClose={close} />
+          )}
         </View>
       </GestureDetector>
 
@@ -224,23 +230,37 @@ function Screen(props: ViewfinderProps) {
       >
         <ShutterRow controller={ui} onToggleSheet={toggleTray} sheetOpen={trayOpen} />
         <View style={styles.bottomGap} />
-        <BottomRow
-          controller={ui}
-          thumbRef={thumbRef}
-          thumbHidden={!!flying}
-          onOpenReview={() => setReviewing(true)}
-          onSwipeUp={openTray}
-        />
+        {system ? (
+          <SystemBottomRow
+            controller={ui}
+            thumbRef={thumbRef}
+            thumbHidden={!!flying}
+            onOpenReview={() => setReviewing(true)}
+            onSwipeUp={openTray}
+          />
+        ) : (
+          <BottomRow
+            controller={ui}
+            thumbRef={thumbRef}
+            thumbHidden={!!flying}
+            onOpenReview={() => setReviewing(true)}
+            onSwipeUp={openTray}
+          />
+        )}
       </Animated.View>
 
-      <SettingsTray
-        controller={ui}
-        material={renderer}
-        open={trayOpen}
-        progress={tray}
-        items={props.trayItems}
-        onClose={closeTray}
-      />
+      {system ? (
+        <SystemSheet controller={ui} open={trayOpen} items={props.trayItems} onClose={closeTray} />
+      ) : (
+        <SettingsTray
+          controller={ui}
+          material={renderer}
+          open={trayOpen}
+          progress={tray}
+          items={props.trayItems}
+          onClose={closeTray}
+        />
+      )}
 
       {flying ? <FlyingShot {...flying} circle onDone={landed} /> : null}
       {state.name === 'error' ? (

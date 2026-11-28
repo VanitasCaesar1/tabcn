@@ -73,7 +73,7 @@ export function Surface({
 }: SurfaceProps) {
   const round = radius === undefined ? null : { borderRadius: radius };
   const base = [styles.base, shape === 'circle' ? styles.circle : styles.capsule, round, style];
-  const G = renderer === 'ios-glass' ? glassModule() : null;
+  const G = renderer === 'ios-glass' || renderer === 'system' ? glassModule() : null;
   const B = renderer === 'blur' ? blurModule() : null;
 
   if (G) {
@@ -116,7 +116,7 @@ export function GlassGroup({
   style?: ViewStyle | ViewStyle[];
   children?: ReactNode;
 }) {
-  const G = renderer === 'ios-glass' ? glassModule() : null;
+  const G = renderer === 'ios-glass' || renderer === 'system' ? glassModule() : null;
   if (G) {
     return (
       <G.GlassContainer spacing={spacing} style={style}>
@@ -154,7 +154,7 @@ export function GlassBacking({
   radius: number;
   interactive?: boolean;
 }) {
-  const G = renderer === 'ios-glass' ? glassModule() : null;
+  const G = renderer === 'ios-glass' || renderer === 'system' ? glassModule() : null;
   if (!G) return null;
   return (
     <G.GlassView

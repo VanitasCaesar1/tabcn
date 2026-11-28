@@ -14,6 +14,7 @@ import type { SurfaceRenderer } from '../surface/resolve';
 import { GlassBacking } from '../surface/surface';
 import { timing, YELLOW } from './motion';
 import { haptic, Upright } from './optional';
+import { SystemZoomRow } from './system';
 import { AnimatedText, dialRange, useDialPan, ZoomDial } from './zoom-dial';
 
 const PILL = 38;
@@ -117,6 +118,7 @@ export function ZoomControl({
   );
   const dialPan = useMemo(() => makePan().activeOffsetX([-6, 6]), [makePan]);
   const rowStyle = useAnimatedStyle(() => ({ opacity: 1 - visible.value }));
+  const system = useCameraMaterial().renderer === 'system';
 
   if (stops.length === 0) return null;
 
@@ -124,22 +126,26 @@ export function ZoomControl({
     <View style={styles.root}>
       <GestureDetector gesture={rowGesture}>
         <Animated.View style={rowStyle}>
-          <View style={styles.row}>
-            {stops.map((stop) => (
-              <Pill
-                key={stop.label + stop.kind}
-                stop={stop}
-                stops={stops}
-                zoom={zoom}
-                ratio={ratio}
-                rotation={rotation}
-                onPress={() => {
-                  actions.setZoomTarget(stop.zoom);
-                  haptic.select();
-                }}
-              />
-            ))}
-          </View>
+          {system ? (
+            <SystemZoomRow controller={controller} />
+          ) : (
+            <View style={styles.row}>
+              {stops.map((stop) => (
+                <Pill
+                  key={stop.label + stop.kind}
+                  stop={stop}
+                  stops={stops}
+                  zoom={zoom}
+                  ratio={ratio}
+                  rotation={rotation}
+                  onPress={() => {
+                    actions.setZoomTarget(stop.zoom);
+                    haptic.select();
+                  }}
+                />
+              ))}
+            </View>
+          )}
         </Animated.View>
       </GestureDetector>
       {open ? (

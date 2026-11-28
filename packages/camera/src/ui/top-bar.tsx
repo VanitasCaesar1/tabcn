@@ -23,13 +23,13 @@ export interface TopBarProps {
   onClose?: () => void;
 }
 
-function mmss(seconds: number) {
+export function mmss(seconds: number) {
   const s = Math.floor(seconds);
   return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
 }
 
 /** Seconds since the recording started, ticking while it runs and not while it is paused. */
-function useRecordingSeconds(recording: boolean, paused: boolean) {
+export function useRecordingSeconds(recording: boolean, paused: boolean) {
   const [seconds, setSeconds] = useState(0);
   useEffect(() => {
     if (!recording) {

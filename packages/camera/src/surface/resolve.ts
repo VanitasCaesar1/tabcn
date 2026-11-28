@@ -1,5 +1,5 @@
 /** How a control draws its background: a material, as the menu's renderers are. */
-export type SurfaceRenderer = 'ios-glass' | 'android-glass' | 'blur' | 'fill';
+export type SurfaceRenderer = 'system' | 'ios-glass' | 'android-glass' | 'blur' | 'fill';
 
 /** `'glass'` asks for glass where the platform has it; `'solid'` never uses glass or blur. */
 export type CameraMaterial = 'auto' | 'glass' | 'solid';
@@ -18,6 +18,8 @@ export interface SurfaceInput {
   osVersion: number;
   /** `isLiquidGlassAvailable()` from `expo-glass-effect`. */
   liquidGlass: boolean;
+  /** `@expo/ui`'s SwiftUI has Host, Button and GlassEffectContainer (iOS only). */
+  system?: boolean;
   /** Whether `expo-blur` can be used. */
   blur: boolean;
   /** Whether `react-native-tabcn-controls` is linked and its engine reports support. */
@@ -42,6 +44,12 @@ export function resolveSurface(input: SurfaceInput): SurfaceChoice {
   if (input.glassFailed) return fill('Glass drawing failed earlier in this session.');
 
   if (os === 'ios') {
+    if (input.liquidGlass && input.system) {
+      return {
+        renderer: 'system',
+        reason: "Apple's glass, drawn by SwiftUI through @expo/ui (iOS 26+).",
+      };
+    }
     if (input.liquidGlass) return { renderer: 'ios-glass', reason: 'Liquid Glass (iOS 26+).' };
     if (input.blur) {
       return {

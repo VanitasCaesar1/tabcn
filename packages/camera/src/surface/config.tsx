@@ -2,6 +2,7 @@ import { createContext, type ReactNode, use, useEffect, useMemo, useState } from
 import { AccessibilityInfo, Platform } from 'react-native';
 import type { DemoSource } from '../engine/demo';
 import type { EnginePreference } from '../engine/types';
+import { systemAvailable } from '../ui/system/native';
 import { type CameraMaterial, resolveSurface, type SurfaceChoice } from './resolve';
 
 interface CameraConfig {
@@ -108,6 +109,7 @@ export function useCameraMaterial(own?: CameraMaterial): SurfaceChoice {
         os: Platform.OS === 'ios' || Platform.OS === 'android' ? Platform.OS : 'other',
         osVersion: Number.parseInt(String(Platform.Version), 10) || 0,
         liquidGlass: liquidGlassAvailable(),
+        system: systemAvailable(),
         blur: blurAvailable(),
         androidGlass: androidGlassStatus(),
         reduceTransparency,

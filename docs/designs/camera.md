@@ -251,21 +251,37 @@ Tapping a circle cycles its value, and a glyph is yellow when on. EXPOSURE swaps
 -   swap the device at the halfway point;
 -   clear the blur when the first frame arrives (`onPreviewStarted`), or after 600 ms at most.
 
-### Glass surfaces (`Surface`)
+### Glass surfaces: three renderers
 
-Each control draws its background through one internal `Surface` that picks a renderer, with the same selection order as the menu:
+The controls pick a renderer the way the menu does ([menu.md](menu.md)), in this order:
 
 1.  the `material` prop;
 2.  the provider default;
 3.  availability;
 4.  Reduce Transparency.
 
-| Renderer        | When                                                                                                               | How                                                                                                                                                         |
-| --------------- | ------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ios-glass`     | iOS 26 with `isLiquidGlassAvailable()`                                                                             | `GlassView` (`glassEffectStyle: 'regular'`, `isInteractive` on buttons), and `GlassContainer` for the pills and the tray, so they merge and morph.          |
-| `android-glass` | Android 13+ with `react-native-tabcn-controls` installed and its engine reporting support, **and** spike B passing | The shared engine's glass shapes with press swell and finger-following light. The preview runs in CameraX's `TextureView` mode so the engine can sample it. |
-| `blur`          | iOS < 26                                                                                                           | `BlurView` with `tint="systemChromeMaterialDark"`.                                                                                                          |
-| `fill`          | everywhere else, and after any glass failure for the rest of the session                                           | `rgba(0,0,0,0.45)` and a 0.5 pt white hairline at 18 %.                                                                                                     |
+`material: 'glass'` or `'auto'` takes the best renderer the device has. `'solid'`, or Reduce Transparency, takes the fill. `useCameraMaterial()` reports the choice and why.
+
+| Renderer                             | When                                                                                          | How                                                                                                                                                                                                                                                                                                                                     |
+| ------------------------------------ | --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **`system`** (iOS)                   | iOS 26 and `@expo/ui` has `Host`, `Button` and `GlassEffectContainer` (feature-checked, lazy) | The chrome is Apple's own, drawn by SwiftUI through `@expo/ui`, as the menu's system renderer is. `buttonStyle('glass')` circles, `glassEffect`, `GlassEffectContainer` with `glassEffectId` in a `Namespace`, a native `BottomSheet`, a real `Menu`, and SF Symbols. Files: `ui/system/*.ios.tsx`, with stubs in `ui/system/index.ts`. |
+| **RN glass and fill** (the fallback) | everything else: Android, web, iOS < 26, no `@expo/ui`, `'solid'`, Reduce Transparency        | React Native views. `ios-glass` (`expo-glass-effect`) where it exists, `blur` on iOS < 26, else `fill` (`rgba(0,0,0,0.45)` with a 0.5 pt hairline at 18 %). Our own SVG glyphs. These controls are unchanged and are what Android and web draw.                                                                                         |
+| **`android-glass`** (later)          | Android 13+ with `react-native-tabcn-controls` and spike B passing                            | The shared engine's glass shapes; the preview runs in CameraX's `TextureView` mode so the engine can sample it. Not wired up: Android draws the fill until it is.                                                                                                                                                                       |
+
+What the `system` renderer draws in SwiftUI, one `Host` per region so the preview, the QuickTake shutter and the zoom dial stay React Native:
+
+-   **Top bar:** bare white SF Symbols on `buttonStyle('plain')`: `xmark`, the format text, `bolt.badge.automatic.fill` / `bolt.fill` / `bolt.slash.fill` (yellow when on), `timer`.
+-   **Zoom row:** plain text buttons; the chosen stop has a dark-tinted circle `glassEffect` with `glassEffectId('zoom-selected')`, so the glass slides between pills. A pinch updates the text only when the rounded value changes. Hold or drag still opens the RN zoom dial.
+-   **Shutter row:** the shutter stays RN. The controls button is a glass circle (`buttonStyle('glass')`, `buttonBorderShape('circle')`); the left slot stays empty, as Apple's depth button has no counterpart here.
+-   **Bottom row:** the last shot in a glass circle (the picture is an RN view hosted with `RNHostView`), the modes in a glass capsule whose lozenge is `glassEffectId('mode')`, and flip as `arrow.triangle.2.circlepath.camera`.
+-   **Controls sheet:** a native `BottomSheet` at the medium detent with a drag indicator, swipe to dismiss, and the preview still touchable. A `Grid` of three columns of glass circles (`bolt.badge.automatic`, `timer`, `plusminus`, `squareshape.split.3x3`, `level`, text for aspect and format), each with an upper-case label. EXPOSURE turns the grid into a `Slider`.
+-   **Camera card:** back (`chevron.backward`) as a glass circle, and ⋯ as a real SwiftUI `Menu` (Flip, and Flash with checkmarks).
+
+Limits of the system renderer:
+
+-   Glyphs do not rotate with the phone (the UI is portrait-locked, as Apple's is). The two single-button hosts do.
+-   SwiftUI popovers (the ⋯ menu) follow the system appearance, not the Host's `colorScheme`, so over a dark camera in light mode the menu is light.
+-   A glass control over pure black reads as a dark grey disc: that is what Liquid Glass does with nothing behind it.
 
 The shutter itself is never glass, on any platform: it is a white ring and disc, as in the reference. The camera is always dark UI, whatever the app's theme.
 

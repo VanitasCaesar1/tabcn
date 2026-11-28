@@ -12,11 +12,13 @@ import Animated, {
   useSharedValue,
 } from 'react-native-reanimated';
 import type { CameraController } from '../controller/use-camera-controller';
+import { useCameraMaterial } from '../surface/config';
 import type { SurfaceRenderer } from '../surface/resolve';
 import { Glyph } from './glyphs';
 import { motion, RED, timing } from './motion';
 import { haptic, Upright } from './optional';
 import { ButtonSlot, GREY, RoundButton } from './round-button';
+import { SystemControlsButton } from './system';
 
 export interface ShutterRowProps {
   controller: CameraController;
@@ -45,6 +47,7 @@ const RECORDING_SQUARE = 30;
 export function ShutterRow({ controller, onToggleSheet, sheetOpen }: ShutterRowProps) {
   const { mode, state, rotation, recording } = controller;
   const videoMode = mode === 'video';
+  const system = useCameraMaterial().renderer === 'system';
 
   return (
     <View style={styles.row}>
@@ -57,15 +60,19 @@ export function ShutterRow({ controller, onToggleSheet, sheetOpen }: ShutterRowP
         locked={state.name === 'quicktake.recording' && state.locked}
         controller={controller}
       />
-      <RoundButton
-        label={sheetOpen ? 'Hide controls' : 'Show controls'}
-        hidden={recording}
-        onPress={onToggleSheet}
-      >
-        <Upright rotation={rotation}>
-          <Glyph name="dots" size={24} />
-        </Upright>
-      </RoundButton>
+      {system ? (
+        <SystemControlsButton controller={controller} open={sheetOpen} onPress={onToggleSheet} />
+      ) : (
+        <RoundButton
+          label={sheetOpen ? 'Hide controls' : 'Show controls'}
+          hidden={recording}
+          onPress={onToggleSheet}
+        >
+          <Upright rotation={rotation}>
+            <Glyph name="dots" size={24} />
+          </Upright>
+        </RoundButton>
+      )}
     </View>
   );
 }

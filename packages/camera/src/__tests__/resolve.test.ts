@@ -48,6 +48,33 @@ const ios26: SurfaceInput = {
 };
 
 describe('resolveSurface', () => {
+  it('draws with SwiftUI on iOS 26 when @expo/ui is present', () => {
+    const choice = resolveSurface({ ...ios26, system: true });
+    expect(choice.renderer).toBe('system');
+    expect(resolveSurface({ ...ios26, system: true, requested: 'glass' }).renderer).toBe('system');
+  });
+
+  it('keeps the React Native glass when @expo/ui is missing', () => {
+    expect(resolveSurface({ ...ios26, system: false }).renderer).toBe('ios-glass');
+  });
+
+  it('needs iOS 26 for the system renderer', () => {
+    const choice = resolveSurface({ ...ios26, system: true, osVersion: 18, liquidGlass: false });
+    expect(choice.renderer).toBe('blur');
+  });
+
+  it('leaves the system renderer for solid and Reduce Transparency', () => {
+    expect(resolveSurface({ ...ios26, system: true, requested: 'solid' }).renderer).toBe('fill');
+    expect(resolveSurface({ ...ios26, system: true, reduceTransparency: true }).renderer).toBe(
+      'fill',
+    );
+  });
+
+  it('never picks it on Android', () => {
+    const choice = resolveSurface({ ...ios26, system: true, os: 'android', osVersion: 34 });
+    expect(choice.renderer).not.toBe('system');
+  });
+
   it('uses Liquid Glass on iOS 26', () => {
     expect(resolveSurface(ios26).renderer).toBe('ios-glass');
     expect(resolveSurface({ ...ios26, requested: 'glass' }).renderer).toBe('ios-glass');
