@@ -117,17 +117,14 @@ export function SettingsTray({
         style={[styles.root, { height }, sheet]}
       >
         <Surface
-          // Apple's sheet is a light frost over the preview, not refracting glass: a thin blur
-          // with a grey veil keeps the preview readable and the labels legible.
-          renderer={material === 'ios-glass' ? 'blur' : material}
+          // Apple's controls sheet is Liquid Glass; the cells' darker circles sit on it.
+          renderer={material}
           radius={RADIUS}
-          intensity={material === 'ios-glass' ? 24 : 80}
-          tint="systemThinMaterialDark"
-          style={[styles.fill, styles.edge]}
+          glass="regular"
+          darken={false}
+          style={styles.fill}
         >
-          <View
-            style={[styles.backing, material === 'ios-glass' ? styles.tint : styles.backingSolid]}
-          />
+          <View style={[styles.backing, material === 'ios-glass' ? null : styles.backingSolid]} />
           <View style={styles.grabber} />
 
           <Animated.View

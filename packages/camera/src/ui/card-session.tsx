@@ -110,11 +110,11 @@ export function CardSession(props: CardSessionProps) {
           <Animated.View style={[StyleSheet.absoluteFill, controls]} pointerEvents="box-none">
             {menu ? <Backdrop onPress={() => setMenu(false)} /> : null}
             <View style={styles.row} pointerEvents="box-none">
-              <CardButton label="Close camera" onPress={onClose}>
+              <CardButton label="Close camera" onPress={onClose} material={renderer}>
                 <BackGlyph />
               </CardButton>
               <CardShutter onPress={capture} disabled={frozen} />
-              <CardButton label="More" onPress={() => setMenu((m) => !m)}>
+              <CardButton label="More" onPress={() => setMenu((m) => !m)} material={renderer}>
                 <MoreGlyph />
               </CardButton>
             </View>

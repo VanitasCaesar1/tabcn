@@ -9,6 +9,8 @@ export interface SurfaceProps {
   radius?: number;
   /** Liquid Glass: `clear` lets the preview read through. Default `regular`. */
   glass?: 'regular' | 'clear';
+  /** Small controls keep a dark tint so they stay dark over bright scenes. A large sheet doesn't. */
+  darken?: boolean;
   style?: ViewStyle | ViewStyle[];
   /** The blur renderer's strength (0–100) and material. Default 80, `systemChromeMaterialDark`. */
   intensity?: number;
@@ -23,6 +25,9 @@ export interface SurfaceProps {
 }
 
 type Glass = typeof import('expo-glass-effect');
+
+/** A dark tint on every camera glass: Apple's camera controls stay dark over bright scenes. */
+const DARK_TINT = 'rgba(0,0,0,0.32)';
 type Blur = typeof import('expo-blur');
 
 // Loaded lazily, so a build without these modules draws the fill instead of failing to import.
@@ -59,6 +64,7 @@ export function Surface({
   shape = 'capsule',
   radius,
   glass: glassStyle = 'regular',
+  darken = true,
   style,
   interactive,
   intensity = 80,
@@ -76,6 +82,8 @@ export function Surface({
         <G.GlassView
           glassEffectStyle={glassStyle}
           colorScheme="dark"
+          // Keeps the glass dark over a bright scene, so white glyphs stay readable.
+          tintColor={darken ? DARK_TINT : undefined}
           isInteractive={interactive}
           style={[StyleSheet.absoluteFill, styles.glassShape, round]}
         />
@@ -131,3 +139,32 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255,255,255,0.18)',
   },
 });
+
+/**
+ * Liquid Glass behind a control that draws its own shape (a round button, the mode capsule, the
+ * chosen zoom pill). Renders nothing unless `renderer` is iOS glass, so the control's own fill
+ * stays the fallback everywhere else.
+ */
+export function GlassBacking({
+  renderer,
+  radius,
+  interactive,
+}: {
+  renderer: SurfaceRenderer;
+  radius: number;
+  interactive?: boolean;
+}) {
+  const G = renderer === 'ios-glass' ? glassModule() : null;
+  if (!G) return null;
+  return (
+    <G.GlassView
+      pointerEvents="none"
+      glassEffectStyle="regular"
+      colorScheme="dark"
+      // Keeps the glass dark over a bright scene, so white glyphs stay readable.
+      tintColor={DARK_TINT}
+      isInteractive={interactive}
+      style={[StyleSheet.absoluteFill, { borderRadius: radius }]}
+    />
+  );
+}

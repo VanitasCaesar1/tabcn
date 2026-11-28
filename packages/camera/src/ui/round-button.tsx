@@ -1,12 +1,17 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
+import { useCameraMaterial } from '../surface/config';
+import { GlassBacking } from '../surface/surface';
 import { motion, timing } from './motion';
 
 export const BUTTON = 47;
 /** The fill of every round control and the mode capsule: iOS 27's dark grey. */
 export const GREY = '#1C1C1E';
 
-/** A 47 pt dark circle that shrinks to 0.92 the instant a finger lands. */
+/**
+ * A 47 pt circle that shrinks to 0.92 the instant a finger lands: dark Liquid Glass on iOS 26+,
+ * iOS 27's dark grey elsewhere.
+ */
 export function RoundButton({
   label,
   onPress,
@@ -21,6 +26,7 @@ export function RoundButton({
   hidden?: boolean;
   children?: React.ReactNode;
 }) {
+  const glass = useCameraMaterial().renderer === 'ios-glass';
   const press = useSharedValue(1);
   const style = useAnimatedStyle(() => ({ transform: [{ scale: press.value }] }));
   return (
@@ -38,7 +44,10 @@ export function RoundButton({
       hitSlop={4}
       style={hidden ? styles.hidden : undefined}
     >
-      <Animated.View style={[styles.circle, style]}>{children}</Animated.View>
+      <Animated.View style={[styles.circle, glass && styles.clear, style]}>
+        <GlassBacking renderer={glass ? 'ios-glass' : 'fill'} radius={BUTTON / 2} interactive />
+        {children}
+      </Animated.View>
     </Pressable>
   );
 }
@@ -58,6 +67,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     overflow: 'hidden',
   },
+  clear: { backgroundColor: 'transparent' },
   slot: { width: BUTTON, height: BUTTON },
   hidden: { opacity: 0 },
 });

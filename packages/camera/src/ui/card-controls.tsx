@@ -15,23 +15,34 @@ const FLASH_GLYPH: Record<FlashMode, GlyphName> = {
 };
 const FLASH_LABEL: Record<FlashMode, string> = { auto: 'Auto', on: 'On', off: 'Off' };
 
-/** The card's back and more buttons: a 32 pt dark, translucent, blurred circle with a white glyph. */
+/**
+ * The card's back and more buttons: a 32 pt circle with a white glyph. Dark Liquid Glass that
+ * swells under the finger on iOS 26; elsewhere a dark, translucent, blurred circle.
+ */
 export function CardButton({
   label,
   onPress,
+  material,
   children,
 }: {
   label: string;
   onPress: () => void;
+  material: SurfaceRenderer;
   children: React.ReactNode;
 }) {
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} hitSlop={10}>
-      <View style={styles.circle}>
-        <BlurView tint="dark" intensity={40} style={StyleSheet.absoluteFill} />
-        <View style={[StyleSheet.absoluteFill, styles.tint]} />
-        {children}
-      </View>
+      {material === 'ios-glass' ? (
+        <Surface renderer={material} shape="circle" interactive style={styles.circle}>
+          {children}
+        </Surface>
+      ) : (
+        <View style={styles.circle}>
+          <BlurView tint="dark" intensity={40} style={StyleSheet.absoluteFill} />
+          <View style={[StyleSheet.absoluteFill, styles.tint]} />
+          {children}
+        </View>
+      )}
     </Pressable>
   );
 }

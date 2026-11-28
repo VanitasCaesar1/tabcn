@@ -5,7 +5,9 @@ import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanima
 import { scheduleOnRN } from 'react-native-worklets';
 import type { CameraMode } from '../controller/machine';
 import type { CameraController } from '../controller/use-camera-controller';
+import { useCameraMaterial } from '../surface/config';
 import type { SurfaceRenderer } from '../surface/resolve';
+import { GlassBacking } from '../surface/surface';
 import { spring, YELLOW } from './motion';
 import { haptic } from './optional';
 import { BUTTON, GREY } from './round-button';
@@ -29,6 +31,7 @@ export interface ModeDialProps {
  */
 export function ModeDial({ controller, onSwipeUp }: ModeDialProps) {
   const { modes, mode, actions, recording } = controller;
+  const glass = useCameraMaterial().renderer === 'ios-glass';
   const [widths, setWidths] = useState<number[]>([]);
   const x = useSharedValue(0);
   const w = useSharedValue(0);
@@ -72,7 +75,7 @@ export function ModeDial({ controller, onSwipeUp }: ModeDialProps) {
   return (
     <GestureDetector gesture={pan}>
       <View
-        style={styles.capsule}
+        style={[styles.capsule, glass && styles.clear]}
         accessible
         accessibilityRole="adjustable"
         accessibilityLabel="Camera mode"
@@ -80,7 +83,11 @@ export function ModeDial({ controller, onSwipeUp }: ModeDialProps) {
         onAccessibilityAction={(e) => step(e.nativeEvent.actionName === 'increment' ? 1 : -1)}
         accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
       >
-        <Animated.View pointerEvents="none" style={[styles.inner, inner]} />
+        <GlassBacking renderer={glass ? 'ios-glass' : 'fill'} radius={BUTTON / 2} />
+        <Animated.View
+          pointerEvents="none"
+          style={[styles.inner, glass && styles.innerOnGlass, inner]}
+        />
         {modes.map((m, i) => (
           <Pressable
             key={m}
@@ -123,6 +130,9 @@ const styles = StyleSheet.create({
     borderCurve: 'continuous',
     backgroundColor: GREY,
   },
+  clear: { backgroundColor: 'transparent' },
+  // On glass the chosen mode sits in a lighter lozenge, as on iOS 27.
+  innerOnGlass: { backgroundColor: 'rgba(255,255,255,0.14)' },
   inner: {
     position: 'absolute',
     left: PAD,

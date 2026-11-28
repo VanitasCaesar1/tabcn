@@ -9,7 +9,9 @@ import Animated, {
 } from 'react-native-reanimated';
 import type { CameraController } from '../controller/use-camera-controller';
 import { formatZoom, pillText, selectedStop, type ZoomStop } from '../controller/zoom';
+import { useCameraMaterial } from '../surface/config';
 import type { SurfaceRenderer } from '../surface/resolve';
+import { GlassBacking } from '../surface/surface';
 import { timing, YELLOW } from './motion';
 import { haptic, Upright } from './optional';
 import { AnimatedText, dialRange, useDialPan, ZoomDial } from './zoom-dial';
@@ -28,6 +30,7 @@ interface PillProps {
 
 /** One lens. Its size, colour and text follow the live zoom on the UI thread. */
 function Pill({ stop, stops, zoom, ratio, rotation, onPress }: PillProps) {
+  const glass = useCameraMaterial().renderer === 'ios-glass';
   // Each worklet reads `zoom.value` itself: Reanimated re-runs a style only for shared values in
   // its own closure, not ones read inside a helper it calls.
   const chosen = (z: number) => {
@@ -64,7 +67,9 @@ function Pill({ stop, stops, zoom, ratio, rotation, onPress }: PillProps) {
       hitSlop={4}
     >
       <View style={styles.pill}>
-        <Animated.View style={[styles.circle, circle]} />
+        <Animated.View style={[styles.circle, glass && styles.clear, circle]}>
+          <GlassBacking renderer={glass ? 'ios-glass' : 'fill'} radius={PILL / 2} />
+        </Animated.View>
         <Upright rotation={rotation}>
           <AnimatedText
             testID="zoom-pill"
@@ -147,8 +152,10 @@ export function ZoomControl({
 const styles = StyleSheet.create({
   root: { height: PILL + 2, alignItems: 'center' },
   row: { height: PILL + 2, flexDirection: 'row', alignItems: 'center', gap: 2 },
+  clear: { backgroundColor: 'transparent' },
   circle: {
     ...StyleSheet.absoluteFill,
+    overflow: 'hidden',
     borderRadius: PILL / 2,
     backgroundColor: 'rgba(0,0,0,0.45)',
   },
