@@ -396,6 +396,27 @@ Layout heights follow SwiftUI (slider 31 pt, segmented 32 pt); the native views'
 touch area larger. iOS 26 moved systemBlue to `#0088FF` / `#0091FF` and systemRed to `#FF383C` /
 `#FF4245`; the tinted glass uses those.
 
+## Phase 2: dialog and search bar (29 Nov 2026)
+
+Sheets stay out (the owner uses True Sheet).
+
+-   **`Glass`:** PanelUI's primitive with real glass on Android 13+ (the engine's resting surface,
+    holding the children; still unless `interactive`). iOS keeps PanelUI's (Apple's material).
+-   **`Dialog`:** `glass` on `Dialog.Content`. Android puts the engine's glass inside PanelUI's panel,
+    with a panel material (frost ×3.5, refraction ×0.35, a light tint) so text reads over anything.
+    iOS draws the panel in its own overlay (PanelUI's portal and scrim, a scale-only spring): Apple's
+    material never rendered inside PanelUI's dialog, which fades and zooms in from nothing, even when
+    the glass mounted after the entrance. `Dialog.Close` reads this package's open state so it works
+    in both.
+-   **`SearchBar`:** `glass` wraps PanelUI's field (pill, no border, no fill) in a glass capsule; the
+    results panel and the text cancel button aren't drawn, as iOS 26's floating search field has none.
+-   **Destructive buttons on iOS:** PanelUI's native glass button maps `destructive` to
+    `glassProminent` without a red tint, so it drew blue. This package draws that one with `@expo/ui`'s
+    `Button`, `glassProminent` and `tint(systemRed)`.
+-   **Checked:** both platforms, light mode: the search field (typing, clear), the glass card over the
+    photo, the dialog opening, its buttons, closing. **Not checked:** dark mode for these three, the
+    search field with tokens, a dialog with a long body.
+
 ## Non-Functional Requirements
 
 -   **Performance:** Goal 3's numbers, measured with `dumpsys gfxinfo` on the emulator during

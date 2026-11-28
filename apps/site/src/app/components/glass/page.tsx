@@ -197,6 +197,14 @@ export default function GlassPage() {
             doesn&rsquo;t apply.
           </li>
           <li>
+            <strong>Dialog:</strong> <Code>glass</Code> on <Code>Dialog.Content</Code> makes the
+            panel glass; the rest is PanelUI&rsquo;s dialog.
+          </li>
+          <li>
+            <strong>SearchBar:</strong> <Code>glass</Code> draws the field alone in a glass capsule;
+            a results <Code>panel</Code> and the text <Code>cancel</Code> button aren&rsquo;t drawn.
+          </li>
+          <li>
             <strong>Android 13 and up only.</strong> Older phones and low-memory phones get
             PanelUI&rsquo;s controls in the same space.
           </li>

@@ -1,1 +1,1 @@
-module.exports = { useCSSVariable: () => undefined };
+module.exports = { useCSSVariable: () => undefined, useResolveClassNames: () => ({}) };

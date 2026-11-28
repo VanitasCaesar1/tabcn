@@ -36,7 +36,8 @@ function load(
         if (!options.swiftUI) throw new Error('not installed');
         return {
           Host: ({ children }: { children: never }) => createElement(View, null, children),
-          Button: () => null,
+          Button: (props: Record<string, unknown>) =>
+            createElement(View, { ...props, testID: 'swiftui-button' }),
           Toggle: (props: Record<string, unknown>) =>
             createElement(View, { ...props, testID: 'swiftui-toggle' }),
           Picker: (props: Record<string, unknown>) =>
@@ -59,6 +60,7 @@ function load(
         pickerStyle: (v: string) => `pickerStyle:${v}`,
         tag: (v: string) => `tag:${v}`,
         labelStyle: (v: string) => `labelStyle:${v}`,
+        tint: (v: string) => `tint:${v}`,
       }),
       { virtual: true },
     );
@@ -101,6 +103,20 @@ describe('Button', () => {
     expect(native.props.triggerConfig.tintColor).toBe('#0088FF');
     await fireEvent.press(screen.getByRole('button'));
     expect(onPress).toHaveBeenCalledTimes(1);
+  });
+
+  it('is Apple’s red tinted glass for destructive on iOS 26', async () => {
+    const { Button } = load('ios', { swiftUI: true });
+    await render(
+      <Button glass variant="destructive">
+        Delete
+      </Button>,
+    );
+    const button = screen.getByTestId('swiftui-button');
+    expect(button.props.label).toBe('Delete');
+    expect(button.props.modifiers).toEqual(
+      expect.arrayContaining(['buttonStyle:glassProminent', 'tint:#FF383C']),
+    );
   });
 
   it('falls back to PanelUI’s button where glass can’t draw', async () => {
@@ -288,5 +304,69 @@ describe('Tabs', () => {
     const { Tabs } = load('web', {});
     await render(tabs(Tabs));
     expect(screen.getByTestId('panel-tabs')).toBeTruthy();
+  });
+});
+
+describe('Glass, Dialog and SearchBar', () => {
+  it('Glass is the engine’s surface on Android, holding its children, still unless interactive', async () => {
+    const { Glass } = load('android', { nativeGlass: true });
+    await render(
+      <Glass radius={20}>
+        <Text>Inside</Text>
+      </Glass>,
+    );
+    const native = screen.getByTestId('native-GlassMenuAndroidView');
+    expect(native.props.cornerRadius).toBe(20);
+    expect(native.props.triggerConfig.jelly).toBe(0);
+    expect(screen.getByText('Inside')).toBeTruthy();
+  });
+
+  it('Glass is PanelUI’s (Apple’s material) on iOS', async () => {
+    const { Glass } = load('ios', { swiftUI: true });
+    await render(<Glass radius={20} />);
+    expect(screen.getByTestId('panel-glass').props.radius).toBe(20);
+  });
+
+  it('a glass dialog keeps PanelUI’s dialog with a clear panel and glass behind', async () => {
+    const { Dialog } = load('android', { nativeGlass: true });
+    await render(
+      <Dialog open>
+        <Dialog.Content glass>
+          <Dialog.Title>Delete?</Dialog.Title>
+        </Dialog.Content>
+      </Dialog>,
+    );
+    expect(screen.getByTestId('panel-dialog-content').props.className).toContain('bg-transparent');
+    expect(screen.getByTestId('native-GlassMenuAndroidView').props.cornerRadius).toBe(32);
+  });
+
+  it('on iOS the glass dialog draws its own overlay, and Close closes it', async () => {
+    const { Dialog } = load('ios', { swiftUI: true });
+    const onOpenChange = jest.fn();
+    await render(
+      <Dialog open onOpenChange={onOpenChange}>
+        <Dialog.Content glass>
+          <Dialog.Close>
+            <Text onPress={() => {}}>Keep it</Text>
+          </Dialog.Close>
+        </Dialog.Content>
+      </Dialog>,
+    );
+    expect(screen.queryByTestId('panel-dialog-content')).toBeNull();
+    expect(screen.getByTestId('panel-glass').props.radius).toBe(32);
+    await fireEvent.press(screen.getByText('Keep it'));
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  it('a glass search bar is a pill field alone, in a glass capsule', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const { SearchBar } = load('android', { nativeGlass: true });
+    await render(<SearchBar glass panel="focus" />);
+    const field = screen.getByTestId('panel-search-bar');
+    expect(field.props.shape).toBe('pill');
+    expect(field.props.panel).toBe('never');
+    expect(field.props.cancel).toBe('never');
+    expect(screen.getByTestId('native-GlassMenuAndroidView')).toBeTruthy();
+    expect(warn).toHaveBeenCalledTimes(1);
   });
 });

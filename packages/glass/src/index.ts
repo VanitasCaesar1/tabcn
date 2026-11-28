@@ -1,5 +1,8 @@
 export { Button, type ButtonProps } from './button';
+export { Dialog, type DialogContentProps } from './dialog';
+export { Glass, type GlassProps } from './glass';
 export { GLASS_API_VERSION, nativeGlassAvailable, requireGlassView } from './native';
+export { SearchBar, type SearchBarProps } from './search-bar';
 export { Slider, type SliderProps } from './slider';
 export { Switch, type SwitchProps } from './switch';
 export { Tabs, type TabsProps } from './tabs';

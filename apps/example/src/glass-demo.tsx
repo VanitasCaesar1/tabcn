@@ -11,7 +11,10 @@ import { Image, ScrollView, StyleSheet, Text, useColorScheme, View } from 'react
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   Button,
+  Dialog,
+  Glass,
   nativeGlassAvailable,
+  SearchBar,
   Slider,
   Switch,
   Tabs,
@@ -55,6 +58,8 @@ export function GlassDemo() {
   const [brightness, setBrightness] = useState(60);
   const [marks, setMarks] = useState<string[]>(['bold']);
   const [saved, setSaved] = useState(false);
+  const [query, setQuery] = useState('');
+  const [confirming, setConfirming] = useState(false);
 
   useEffect(() => {
     notifyParent({ type: 'tabcn:ready' });
@@ -116,6 +121,16 @@ export function GlassDemo() {
               </Button>
             ))}
           </ScrollView>
+          {/* A glass search field and a glass card over the photo. */}
+          <View style={[styles.search, { top: insets.top + 68 }]}>
+            <SearchBar glass placeholder="Search places" value={query} onChangeText={setQuery} />
+          </View>
+          <Glass radius={20} className="gap-0.5 px-4 py-3" style={styles.infoCard}>
+            <Text style={[styles.infoTitle, { color: colors.text }]}>Café Lumen</Text>
+            <Text style={[styles.infoDetail, { color: colors.secondary }]}>
+              Open until 23:00 · 0.4 km
+            </Text>
+          </Glass>
           <View style={styles.heroActions}>
             <Button glass variant="secondary" onPress={() => setPresses((count) => count + 1)}>
               Details
@@ -206,6 +221,31 @@ export function GlassDemo() {
               </ToggleButton>
             </View>
           </View>
+          <Dialog open={confirming} onOpenChange={setConfirming}>
+            <Dialog.Trigger>
+              <Button glass variant="destructive">
+                Cancel booking
+              </Button>
+            </Dialog.Trigger>
+            <Dialog.Content glass>
+              <Dialog.Title>Cancel your booking?</Dialog.Title>
+              <Dialog.Description>
+                Café Lumen keeps your table for 15 minutes after this.
+              </Dialog.Description>
+              <View style={styles.dialogActions}>
+                <Dialog.Close>
+                  <Button glass variant="secondary">
+                    Keep it
+                  </Button>
+                </Dialog.Close>
+                <Dialog.Close>
+                  <Button glass variant="destructive">
+                    Cancel
+                  </Button>
+                </Dialog.Close>
+              </View>
+            </Dialog.Content>
+          </Dialog>
           <Text style={[styles.heading, { color: colors.text }]}>Without glass</Text>
           <View style={styles.row}>
             <Button variant="secondary">Details</Button>
@@ -258,6 +298,11 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   topActions: { flexDirection: 'row', gap: 12 },
+  search: { position: 'absolute', left: 16, right: 16 },
+  infoCard: { position: 'absolute', left: 16, top: 200 },
+  infoTitle: { fontSize: 17, fontWeight: '600' },
+  infoDetail: { fontSize: 14 },
+  dialogActions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 8, marginTop: 16 },
   chips: { position: 'absolute', left: 24, right: 24, bottom: 92 },
   chipsContent: { gap: 8, paddingVertical: 8 },
   heroActions: {

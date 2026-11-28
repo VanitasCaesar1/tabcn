@@ -27,7 +27,7 @@ import {
 } from './metrics';
 import { nativeGlassAvailable, requireGlassView } from './native';
 import { useGlassScheme } from './scheme';
-import { iosGlass } from './swiftui';
+import { iosGlass, swiftUI } from './swiftui';
 import { warnOnce } from './warn';
 
 export interface ButtonProps extends PanelButtonProps {
@@ -90,11 +90,48 @@ export function Button({ glass = false, ref, ...props }: ButtonProps & { ref?: R
 export function GlassButton({ ref, ...props }: PanelButtonProps & { ref?: Ref<ViewRef> }) {
   const [glassFailed, setGlassFailed] = useState(false);
 
-  if (iosGlass()) return <PanelUIButton ref={ref} {...props} native glass />;
+  if (iosGlass()) {
+    // PanelUI maps `destructive` to Apple's tinted glass without the red; draw that one directly.
+    if (props.variant === 'destructive' && typeof props.children === 'string') {
+      return <IosDestructiveButton {...props} />;
+    }
+    return <PanelUIButton ref={ref} {...props} native glass />;
+  }
   if (NativeGlass && nativeGlassAvailable && !glassFailed) {
     return <AndroidGlassButton {...props} onGlassUnavailable={() => setGlassFailed(true)} />;
   }
   return <PanelUIButton ref={ref} {...props} />;
+}
+
+const IOS_CONTROL_SIZE = {
+  xs: 'mini',
+  sm: 'small',
+  md: 'regular',
+  lg: 'large',
+  xl: 'extraLarge',
+  icon: 'regular',
+} as const;
+
+/** Apple's tinted glass button in systemRed, for `destructive`. */
+function IosDestructiveButton({ children, size = 'md', disabled, onPress }: PanelButtonProps) {
+  const ui = swiftUI();
+  const scheme = useGlassScheme();
+  if (!ui) return null;
+  const { Host, Button: SwiftButton } = ui;
+  return (
+    <Host matchContents>
+      <SwiftButton
+        label={String(children)}
+        onPress={() => onPress?.(undefined as never)}
+        modifiers={[
+          ui.buttonStyle('glassProminent'),
+          ui.tint(PROMINENT_TINT.destructive[scheme]),
+          ui.controlSize(IOS_CONTROL_SIZE[size]),
+          ...(disabled ? [ui.disabled(true)] : []),
+        ]}
+      />
+    </Host>
+  );
 }
 
 function AndroidGlassButton({

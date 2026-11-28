@@ -60,6 +60,9 @@ Glass follows Apple's controls, so it takes their limits on every platform:
 - **Switch:** iOS's size and green. `size` and `className` don't apply. `label` names it to VoiceOver and TalkBack; it isn't drawn.
 - **ToggleButton:** a text label, or an icon with `iconOnly` (give it `systemImage` for iOS). Selected buttons get the tinted glass. A glass `ToggleButtonGroup` keeps PanelUI's selection rules.
 - **Slider:** one thumb (a `range` uses PanelUI's slider). PanelUI's header (`showValue`, a drawn `label`) and class props don't apply; `label` names it to assistive technology.
+- **Dialog:** `glass` on `Dialog.Content` makes the panel glass, with iOS 26's 32-point corners. The rest is PanelUI's dialog.
+- **SearchBar:** `glass` puts the field in a glass capsule. It draws the field alone: a results `panel` and the text `cancel` button aren't drawn.
+- **Glass:** PanelUI's `Glass` primitive with real glass on Android too, for your own floating surfaces.
 - **Tabs:** only with `variant="segmented"`. The control replaces `Tabs.List` and the selected `Tabs.Content` shows below it; triggers need text labels, and swiping between panels and `keepMounted` don't apply.
 
 ## Credits

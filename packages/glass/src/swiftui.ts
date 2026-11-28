@@ -9,6 +9,7 @@ interface SwiftUI {
   Picker: View;
   Text: View;
   Slider: View;
+  Button: View;
   labelsHidden: () => unknown;
   disabled: (value: boolean) => unknown;
   toggleStyle: (style: 'automatic' | 'switch' | 'button') => unknown;
@@ -17,6 +18,7 @@ interface SwiftUI {
   pickerStyle: (style: 'segmented') => unknown;
   tag: (value: string) => unknown;
   labelStyle: (style: 'iconOnly' | 'titleAndIcon') => unknown;
+  tint: (color: string) => unknown;
 }
 
 let loaded: SwiftUI | null | undefined;
@@ -29,7 +31,7 @@ let loaded: SwiftUI | null | undefined;
 export function swiftUI(): SwiftUI | null {
   if (loaded !== undefined) return loaded;
   try {
-    const ui = require('@expo/ui/swift-ui') as Partial<SwiftUI> & { Button?: unknown };
+    const ui = require('@expo/ui/swift-ui') as Partial<SwiftUI>;
     const mods = require('@expo/ui/swift-ui/modifiers') as Partial<SwiftUI>;
     const parts = {
       Host: ui.Host,
@@ -37,6 +39,7 @@ export function swiftUI(): SwiftUI | null {
       Picker: ui.Picker,
       Text: ui.Text,
       Slider: ui.Slider,
+      Button: ui.Button as View,
       labelsHidden: mods.labelsHidden,
       disabled: mods.disabled,
       toggleStyle: mods.toggleStyle,
@@ -45,8 +48,9 @@ export function swiftUI(): SwiftUI | null {
       pickerStyle: mods.pickerStyle,
       tag: mods.tag,
       labelStyle: mods.labelStyle,
+      tint: mods.tint,
     };
-    loaded = ui.Button && Object.values(parts).every(Boolean) ? (parts as SwiftUI) : null;
+    loaded = Object.values(parts).every(Boolean) ? (parts as SwiftUI) : null;
   } catch {
     loaded = null;
   }

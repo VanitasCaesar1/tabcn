@@ -117,7 +117,13 @@
       "^uniwind$": "<rootDir>/jest/uniwind.js",
       "^panelui-native/components/slider$": "<rootDir>/jest/panelui-slider.js",
       "^panelui-native/components/tabs$": "<rootDir>/jest/panelui-tabs.js",
-      "^panelui-native/components/toggle-button$": "<rootDir>/jest/panelui-toggle-button.js"
+      "^panelui-native/components/toggle-button$": "<rootDir>/jest/panelui-toggle-button.js",
+      "^panelui-native/primitives/glass$": "<rootDir>/jest/panelui-glass.js",
+      "^panelui-native/components/dialog$": "<rootDir>/jest/panelui-dialog.js",
+      "^panelui-native/components/search-bar$": "<rootDir>/jest/panelui-search-bar.js",
+      "^panelui-native/primitives/portal$": "<rootDir>/jest/panelui-portal.js",
+      "^panelui-native/primitives/scrim$": "<rootDir>/jest/panelui-scrim.js",
+      "^react-native-reanimated$": "<rootDir>/jest/reanimated.js"
     }
   }
 }
