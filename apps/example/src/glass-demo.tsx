@@ -13,10 +13,13 @@ import { Button, nativeGlassAvailable, Switch } from 'react-native-tabcn-glass';
 import { embed, notifyParent } from '@/embed';
 import { POSTS } from '@/scenes/photos';
 
+const FILTERS = ['All', 'Brunch', 'Dinner', 'Rooftop', 'Late night', 'Outdoor', 'Vegetarian'];
+
 export function GlassDemo() {
   const insets = useSafeAreaInsets();
   const [presses, setPresses] = useState(0);
   const [liked, setLiked] = useState(false);
+  const [active, setActive] = useState('All');
   const [wifi, setWifi] = useState(true);
   const [bluetooth, setBluetooth] = useState(false);
   const [airplane, setAirplane] = useState(false);
@@ -59,6 +62,25 @@ export function GlassDemo() {
               </Button>
             </View>
           </View>
+          {/* Glass in a scroll view: the chips are cut at the row's edges, not drawn past them. */}
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            style={styles.chips}
+            contentContainerStyle={styles.chipsContent}
+          >
+            {FILTERS.map((filter) => (
+              <Button
+                key={filter}
+                glass
+                size="sm"
+                variant={filter === active ? 'primary' : 'secondary'}
+                onPress={() => setActive(filter)}
+              >
+                {filter}
+              </Button>
+            ))}
+          </ScrollView>
           <View style={styles.heroActions}>
             <Button glass variant="secondary" onPress={() => setPresses((count) => count + 1)}>
               Details
@@ -121,6 +143,8 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   topActions: { flexDirection: 'row', gap: 12 },
+  chips: { position: 'absolute', left: 24, right: 24, bottom: 92 },
+  chipsContent: { gap: 8, paddingVertical: 8 },
   heroActions: {
     position: 'absolute',
     left: 16,

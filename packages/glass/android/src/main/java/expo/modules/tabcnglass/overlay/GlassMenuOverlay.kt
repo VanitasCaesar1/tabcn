@@ -17,6 +17,8 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewTreeObserver
+import android.widget.HorizontalScrollView
+import android.widget.ScrollView
 import android.view.WindowInsets
 import android.window.OnBackInvokedCallback
 import android.window.OnBackInvokedDispatcher
@@ -38,6 +40,8 @@ internal class GlassMenuOverlay private constructor(
   private val limits = Rect()
   private val location = IntArray(2)
   private val restRect = RectF()
+  private val clip = RectF()
+  private val visible = Rect()
   private val probe = RectF()
   private val supportsGlass = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
   private val backdrop: RenderNode? = if (supportsGlass) RenderNode("GlassMenu.backdrop") else null
@@ -169,6 +173,53 @@ internal class GlassMenuOverlay private constructor(
     if (!anchor.isShown || anchor.width == 0 || anchor.height == 0) return
     val opacity = anchor.effectiveAlpha()
     if (opacity <= 0f) return
+    // The overlay draws above the whole window, so a resting surface is cut to what its clipping
+    // ancestors show: a glass button scrolled under a header stops at the scroll view's edge.
+    if (!ancestorClip(anchor, clip)) return
+    val clipSave = canvas.save()
+    canvas.clipRect(clip)
+    try {
+      drawRestingSurface(canvas, node, anchor, opacity)
+    } finally {
+      canvas.restoreToCount(clipSave)
+    }
+  }
+
+  /**
+   * The part of the overlay a surface may draw in: the intersection of every ancestor that clips
+   * its children (scroll views always do). False when none of it is visible.
+   */
+  private fun ancestorClip(anchor: View, out: RectF): Boolean {
+    out.set(0f, 0f, width.toFloat(), height.toFloat())
+    getLocationInWindow(location)
+    val originX = location[0]
+    val originY = location[1]
+    var parent = anchor.parent
+    while (parent is ViewGroup && parent !== root) {
+      val clips = parent is ScrollView || parent is HorizontalScrollView || parent.clipChildren ||
+        parent.clipToOutline
+      if (clips) {
+        if (!parent.getGlobalVisibleRect(visible)) return false
+        if (!out.intersect(
+            (visible.left - originX).toFloat(),
+            (visible.top - originY).toFloat(),
+            (visible.right - originX).toFloat(),
+            (visible.bottom - originY).toFloat(),
+          )
+        ) return false
+      }
+      parent = parent.parent
+    }
+    return true
+  }
+
+  @RequiresApi(Build.VERSION_CODES.TIRAMISU)
+  private fun drawRestingSurface(
+    canvas: Canvas,
+    node: RenderNode,
+    anchor: GlassMenuAndroidView,
+    opacity: Float,
+  ) {
     val state = anchor.surfaceState
     anchorRect(anchor, restRect)
     state.incoming.set(restRect)
