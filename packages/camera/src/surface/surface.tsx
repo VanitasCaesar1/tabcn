@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View, type ViewStyle } from 'react-native';
+import { AndroidGlass } from './android-glass';
+import { reportGlassFailure } from './config';
 import type { SurfaceRenderer } from './resolve';
 
 export interface SurfaceProps {
@@ -56,8 +58,8 @@ function blurModule(): Blur | null {
 
 /**
  * One control's background, drawn by the renderer `useCameraMaterial` chose. The camera is always
- * dark UI, so glass and blur are dark whatever the app's theme. Android glass draws the fill until
- * its engine exists.
+ * dark UI, so glass and blur are dark whatever the app's theme. On Android the glass is
+ * `react-native-tabcn-glass`'s, and the children sit inside it (see `android-glass.tsx`).
  */
 export function Surface({
   renderer,
@@ -76,6 +78,18 @@ export function Surface({
   const G = renderer === 'ios-glass' || renderer === 'system' ? glassModule() : null;
   const B = renderer === 'blur' ? blurModule() : null;
 
+  if (renderer === 'android-glass') {
+    return (
+      <AndroidGlass
+        radius={radius}
+        darken={darken}
+        style={[styles.base, style]}
+        onUnavailable={reportGlassFailure}
+      >
+        {children}
+      </AndroidGlass>
+    );
+  }
   if (G) {
     return (
       <View style={base}>

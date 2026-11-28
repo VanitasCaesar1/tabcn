@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
-import { useCameraMaterial } from '../surface/config';
+import { AndroidGlass } from '../surface/android-glass';
+import { reportGlassFailure, useCameraMaterial } from '../surface/config';
 import { GlassBacking } from '../surface/surface';
 import { motion, timing } from './motion';
 
@@ -10,7 +11,8 @@ export const GREY = '#1C1C1E';
 
 /**
  * A 47 pt circle that shrinks to 0.92 the instant a finger lands: dark Liquid Glass on iOS 26+,
- * iOS 27's dark grey elsewhere.
+ * the glass engine's dark glass on Android 13+ (which swells under the finger instead of
+ * shrinking), iOS 27's dark grey elsewhere.
  */
 export function RoundButton({
   label,
@@ -26,7 +28,9 @@ export function RoundButton({
   hidden?: boolean;
   children?: React.ReactNode;
 }) {
-  const glass = useCameraMaterial().renderer === 'ios-glass';
+  const { renderer } = useCameraMaterial();
+  const glass = renderer === 'ios-glass';
+  const android = renderer === 'android-glass';
   const press = useSharedValue(1);
   const style = useAnimatedStyle(() => ({ transform: [{ scale: press.value }] }));
   return (
@@ -38,7 +42,8 @@ export function RoundButton({
       disabled={disabled || hidden}
       onPress={onPress}
       onPressIn={() => {
-        press.value = motion.pressScale;
+        // Android's glass answers the press itself; a scale would also move the glass off its box.
+        if (!android) press.value = motion.pressScale;
       }}
       onPressOut={() => {
         press.value = timing(1, 120);
@@ -46,10 +51,17 @@ export function RoundButton({
       hitSlop={4}
       style={hidden ? styles.hidden : undefined}
     >
-      <Animated.View style={[styles.circle, glass && styles.clear, style]}>
-        <GlassBacking renderer={glass ? 'ios-glass' : 'fill'} radius={BUTTON / 2} interactive />
-        {children}
-      </Animated.View>
+      {android ? (
+        // The glyph is a child of the glass, so the glass overlay draws it on top.
+        <AndroidGlass style={styles.glassCircle} onUnavailable={reportGlassFailure}>
+          {children}
+        </AndroidGlass>
+      ) : (
+        <Animated.View style={[styles.circle, glass && styles.clear, style]}>
+          <GlassBacking renderer={glass ? 'ios-glass' : 'fill'} radius={BUTTON / 2} interactive />
+          {children}
+        </Animated.View>
+      )}
     </Pressable>
   );
 }
@@ -70,6 +82,12 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   clear: { backgroundColor: 'transparent' },
+  glassCircle: {
+    width: BUTTON,
+    height: BUTTON,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   slot: { width: BUTTON, height: BUTTON },
   hidden: { opacity: 0 },
 });

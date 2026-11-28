@@ -46,6 +46,8 @@ function Screen() {
 
 `useCameraController` returns the state, the engine, shared values for zoom, exposure and rotation (so a pinch never renders React), and the actions: `capture`, `startRecording`, `stopRecording`, `setMode`, `flip`, `setZoomTarget`, `focus`, `lock`, `setFlash`, `setTimer`, `setAspect`.
 
-`useCameraMaterial()` reports which surface renderer (`ios-glass`, `android-glass`, `blur` or `fill`) a control would use here, and why.
+`useCameraMaterial()` reports which surface renderer (`system`, `ios-glass`, `android-glass`, `blur` or `fill`) a control would use here, and why.
+
+**Glass on Android.** Install `react-native-tabcn-glass` (an optional peer, and a native module, so it needs a development build). The controls then draw with the same native glass engine as `react-native-tabcn-menu` and the glass `Button`, on Android 13 and later. Over a glass control, the preview switches to a `TextureView` so the glass can see it. Without the package, or below Android 13, the controls draw a dark fill.
 
 Shots are files in the cache directory. Nothing is saved to the photo library.

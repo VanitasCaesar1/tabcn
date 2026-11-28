@@ -221,6 +221,7 @@ function Screen(props: ViewfinderProps) {
           align="top"
           radius={0}
           onFrameHeight={setFrameHeight}
+          layered={renderer === 'android-glass'}
           overlay={
             <Animated.View
               pointerEvents={trayOpen ? 'none' : 'box-none'}

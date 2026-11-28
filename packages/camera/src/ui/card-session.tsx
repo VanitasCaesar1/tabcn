@@ -94,7 +94,12 @@ export function CardSession(props: CardSessionProps) {
           <PreviewGestures controller={controller} onSwipeMode={noop} onSwipeUp={noop}>
             <Animated.View style={[StyleSheet.absoluteFill, turn]}>
               {previewProps ? (
-                <Preview {...previewProps} fit="cover" onPreviewStarted={flipper.clear} />
+                <Preview
+                  {...previewProps}
+                  fit="cover"
+                  layered={renderer === 'android-glass'}
+                  onPreviewStarted={flipper.clear}
+                />
               ) : null}
               <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, blurStyle]}>
                 <AnimatedBlur

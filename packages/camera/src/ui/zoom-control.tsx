@@ -11,7 +11,8 @@ import Animated, {
 import { scheduleOnRN } from 'react-native-worklets';
 import type { CameraController } from '../controller/use-camera-controller';
 import { formatZoom, pillText, selectedStop, type ZoomStop } from '../controller/zoom';
-import { useCameraMaterial } from '../surface/config';
+import { AndroidGlass } from '../surface/android-glass';
+import { reportGlassFailure, useCameraMaterial } from '../surface/config';
 import type { SurfaceRenderer } from '../surface/resolve';
 import { GlassBacking } from '../surface/surface';
 import { timing, YELLOW } from './motion';
@@ -33,7 +34,9 @@ interface PillProps {
 
 /** One lens. Its size, colour and text follow the live zoom on the UI thread. */
 function Pill({ stop, stops, zoom, ratio, rotation, onPress }: PillProps) {
-  const glass = useCameraMaterial().renderer === 'ios-glass';
+  const { renderer } = useCameraMaterial();
+  const glass = renderer === 'ios-glass';
+  const android = renderer === 'android-glass';
   // Each worklet reads `zoom.value` itself: Reanimated re-runs a style only for shared values in
   // its own closure, not ones read inside a helper it calls.
   const chosen = (z: number) => {
@@ -69,6 +72,14 @@ function Pill({ stop, stops, zoom, ratio, rotation, onPress }: PillProps) {
   const textStyle = useAnimatedStyle(() => ({
     color: chosen(zoom.value) ? YELLOW : '#fff',
   }));
+  // Android: the glass circle only fades (a scale would move the glass off its box), and the bare
+  // number fades the other way, so the copy inside the glass is the only one showing when chosen.
+  const androidCircle = useAnimatedStyle(() => ({
+    opacity: timing(chosen(zoom.value) ? 1 : 0, 150),
+  }));
+  const bare = useAnimatedStyle(() => ({
+    opacity: timing(chosen(zoom.value) ? 0 : 1, 150),
+  }));
 
   return (
     <Pressable
@@ -79,19 +90,38 @@ function Pill({ stop, stops, zoom, ratio, rotation, onPress }: PillProps) {
       hitSlop={4}
     >
       <View style={styles.pill}>
-        <Animated.View style={[styles.circle, glass && styles.clear, circle]}>
-          <GlassBacking renderer={glass ? 'ios-glass' : 'fill'} radius={PILL / 2} />
+        {android ? (
+          <Animated.View style={[styles.glassCircle, androidCircle]}>
+            {/* The number is a child of the glass, so the glass overlay draws it on top. */}
+            <AndroidGlass style={styles.glassBox} onUnavailable={reportGlassFailure}>
+              <Upright rotation={rotation}>
+                <AnimatedText
+                  editable={false}
+                  pointerEvents="none"
+                  defaultValue={stop.label}
+                  animatedProps={textProps}
+                  style={[styles.pillText, textStyle]}
+                />
+              </Upright>
+            </AndroidGlass>
+          </Animated.View>
+        ) : (
+          <Animated.View style={[styles.circle, glass && styles.clear, circle]}>
+            <GlassBacking renderer={glass ? 'ios-glass' : 'fill'} radius={PILL / 2} />
+          </Animated.View>
+        )}
+        <Animated.View style={android ? bare : undefined}>
+          <Upright rotation={rotation}>
+            <AnimatedText
+              testID="zoom-pill"
+              editable={false}
+              pointerEvents="none"
+              defaultValue={stop.label}
+              animatedProps={textProps}
+              style={[styles.pillText, textStyle]}
+            />
+          </Upright>
         </Animated.View>
-        <Upright rotation={rotation}>
-          <AnimatedText
-            testID="zoom-pill"
-            editable={false}
-            pointerEvents="none"
-            defaultValue={stop.label}
-            animatedProps={textProps}
-            style={[styles.pillText, textStyle]}
-          />
-        </Upright>
       </View>
     </Pressable>
   );
@@ -180,6 +210,8 @@ const styles = StyleSheet.create({
     borderRadius: PILL / 2,
     backgroundColor: 'rgba(0,0,0,0.45)',
   },
+  glassCircle: { ...StyleSheet.absoluteFill },
+  glassBox: { width: PILL, height: PILL, alignItems: 'center', justifyContent: 'center' },
   pill: {
     width: PILL,
     height: PILL,

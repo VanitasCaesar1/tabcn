@@ -5,7 +5,8 @@ import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanima
 import { scheduleOnRN } from 'react-native-worklets';
 import type { CameraMode } from '../controller/machine';
 import type { CameraController } from '../controller/use-camera-controller';
-import { useCameraMaterial } from '../surface/config';
+import { AndroidGlass } from '../surface/android-glass';
+import { reportGlassFailure, useCameraMaterial } from '../surface/config';
 import type { SurfaceRenderer } from '../surface/resolve';
 import { GlassBacking } from '../surface/surface';
 import { spring, YELLOW } from './motion';
@@ -31,7 +32,10 @@ export interface ModeDialProps {
  */
 export function ModeDial({ controller, onSwipeUp }: ModeDialProps) {
   const { modes, mode, actions, recording } = controller;
-  const glass = useCameraMaterial().renderer === 'ios-glass';
+  const { renderer } = useCameraMaterial();
+  const glass = renderer === 'ios-glass';
+  const android = renderer === 'android-glass';
+  const onGlass = glass || android;
   const [widths, setWidths] = useState<number[]>([]);
   const x = useSharedValue(0);
   const w = useSharedValue(0);
@@ -82,10 +86,45 @@ export function ModeDial({ controller, onSwipeUp }: ModeDialProps) {
     [step, onSwipeUp],
   );
 
+  const items = (
+    <>
+      <Animated.View
+        pointerEvents="none"
+        style={[styles.inner, onGlass && styles.innerOnGlass, inner]}
+      />
+      {modes.map((m, i) => (
+        <Pressable
+          key={m}
+          accessibilityElementsHidden
+          importantForAccessibility="no"
+          style={styles.item}
+          onPress={() => {
+            if (recording || m === mode) return;
+            haptic.select();
+            actions.setMode(m);
+          }}
+          onLayout={(e) => {
+            const measured = e.nativeEvent.layout.width;
+            setWidths((prev) => {
+              if (prev[i] === measured) return prev;
+              const next = prev.slice();
+              next[i] = measured;
+              return next;
+            });
+          }}
+        >
+          <Text style={[styles.label, { color: m === mode ? YELLOW : 'rgba(255,255,255,0.85)' }]}>
+            {LABEL[m]}
+          </Text>
+        </Pressable>
+      ))}
+    </>
+  );
+
   return (
     <GestureDetector gesture={pan}>
       <View
-        style={[styles.capsule, glass && styles.clear]}
+        style={android ? styles.wrap : [styles.capsule, glass && styles.clear]}
         accessible
         accessibilityRole="adjustable"
         accessibilityLabel="Camera mode"
@@ -93,37 +132,17 @@ export function ModeDial({ controller, onSwipeUp }: ModeDialProps) {
         onAccessibilityAction={(e) => step(e.nativeEvent.actionName === 'increment' ? 1 : -1)}
         accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
       >
-        <GlassBacking renderer={glass ? 'ios-glass' : 'fill'} radius={BUTTON / 2} />
-        <Animated.View
-          pointerEvents="none"
-          style={[styles.inner, glass && styles.innerOnGlass, inner]}
-        />
-        {modes.map((m, i) => (
-          <Pressable
-            key={m}
-            accessibilityElementsHidden
-            importantForAccessibility="no"
-            style={styles.item}
-            onPress={() => {
-              if (recording || m === mode) return;
-              haptic.select();
-              actions.setMode(m);
-            }}
-            onLayout={(e) => {
-              const measured = e.nativeEvent.layout.width;
-              setWidths((prev) => {
-                if (prev[i] === measured) return prev;
-                const next = prev.slice();
-                next[i] = measured;
-                return next;
-              });
-            }}
-          >
-            <Text style={[styles.label, { color: m === mode ? YELLOW : 'rgba(255,255,255,0.85)' }]}>
-              {LABEL[m]}
-            </Text>
-          </Pressable>
-        ))}
+        {android ? (
+          // The labels are children of the glass, so the glass overlay draws them on top.
+          <AndroidGlass style={[styles.capsule, styles.clear]} onUnavailable={reportGlassFailure}>
+            {items}
+          </AndroidGlass>
+        ) : (
+          <>
+            <GlassBacking renderer={glass ? 'ios-glass' : 'fill'} radius={BUTTON / 2} />
+            {items}
+          </>
+        )}
       </View>
     </GestureDetector>
   );
@@ -141,6 +160,7 @@ const styles = StyleSheet.create({
     backgroundColor: GREY,
   },
   clear: { backgroundColor: 'transparent' },
+  wrap: { alignSelf: 'center' },
   // On glass the chosen mode sits in a lighter lozenge, as on iOS 27.
   innerOnGlass: { backgroundColor: 'rgba(255,255,255,0.14)' },
   inner: {

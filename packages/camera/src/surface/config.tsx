@@ -3,6 +3,7 @@ import { AccessibilityInfo, Platform } from 'react-native';
 import type { DemoSource } from '../engine/demo';
 import type { EnginePreference } from '../engine/types';
 import { systemAvailable } from '../ui/system/native';
+import { androidGlassStatus } from './android-glass';
 import { type CameraMaterial, resolveSurface, type SurfaceChoice } from './resolve';
 
 interface CameraConfig {
@@ -58,24 +59,24 @@ function blurAvailable(): boolean {
   }
 }
 
+let glassFailed = false;
+const failureListeners = new Set<() => void>();
+
 /**
- * The Android glass engine is `react-native-tabcn-controls`, which does not exist yet: this stays
- * unavailable until it does, so Android draws the fill.
+ * A glass surface failed to draw: every surface re-renders with the fill and keeps it for the
+ * rest of the session.
  */
-function androidGlassStatus(): { available: boolean; reason?: string } {
-  try {
-    require('react-native-tabcn-controls');
-  } catch {
-    return { available: false, reason: 'react-native-tabcn-controls is not installed.' };
-  }
-  return { available: false, reason: 'The Android glass engine is not wired up in this version.' };
+export function reportGlassFailure() {
+  if (glassFailed) return;
+  glassFailed = true;
+  for (const listener of failureListeners) listener();
 }
 
-let glassFailed = false;
-
-/** A glass surface failed to draw: every surface uses the fill for the rest of the session. */
-export function reportGlassFailure() {
-  glassFailed = true;
+function subscribeGlassFailure(listener: () => void) {
+  failureListeners.add(listener);
+  return () => {
+    failureListeners.delete(listener);
+  };
 }
 
 // One shared store for Reduce Transparency: one listener however many surfaces ask, and the value
@@ -132,6 +133,11 @@ export function useReduceTransparency(): boolean {
 export function useCameraMaterial(own?: CameraMaterial): SurfaceChoice {
   const config = useCameraConfig();
   const reduceTransparency = useReduceTransparency();
+  const failed = useSyncExternalStore(
+    subscribeGlassFailure,
+    () => glassFailed,
+    () => glassFailed,
+  );
   const requested = own ?? config.material;
   return useMemo(
     () =>
@@ -144,8 +150,8 @@ export function useCameraMaterial(own?: CameraMaterial): SurfaceChoice {
         blur: blurAvailable(),
         androidGlass: androidGlassStatus(),
         reduceTransparency,
-        glassFailed,
+        glassFailed: failed,
       }),
-    [requested, reduceTransparency],
+    [requested, reduceTransparency, failed],
   );
 }

@@ -43,7 +43,7 @@ const ios26: SurfaceInput = {
   osVersion: 26,
   liquidGlass: true,
   blur: true,
-  androidGlass: { available: false, reason: 'react-native-tabcn-controls is not installed.' },
+  androidGlass: { available: false, reason: 'react-native-tabcn-glass is not installed.' },
   reduceTransparency: false,
 };
 
@@ -110,10 +110,10 @@ describe('resolveSurface', () => {
 
   const android: SurfaceInput = { ...ios26, os: 'android', osVersion: 34, liquidGlass: false };
 
-  it('uses Android glass on API 33+ only when the controls engine is available', () => {
+  it('uses Android glass on API 33+ only when react-native-tabcn-glass can draw', () => {
     const missing = resolveSurface(android);
     expect(missing.renderer).toBe('fill');
-    expect(missing.reason).toMatch(/react-native-tabcn-controls/);
+    expect(missing.reason).toMatch(/react-native-tabcn-glass/);
     expect(resolveSurface({ ...android, androidGlass: { available: true } }).renderer).toBe(
       'android-glass',
     );

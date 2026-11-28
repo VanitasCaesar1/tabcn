@@ -169,7 +169,7 @@ function useDemoMotion(onUIRotation: PreviewProps['onUIRotation'], active: boole
 }
 
 function DemoPreview(props: PreviewProps) {
-  const { session, active, zoom, deviceId, fit, onPreviewStarted, onUIRotation } = props;
+  const { session, active, zoom, deviceId, fit, layered, onPreviewStarted, onUIRotation } = props;
   const video = useMemo(loadVideo, []);
   const ratio = deviceId === FRONT.id ? FRONT.displayRatio : BACK.displayRatio;
 
@@ -198,6 +198,7 @@ function DemoPreview(props: PreviewProps) {
       session={session}
       active={active}
       fit={fit}
+      layered={layered}
       style={scale}
     />
   );
@@ -209,9 +210,10 @@ function DemoClip(props: {
   session: DemoSession;
   active: boolean;
   fit: 'cover' | 'contain';
+  layered?: boolean;
   style: object;
 }) {
-  const { video, source, session, active, fit, style } = props;
+  const { video, source, session, active, fit, layered, style } = props;
   const player = video.useVideoPlayer(source, (p) => {
     p.loop = true;
     p.muted = true;
@@ -237,6 +239,8 @@ function DemoClip(props: {
         player={player}
         style={styles.fill}
         contentFit={fit}
+        // A TextureView on Android, so glass drawn over the clip can read it (see PreviewProps).
+        surfaceType={layered ? 'textureView' : undefined}
         nativeControls={false}
         pointerEvents="none"
       />

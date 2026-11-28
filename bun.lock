@@ -53,6 +53,7 @@
         "react-native-svg": "15.16.0",
         "react-native-tabcn": "workspace:*",
         "react-native-tabcn-camera": "workspace:*",
+        "react-native-tabcn-glass": "^0.1.0",
         "react-native-tabcn-menu": "workspace:*",
         "react-native-vision-camera": "^5.2.5",
         "react-native-web": "~0.21.4",
@@ -173,6 +174,7 @@
         "react-native-nitro-modules": ">=0.37.2",
         "react-native-reanimated": ">=4",
         "react-native-svg": ">=15",
+        "react-native-tabcn-glass": ">=0.1.0",
         "react-native-vision-camera": "^5.0.0",
       },
       "optionalPeers": [
@@ -182,6 +184,7 @@
         "expo-video",
         "react-native-nitro-image",
         "react-native-nitro-modules",
+        "react-native-tabcn-glass",
         "react-native-vision-camera",
       ],
     },
@@ -1903,6 +1906,8 @@
     "react-native-tabcn": ["react-native-tabcn@workspace:packages/tabcn"],
 
     "react-native-tabcn-camera": ["react-native-tabcn-camera@workspace:packages/camera"],
+
+    "react-native-tabcn-glass": ["react-native-tabcn-glass@0.1.0", "", { "peerDependencies": { "@expo/ui": ">=58.0.27", "expo": ">=58", "panelui-native": "~1.4.0", "react": ">=19", "react-native": ">=0.81", "uniwind": ">=1.14" }, "optionalPeers": ["@expo/ui"] }, "sha512-F+TtdNGGgr746dG37FefA4DVI2hG66Cxn/NrcBYx1gr+CKz6PGSYdc/AUfC6hLaMflbN9kzvuWNThwJl2C1lNw=="],
 
     "react-native-tabcn-menu": ["react-native-tabcn-menu@workspace:packages/menu"],
 

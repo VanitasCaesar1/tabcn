@@ -325,6 +325,8 @@ function VisionPreview(props: PreviewProps) {
       exposure={props.exposure}
       torchMode={props.torch ? 'on' : 'off'}
       resizeMode={props.fit}
+      // A TextureView on Android when glass reads the preview (see PreviewProps.layered).
+      implementationMode={props.layered ? 'compatible' : undefined}
       orientationSource="device"
       onUIRotationChanged={props.onUIRotation}
       onPreviewStarted={props.onPreviewStarted}

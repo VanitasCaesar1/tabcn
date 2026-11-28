@@ -32,7 +32,7 @@ export function CardButton({
 }) {
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} hitSlop={10}>
-      {material === 'ios-glass' ? (
+      {material === 'ios-glass' || material === 'android-glass' ? (
         <Surface renderer={material} shape="circle" interactive style={styles.circle}>
           {children}
         </Surface>

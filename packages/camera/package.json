@@ -61,6 +61,7 @@
     "react-native-nitro-modules": ">=0.37.2",
     "react-native-reanimated": ">=4",
     "react-native-svg": ">=15",
+    "react-native-tabcn-glass": ">=0.1.0",
     "react-native-vision-camera": "^5.0.0"
   },
   "peerDependenciesMeta": {
@@ -80,6 +81,9 @@
       "optional": true
     },
     "react-native-nitro-modules": {
+      "optional": true
+    },
+    "react-native-tabcn-glass": {
       "optional": true
     },
     "react-native-vision-camera": {

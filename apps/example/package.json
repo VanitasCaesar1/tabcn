@@ -42,6 +42,7 @@
     "react-native-svg": "15.16.0",
     "react-native-tabcn": "workspace:*",
     "react-native-tabcn-camera": "workspace:*",
+    "react-native-tabcn-glass": "^0.1.0",
     "react-native-tabcn-menu": "workspace:*",
     "react-native-vision-camera": "^5.2.5",
     "react-native-web": "~0.21.4",

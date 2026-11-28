@@ -130,7 +130,12 @@ export function SettingsTray({
           darken={false}
           style={styles.fill}
         >
-          <View style={[styles.backing, material === 'ios-glass' ? null : styles.backingSolid]} />
+          <View
+            style={[
+              styles.backing,
+              material === 'ios-glass' || material === 'android-glass' ? null : styles.backingSolid,
+            ]}
+          />
           <View style={styles.grabber} />
 
           <Animated.View

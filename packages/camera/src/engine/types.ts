@@ -124,6 +124,12 @@ export interface PreviewProps {
   audio: boolean;
   /** Whether the preview fills the width (`'cover'`) or sits letterboxed (`'contain'`). */
   fit: 'cover' | 'contain';
+  /**
+   * Android: views drawn over the preview read its pixels (the glass engine's recording of the
+   * window). The preview is then a `TextureView`, which that recording can see; Android's default
+   * `SurfaceView` draws outside the view tree and would show as black under the glass.
+   */
+  layered?: boolean;
   /** The phone's orientation changed; `rotation` is the turn, in degrees, that makes UI upright. */
   onUIRotation?: (rotation: number) => void;
   /** The first frame is showing. The flip blur clears on this. */

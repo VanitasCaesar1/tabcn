@@ -22,7 +22,7 @@ export interface SurfaceInput {
   system?: boolean;
   /** Whether `expo-blur` can be used. */
   blur: boolean;
-  /** Whether `react-native-tabcn-controls` is linked and its engine reports support. */
+  /** Whether `react-native-tabcn-glass` is installed and its engine can draw here. */
   androidGlass: { available: boolean; reason?: string };
   reduceTransparency: boolean;
   /** Set once glass drawing has failed in this session. */

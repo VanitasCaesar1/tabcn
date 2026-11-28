@@ -32,6 +32,8 @@ export interface PreviewStageProps {
   overlay?: ReactNode;
   /** Called with the frame's height whenever it changes (the pills sit at its bottom edge). */
   onFrameHeight?: (height: number) => void;
+  /** Glass is drawn over the preview on Android: see `PreviewProps.layered`. */
+  layered?: boolean;
 }
 
 /**
@@ -48,6 +50,7 @@ export function PreviewStage({
   radius = 4,
   overlay,
   onFrameHeight,
+  layered,
 }: PreviewStageProps) {
   const { mode, settings, engine, previewProps } = controller;
   const [area, setArea] = useState({ width: 0, height: 0 });
@@ -89,7 +92,9 @@ export function PreviewStage({
     >
       <View style={frame} pointerEvents="box-none">
         <Animated.View style={[styles.card, { borderRadius: radius }, card]}>
-          {previewProps ? <Preview {...previewProps} onPreviewStarted={onFirstFrame} /> : null}
+          {previewProps ? (
+            <Preview {...previewProps} layered={layered} onPreviewStarted={onFirstFrame} />
+          ) : null}
           <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, blurStyle]}>
             <AnimatedBlur tint="dark" animatedProps={blurProps} style={StyleSheet.absoluteFill} />
           </Animated.View>
