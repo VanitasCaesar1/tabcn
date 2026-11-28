@@ -275,3 +275,53 @@ export function PhotosAppGlyph({ size = 16 }: { size?: number }) {
     </Svg>
   );
 }
+
+const stroke = {
+  fill: 'none',
+  strokeWidth: 1.8,
+  strokeLinecap: 'round',
+  strokeLinejoin: 'round',
+} as const;
+
+export function PlusGlyph({ color, size = 20 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Path d="M12 5v14M5 12h14" stroke={color} {...stroke} />
+    </Svg>
+  );
+}
+
+export function MicGlyph({ color }: IconProps) {
+  return (
+    <Svg width={18} height={18} viewBox="0 0 24 24">
+      <Rect x={9} y={3} width={6} height={11} rx={3} stroke={color} {...stroke} />
+      <Path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" stroke={color} {...stroke} />
+    </Svg>
+  );
+}
+
+export function WaveGlyph({ color }: IconProps) {
+  return (
+    <Svg width={18} height={18} viewBox="0 0 24 24">
+      <Path d="M4 10.5v3M8 7v10M12 4v16M16 8v8M20 10.5v3" stroke={color} {...stroke} />
+    </Svg>
+  );
+}
+
+export function ArrowUpGlyph({ color }: IconProps) {
+  return (
+    <Svg width={18} height={18} viewBox="0 0 24 24">
+      <Path d="M12 19V5M6 11l6-6 6 6" stroke={color} {...stroke} strokeWidth={2.1} />
+    </Svg>
+  );
+}
+
+/** A small dial: the model's effort, beside its name in the chip. */
+export function GaugeGlyph({ color }: IconProps) {
+  return (
+    <Svg width={13} height={13} viewBox="0 0 24 24">
+      <Path d="M19.8 16.5A9 9 0 1 0 4.2 16.5" stroke={color} {...stroke} strokeWidth={2} />
+      <Path d="m12 13 3.5-4" stroke={color} {...stroke} strokeWidth={2} />
+    </Svg>
+  );
+}

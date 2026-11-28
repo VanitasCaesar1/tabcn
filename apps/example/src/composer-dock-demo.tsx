@@ -34,6 +34,7 @@ import { router } from 'expo-router';
 import { type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import {
   Alert,
+  Image,
   type ImageSourcePropType,
   Keyboard,
   Modal,
@@ -97,6 +98,8 @@ interface Message {
   id: number;
   from: 'me' | 'assistant';
   text: string;
+  /** Photos sent with the message. */
+  photos?: ImageSourcePropType[];
 }
 
 const MODELS = [
@@ -166,7 +169,16 @@ function useDemo(): DemoState {
 
 let nextId = SEED.length + 1;
 function send(text: string) {
-  set({ messages: [...state.messages, { id: nextId++, from: 'me', text }] });
+  // The dock's tray is the app's to clear: sending a photo-only message passes ''.
+  const photos = state.tray.flatMap((t) => (t.source ? [t.source] : []));
+  for (const t of state.tray) stopUpload(t.key);
+  set({
+    tray: [],
+    messages: [
+      ...state.messages,
+      { id: nextId++, from: 'me', text, photos: photos.length > 0 ? photos : undefined },
+    ],
+  });
   setTimeout(() => {
     set({
       messages: [
@@ -188,7 +200,13 @@ const RECENT_PHOTOS = [...POSTS.slice(0, 6), ...COVERS.slice(0, 6)].map((source,
   accessibilityLabel: `Photo ${i + 1}`,
 }));
 
-// A fake upload: the item's ring fills over about 1.5 s, then the ring goes.
+// A fake upload: the item's ring fills over about 1.5 s, then the ring goes. One timer a key.
+const uploads = new Map<string, ReturnType<typeof setInterval>>();
+function stopUpload(key: string) {
+  const timer = uploads.get(key);
+  if (timer) clearInterval(timer);
+  uploads.delete(key);
+}
 function attach(photo: { key: string; source: ImageSourcePropType }, label?: string) {
   if (state.tray.some((t) => t.key === photo.key)) return;
   const name = label ?? RECENT_PHOTOS.find((p) => p.key === photo.key)?.accessibilityLabel;
@@ -198,12 +216,16 @@ function attach(photo: { key: string; source: ImageSourcePropType }, label?: str
     });
   set({ tray: [...state.tray, { key: photo.key, source: photo.source, name, progress: 0 }] });
   const began = Date.now();
-  const timer = setInterval(() => {
-    if (!state.tray.some((t) => t.key === photo.key)) return clearInterval(timer);
-    const done = Math.min(1, (Date.now() - began) / 1500);
-    patch(done < 1 ? done : undefined);
-    if (done >= 1) clearInterval(timer);
-  }, 60);
+  stopUpload(photo.key);
+  uploads.set(
+    photo.key,
+    setInterval(() => {
+      if (!state.tray.some((t) => t.key === photo.key)) return stopUpload(photo.key);
+      const done = Math.min(1, (Date.now() - began) / 1500);
+      patch(done < 1 ? done : undefined);
+      if (done >= 1) stopUpload(photo.key);
+    }, 60),
+  );
 }
 
 const say = (what: string) => () => Alert.alert(what, 'The row ran its callback.');
@@ -315,7 +337,10 @@ export function ComposerDockDemoBar({ routes }: { routes: readonly string[] }) {
       ]}
       recents={recents}
       tray={tray}
-      onRemoveTrayItem={(key) => set({ tray: state.tray.filter((t) => t.key !== key) })}
+      onRemoveTrayItem={(key) => {
+        stopUpload(key);
+        set({ tray: state.tray.filter((t) => t.key !== key) });
+      }}
       menus={menus}
       onScrubTab={(tab: TabItem | null) => set({ scrubbing: tab?.label ?? null })}
     />
@@ -1020,7 +1045,15 @@ function ChatScreen() {
       {messages.map((m) =>
         m.from === 'me' ? (
           <View key={m.id} style={styles.mine}>
-            <Text style={styles.mineText}>{m.text}</Text>
+            {m.photos ? (
+              <View style={styles.sentPhotos}>
+                {m.photos.map((source, i) => (
+                  // biome-ignore lint/suspicious/noArrayIndexKey: a sent message never reorders
+                  <Image key={i} source={source} resizeMode="cover" style={styles.sentPhoto} />
+                ))}
+              </View>
+            ) : null}
+            {m.text ? <Text style={styles.mineText}>{m.text}</Text> : null}
           </View>
         ) : (
           <Text key={m.id} style={styles.reply}>
@@ -1236,6 +1269,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 10,
   },
+  sentPhotos: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 2 },
+  sentPhoto: { width: 72, height: 72, borderRadius: 12 },
   mineText: { fontSize: 16, lineHeight: 22, color: INK },
   reply: { fontSize: 16, lineHeight: 24, color: INK, fontFamily: 'Charter' },
   list: { paddingHorizontal: 8, paddingTop: 4 },

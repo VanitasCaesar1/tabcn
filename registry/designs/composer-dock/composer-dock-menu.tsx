@@ -39,7 +39,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { tabcnTiming } from 'react-native-tabcn';
-import { PlusGlyph } from './composer-dock-composer';
+import { PlusGlyph } from './composer-dock-icons';
 import {
   type ComposerDockColors,
   type ComposerDockIcon,
