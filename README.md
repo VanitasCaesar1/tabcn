@@ -61,6 +61,12 @@ The docs are on the site:
 - [Using with PanelUI](https://vanitascaesar1.github.io/tabcn/docs/panelui/): designs that follow a PanelUI theme
 - Guides: [Panels](https://vanitascaesar1.github.io/tabcn/docs/panels/) · [Sheets](https://vanitascaesar1.github.io/tabcn/docs/sheets/) · [Minimize on scroll](https://vanitascaesar1.github.io/tabcn/docs/minimize-on-scroll/) · [Companions](https://vanitascaesar1.github.io/tabcn/docs/companions/) · [Toasts](https://vanitascaesar1.github.io/tabcn/docs/toasts/) · [Sub-tabs](https://vanitascaesar1.github.io/tabcn/docs/sub-tabs/) · [Sheet navigation](https://vanitascaesar1.github.io/tabcn/docs/sheet-navigation/) · [Scrubbing](https://vanitascaesar1.github.io/tabcn/docs/scrubbing/) · [Live tabs](https://vanitascaesar1.github.io/tabcn/docs/live-tabs/)
 
+## Components
+
+<a href="https://vanitascaesar1.github.io/tabcn/components/menu/"><img src="assets/readme/menu.gif" width="240" alt="A files screen opening Apple's menu: a sort menu, a file's menu with a Move to submenu, and a context menu on a photo"></a>
+
+**[Menu](https://vanitascaesar1.github.io/tabcn/components/menu/)** (`react-native-tabcn-menu`): one menu written with [PanelUI](https://panelui.dev)'s parts, drawn by Apple's menu on iOS, a Liquid Glass menu on Android 13+, and PanelUI's menu everywhere else. On npm as [`react-native-tabcn-menu`](https://www.npmjs.com/package/react-native-tabcn-menu); the source is in [`packages/menu`](packages/menu/).
+
 ## The 53 designs
 
 Every design animates: tap to see the active tab move. Click one to open its page, with the install command and a QR code for Expo Go.

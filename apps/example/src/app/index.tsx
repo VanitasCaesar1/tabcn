@@ -71,7 +71,9 @@ export default function Gallery() {
     return list;
   }, [query, filter]);
 
-  // The site's live preview opens straight on its design.
+  // The site's live preview opens straight on its design, or on the menu's demo.
+  // Cast: typed routes regenerate only when Metro runs.
+  if (embed?.design === 'menu') return <Redirect href={'/menu' as Href} />;
   if (embed?.design && demos[embed.design]) return <Redirect href={designHref(embed.design)} />;
 
   return (
@@ -238,6 +240,25 @@ function Footer({ colors, bottom }: { colors: AppColors; bottom: number }) {
       <Pressable
         role="link"
         // Cast: typed routes regenerate only when Metro runs.
+        onPress={() => router.push('/menu' as Href)}
+        style={({ pressed }) => [
+          styles.row,
+          styles.rowFirst,
+          styles.rowLast,
+          { backgroundColor: pressed ? colors.field : colors.card, borderColor: colors.border },
+        ]}
+      >
+        <View style={styles.rowBody}>
+          <Text style={[styles.rowTitle, { color: colors.text }]}>Menu</Text>
+          <Text style={[styles.summary, { color: colors.muted }]}>
+            react-native-tabcn-menu: Apple’s menu on iOS, Liquid Glass on Android 13+.
+          </Text>
+        </View>
+        <Glyph d={ICONS.chevron} color={colors.faint} size={16} strokeWidth={2.2} />
+      </Pressable>
+      <Pressable
+        role="link"
+        // Cast: typed routes regenerate only when Metro runs.
         onPress={() => router.push('/react-navigation' as Href)}
         style={({ pressed }) => [
           styles.row,
@@ -318,5 +339,5 @@ const styles = StyleSheet.create({
     height: StyleSheet.hairlineWidth,
   },
   empty: { fontSize: 15, textAlign: 'center', paddingVertical: 40 },
-  footer: { paddingTop: 28 },
+  footer: { paddingTop: 28, gap: 12 },
 });

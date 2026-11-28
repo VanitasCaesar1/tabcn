@@ -65,7 +65,18 @@
   },
   "overrides": [
     {
-      "includes": ["apps/seek/**"],
+      "includes": ["packages/menu/src/__tests__/**", "packages/menu/jest/**"],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noReactNativeRawText": "off",
+            "noComponentHookFactories": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["apps/seek/**", "apps/example/src/menu-demo.tsx"],
       "linter": {
         "rules": {
           "correctness": {

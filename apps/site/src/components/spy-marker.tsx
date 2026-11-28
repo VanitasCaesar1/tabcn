@@ -24,7 +24,8 @@ const SECTIONS = LINKS.filter((l) => !('href' in l));
 export function SpyNav() {
   const pathname = usePathname() ?? '';
   const home = pathname === '/';
-  const inDocs = pathname.startsWith('/docs');
+  // The Components pages are docs pages too (src/lib/docs.ts).
+  const inDocs = pathname.startsWith('/docs') || pathname.startsWith('/components');
   const nav = useRef<HTMLElement>(null);
   const [active, setActive] = useState<Id | null>(null);
   const [marker, setMarker] = useState<{ left: number; width: number } | null>(null);

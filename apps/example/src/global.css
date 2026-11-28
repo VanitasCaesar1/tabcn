@@ -1,7 +1,11 @@
 /*
  * PanelUI's theme, so the demo can show every design in Panel, Moon and Grass
- * (src/panel-theme.tsx). The demo uses no Tailwind classes of its own.
+ * (src/panel-theme.tsx). The demo uses no Tailwind classes of its own; PanelUI's components are
+ * scanned for theirs, for the menu demo (src/menu-demo.tsx), which uses PanelUI's menu on the web
+ * and in Expo Go on Android.
  */
 @import "tailwindcss";
 @import "uniwind";
 @import "panelui-native/theme.css";
+
+@source "../../../node_modules/panelui-native/src";
