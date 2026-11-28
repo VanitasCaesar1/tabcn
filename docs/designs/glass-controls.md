@@ -317,7 +317,8 @@ What changed from the plan while building, and what was measured:
     checked each frame from `getGlobalVisibleRect`. Checked with a horizontal row of glass chips.
 -   **Not done yet:** backdrop recording limited to the
     surfaces, the other button sizes measured, dark mode compared, `parity.py` (the comparison so far
-    is a frame-aligned side-by-side script), the showcase, and a real phone.
+    is a frame-aligned side-by-side script), and a real phone. The showcase is built: `/components/glass`
+    on the site, a README entry and the example app's `/glass` demo.
 
 ## Non-Functional Requirements
 
