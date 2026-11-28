@@ -394,7 +394,7 @@ export function CameraSheet() {
       <CameraCard
         from={camera.frame}
         open={camera.open}
-        bottomInset={12 + missing}
+        bottomInset={6 + missing}
         demoSource={require('../assets/camera/demo.mp4')}
         onShot={addShot}
         onClose={() => set({ camera: { ...camera, open: false } })}

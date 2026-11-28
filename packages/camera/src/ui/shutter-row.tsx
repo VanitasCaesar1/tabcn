@@ -1,5 +1,5 @@
-import { type ComponentRef, type Ref, useEffect, useMemo, useRef } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { useEffect, useMemo, useRef } from 'react';
+import { StyleSheet, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   FadeIn,
@@ -13,19 +13,18 @@ import Animated, {
 } from 'react-native-reanimated';
 import type { CameraController } from '../controller/use-camera-controller';
 import type { SurfaceRenderer } from '../surface/resolve';
-import { Surface } from '../surface/surface';
 import { Glyph } from './glyphs';
 import { motion, RED, timing } from './motion';
-import { haptic, ShotImage, Upright } from './optional';
+import { haptic, Upright } from './optional';
+import { ButtonSlot, GREY, RoundButton } from './round-button';
 
 export interface ShutterRowProps {
   controller: CameraController;
-  material: SurfaceRenderer;
-  onOpenReview?: () => void;
-  /** The thumbnail's frame, which the capture animation flies to. */
-  thumbRef?: Ref<ComponentRef<typeof View>>;
-  /** Hide the thumbnail's picture while a shot is flying toward it. */
-  thumbHidden?: boolean;
+  /** Unused here: the lock target is a plain dark circle. Kept so callers still compile. */
+  material?: SurfaceRenderer;
+  /** The controls button, at the right. */
+  onToggleSheet?: () => void;
+  sheetOpen?: boolean;
 }
 
 /** A hold this long starts a QuickTake. */
@@ -34,92 +33,39 @@ const HOLD_MS = 300;
 const LOCK_DISTANCE = 90;
 const LOCK_SIZE = 44;
 const LOCK_REACH = 34;
+/** The shutter: a 66 pt disc, a 3 pt gap, a 4 pt ring, 80 pt across. */
+const OUTER = 80;
+const DISC = 66;
+const RECORDING_SQUARE = 30;
 
-export function ShutterRow({
-  controller,
-  material,
-  onOpenReview,
-  thumbRef,
-  thumbHidden,
-}: ShutterRowProps) {
-  const { mode, state, lastShot, rotation, actions } = controller;
-  const recording = controller.recording;
-  const paused = state.name === 'video.recording' && state.paused;
+/**
+ * Shutter row: an empty slot (Apple's depth button, which we do not have), the shutter, and the
+ * controls button that opens the sheet.
+ */
+export function ShutterRow({ controller, onToggleSheet, sheetOpen }: ShutterRowProps) {
+  const { mode, state, rotation, recording } = controller;
   const videoMode = mode === 'video';
 
   return (
     <View style={styles.row}>
-      <View style={styles.side}>
-        {recording ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Take a photo while recording"
-            onPress={() => void actions.captureStill()}
-            hitSlop={8}
-          >
-            <Surface renderer={material} shape="circle" interactive style={styles.circle}>
-              <View style={styles.still} />
-            </Surface>
-          </Pressable>
-        ) : (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Review last shot"
-            disabled={!lastShot}
-            onPress={onOpenReview}
-            hitSlop={8}
-          >
-            <View ref={thumbRef} collapsable={false} style={styles.thumb}>
-              {lastShot && !thumbHidden ? (
-                <Animated.View style={StyleSheet.absoluteFill}>
-                  <ShotImage shot={lastShot} style={StyleSheet.absoluteFill} />
-                </Animated.View>
-              ) : null}
-            </View>
-          </Pressable>
-        )}
-      </View>
-
+      <ButtonSlot />
       <Shutter
         videoMode={videoMode}
         recording={recording}
         counting={state.name === 'timer.counting'}
         quicktake={state.name === 'quicktake.recording'}
         locked={state.name === 'quicktake.recording' && state.locked}
-        material={material}
         controller={controller}
       />
-
-      <View style={[styles.side, styles.sideEnd]}>
-        {recording ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={paused ? 'Resume recording' : 'Pause recording'}
-            onPress={() => (paused ? actions.resume() : actions.pause())}
-            hitSlop={8}
-          >
-            <Surface renderer={material} shape="circle" interactive style={styles.circle}>
-              <Upright rotation={rotation}>
-                <Glyph name="pause" size={20} />
-              </Upright>
-            </Surface>
-          </Pressable>
-        ) : (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Flip camera"
-            disabled={controller.devices.length < 2}
-            onPress={actions.flip}
-            hitSlop={8}
-          >
-            <Surface renderer={material} shape="circle" interactive style={styles.circle}>
-              <Upright rotation={rotation}>
-                <Glyph name="flip" size={22} />
-              </Upright>
-            </Surface>
-          </Pressable>
-        )}
-      </View>
+      <RoundButton
+        label={sheetOpen ? 'Hide controls' : 'Show controls'}
+        hidden={recording}
+        onPress={onToggleSheet}
+      >
+        <Upright rotation={rotation}>
+          <Glyph name="dots" size={24} />
+        </Upright>
+      </RoundButton>
     </View>
   );
 }
@@ -130,7 +76,6 @@ function Shutter({
   counting,
   quicktake,
   locked,
-  material,
   controller,
 }: {
   videoMode: boolean;
@@ -138,7 +83,6 @@ function Shutter({
   counting: boolean;
   quicktake: boolean;
   locked: boolean;
-  material: SurfaceRenderer;
   controller: CameraController;
 }) {
   const press = useSharedValue(1);
@@ -229,7 +173,7 @@ function Shutter({
   }, [hover, press]);
 
   const disc = useAnimatedStyle(() => {
-    const size = interpolate(square.value, [0, 1], [64, 30]);
+    const size = interpolate(square.value, [0, 1], [DISC, RECORDING_SQUARE]);
     return {
       width: size,
       height: size,
@@ -241,7 +185,7 @@ function Shutter({
 
   return (
     <View style={styles.shutter}>
-      {quicktake && !locked ? <LockTarget material={material} hover={hover} /> : null}
+      {quicktake && !locked ? <LockTarget hover={hover} /> : null}
       <GestureDetector gesture={gesture}>
         <View
           accessible
@@ -273,13 +217,7 @@ function Shutter({
 }
 
 /** Drag the held shutter here to lock the recording. It swells when the finger is over it. */
-function LockTarget({
-  material,
-  hover,
-}: {
-  material: SurfaceRenderer;
-  hover: SharedValue<number>;
-}) {
+function LockTarget({ hover }: { hover: SharedValue<number> }) {
   const style = useAnimatedStyle(() => ({
     transform: [{ scale: 1 + hover.value * 0.18 }],
   }));
@@ -291,9 +229,9 @@ function LockTarget({
       style={styles.lock}
     >
       <Animated.View style={style}>
-        <Surface renderer={material} shape="circle" style={styles.circle}>
+        <View style={styles.circle}>
           <Glyph name="lock" size={20} />
-        </Surface>
+        </View>
       </Animated.View>
     </Animated.View>
   );
@@ -304,33 +242,29 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 32,
-    height: 92,
+    paddingHorizontal: 34,
+    height: OUTER,
   },
-  side: { width: 56, alignItems: 'flex-start' },
-  sideEnd: { alignItems: 'flex-end' },
-  thumb: {
-    width: 48,
-    height: 48,
-    borderRadius: 8,
-    borderCurve: 'continuous',
-    overflow: 'hidden',
-    backgroundColor: 'rgba(255,255,255,0.12)',
+  circle: {
+    width: LOCK_SIZE,
+    height: LOCK_SIZE,
+    borderRadius: LOCK_SIZE / 2,
+    backgroundColor: GREY,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  circle: { width: 44, height: 44 },
-  still: { width: 20, height: 20, borderRadius: 10, backgroundColor: '#fff' },
-  shutter: { width: 78, height: 78 },
+  shutter: { width: OUTER, height: OUTER },
   lock: {
     position: 'absolute',
-    top: (78 - LOCK_SIZE) / 2,
-    left: 39 + LOCK_DISTANCE - LOCK_SIZE / 2,
+    top: (OUTER - LOCK_SIZE) / 2,
+    left: OUTER / 2 + LOCK_DISTANCE - LOCK_SIZE / 2,
   },
   ring: {
-    width: 78,
-    height: 78,
-    borderRadius: 39,
+    width: OUTER,
+    height: OUTER,
+    borderRadius: OUTER / 2,
     borderWidth: 4,
-    borderColor: '#fff',
+    borderColor: 'rgba(255,255,255,0.3)',
     alignItems: 'center',
     justifyContent: 'center',
   },

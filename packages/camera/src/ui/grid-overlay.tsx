@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
-const LINE = 'rgba(255,255,255,0.3)';
+const LINE = 'rgba(255,255,255,0.35)';
 
 /** The rule-of-thirds grid: two vertical and two horizontal hairlines over the preview. */
 export function GridOverlay() {

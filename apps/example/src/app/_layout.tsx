@@ -43,6 +43,10 @@ export default function RootLayout() {
               name="camera"
               options={{ headerShown: false, presentation: 'fullScreenModal' }}
             />
+            <Stack.Screen
+              name="camera-card"
+              options={{ headerShown: false, presentation: 'fullScreenModal', animation: 'fade' }}
+            />
           </Stack>
         </PanelThemeProvider>
       </ThemeProvider>

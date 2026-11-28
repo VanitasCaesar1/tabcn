@@ -10,10 +10,11 @@ function fakeController() {
     setTimer: jest.fn(),
     setAspect: jest.fn(),
     setGrid: jest.fn(),
+    setLevel: jest.fn(),
     setExposure: jest.fn(),
   };
   const controller = {
-    settings: { flash: 'off', timer: 0, aspect: '4:3', grid: false },
+    settings: { flash: 'off', timer: 0, aspect: '4:3', grid: false, level: false },
     device: { minExposureBias: -4, maxExposureBias: 4 },
     exposure: { value: 0 },
     actions,
@@ -43,22 +44,32 @@ async function tray(extra?: { onPress: () => void }) {
 }
 
 describe('SettingsTray', () => {
-  it('opens Timer into its choices and sets one', async () => {
-    const actions = await tray();
-    await fireEvent.press(screen.getByLabelText('Timer'));
-    await fireEvent.press(screen.getByText('10s'));
-    expect(actions.setTimer).toHaveBeenCalledWith(10);
+  it("labels the circles with Apple's words", async () => {
+    await tray();
+    for (const word of ['FLASH', 'TIMER', 'EXPOSURE', 'ASPECT', 'GRID', 'LEVEL', 'FORMAT']) {
+      expect(screen.getByText(word)).toBeTruthy();
+    }
   });
 
-  it('sets the grid and the aspect ratio', async () => {
+  it('cycles timer, flash and aspect, and toggles grid and level', async () => {
     const actions = await tray();
-    await fireEvent.press(screen.getByLabelText('Grid'));
-    await fireEvent.press(screen.getByText('On'));
-    expect(actions.setGrid).toHaveBeenCalledWith(true);
-    await fireEvent.press(screen.getByLabelText('Back to settings'));
-    await fireEvent.press(screen.getByLabelText('Aspect ratio'));
-    await fireEvent.press(screen.getByText('16:9'));
+    await fireEvent.press(screen.getByLabelText('Timer off'));
+    expect(actions.setTimer).toHaveBeenCalledWith(3);
+    await fireEvent.press(screen.getByLabelText('Flash off'));
+    expect(actions.setFlash).toHaveBeenCalledWith('auto');
+    await fireEvent.press(screen.getByLabelText('Aspect ratio 4:3'));
     expect(actions.setAspect).toHaveBeenCalledWith('16:9');
+    await fireEvent.press(screen.getByLabelText('Grid off'));
+    expect(actions.setGrid).toHaveBeenCalledWith(true);
+    await fireEvent.press(screen.getByLabelText('Level off'));
+    expect(actions.setLevel).toHaveBeenCalledWith(true);
+  });
+
+  it('opens the exposure slider and goes back', async () => {
+    await tray();
+    await fireEvent.press(screen.getByLabelText('Adjust exposure'));
+    await fireEvent.press(screen.getByLabelText('Back to controls'));
+    expect(screen.getByText('EXPOSURE')).toBeTruthy();
   });
 
   it('runs an app item', async () => {

@@ -33,7 +33,7 @@ import { buildZoomStops, clampZoom, type ZoomStop } from './zoom';
 
 const ZOOM_TAP_MS = 300;
 const ROTATE_MS = 250;
-const DEFAULT_MODES: CameraMode[] = ['photo', 'video'];
+const DEFAULT_MODES: CameraMode[] = ['video', 'photo'];
 
 /** Where a device starts: its 1× (wide) lens, or its lowest zoom when it has no such stop. */
 function defaultZoom(device: CameraDeviceInfo, stops: ZoomStop[]): number {
@@ -69,13 +69,16 @@ export function useCameraController(options: UseCameraControllerOptions = {}) {
     }
   }, []);
 
-  const [mode, setModeState] = useState<CameraMode>(options.initialMode ?? modes[0] ?? 'photo');
+  const [mode, setModeState] = useState<CameraMode>(
+    options.initialMode ?? (modes.includes('photo') ? 'photo' : modes[0]) ?? 'photo',
+  );
   const [position, setPosition] = useState<CameraPosition>('back');
   const [settings, setSettings] = useState<CameraSettings>({
-    flash: 'off',
+    flash: 'auto',
     timer: 0,
     aspect: '4:3',
     grid: false,
+    level: false,
   });
   const [lastShot, setLastShot] = useState<Shot | null>(null);
   const [focusTarget, setFocusTarget] = useState<FocusTarget | null>(null);
@@ -326,6 +329,7 @@ export function useCameraController(options: UseCameraControllerOptions = {}) {
       setTimer: (timer: TimerSeconds) => setSettings((s) => ({ ...s, timer })),
       setAspect: (aspect: CameraAspect) => setSettings((s) => ({ ...s, aspect })),
       setGrid: (grid: boolean) => setSettings((s) => ({ ...s, grid })),
+      setLevel: (level: boolean) => setSettings((s) => ({ ...s, level })),
       /** Retake (single flow), or carry on after the app used the shot. */
       dismissReview: () => send({ type: 'dismissReview', mode }),
       recover: () => send({ type: 'recover', mode }),

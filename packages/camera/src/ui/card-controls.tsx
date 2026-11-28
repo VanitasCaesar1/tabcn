@@ -1,3 +1,4 @@
+import { BlurView } from 'expo-blur';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import type { FlashMode } from '../engine/types';
@@ -14,34 +15,29 @@ const FLASH_GLYPH: Record<FlashMode, GlyphName> = {
 };
 const FLASH_LABEL: Record<FlashMode, string> = { auto: 'Auto', on: 'On', off: 'Off' };
 
-/** A 40 pt glass circle, the card's back and more buttons. */
+/** The card's back and more buttons: a 32 pt dark, translucent, blurred circle with a white glyph. */
 export function CardButton({
-  material,
   label,
   onPress,
   children,
 }: {
-  material: SurfaceRenderer;
   label: string;
   onPress: () => void;
   children: React.ReactNode;
 }) {
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} hitSlop={8}>
-      <Surface renderer={material} shape="circle" interactive style={styles.circle}>
+    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} hitSlop={10}>
+      <View style={styles.circle}>
+        <BlurView tint="dark" intensity={40} style={StyleSheet.absoluteFill} />
+        <View style={[StyleSheet.absoluteFill, styles.tint]} />
         {children}
-      </Surface>
+      </View>
     </Pressable>
   );
 }
 
 export function BackGlyph() {
-  // `chevron-up` turned a quarter turn left points back.
-  return (
-    <View style={styles.back}>
-      <Glyph name="chevron-up" size={22} />
-    </View>
-  );
+  return <Glyph name="chevron-left" size={18} />;
 }
 
 export function MoreGlyph() {
@@ -54,14 +50,17 @@ export function MoreGlyph() {
   );
 }
 
-/** The white shutter: a 54 pt disc on a soft 66 pt halo, as in the reference card, pressed 0.9 at once. */
-export function CardShutter({ onPress }: { onPress: () => void }) {
+export const SHUTTER = 50;
+
+/** The shutter as in the reference: a plain white disc with a soft shadow, pressed 0.9 at once. */
+export function CardShutter({ onPress, disabled }: { onPress: () => void; disabled?: boolean }) {
   const press = useSharedValue(1);
   const disc = useAnimatedStyle(() => ({ transform: [{ scale: press.value }] }));
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel="Take photo"
+      disabled={disabled}
       onPressIn={() => {
         press.value = motion.pressScale;
       }}
@@ -69,7 +68,6 @@ export function CardShutter({ onPress }: { onPress: () => void }) {
         press.value = timing(1, 120);
       }}
       onPress={onPress}
-      style={styles.ring}
     >
       <Animated.View style={[styles.disc, disc]} />
     </Pressable>
@@ -114,19 +112,27 @@ export function CardMenu({
 }
 
 const styles = StyleSheet.create({
-  circle: { width: 40, height: 40 },
-  back: { transform: [{ rotate: '-90deg' }] },
-  dots: { flexDirection: 'row', gap: 4 },
-  dot: { width: 5, height: 5, borderRadius: 2.5, backgroundColor: '#fff' },
-  ring: {
-    width: 66,
-    height: 66,
-    borderRadius: 33,
-    backgroundColor: 'rgba(255,255,255,0.35)',
+  circle: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  disc: { width: 54, height: 54, borderRadius: 27, backgroundColor: '#fff' },
+  tint: { backgroundColor: 'rgba(30,30,32,0.45)' },
+  dots: { flexDirection: 'row', gap: 3 },
+  dot: { width: 4, height: 4, borderRadius: 2, backgroundColor: '#fff' },
+  disc: {
+    width: SHUTTER,
+    height: SHUTTER,
+    borderRadius: SHUTTER / 2,
+    backgroundColor: '#fff',
+    shadowColor: '#000',
+    shadowOpacity: 0.35,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 2 },
+  },
   menu: { borderRadius: 18, paddingVertical: 6, alignItems: 'stretch', minWidth: 170 },
   item: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, height: 44 },
   itemText: { color: '#fff', fontSize: 16, fontWeight: '500' },

@@ -10,13 +10,11 @@ import Animated, {
 import type { CameraController } from '../controller/use-camera-controller';
 import { formatZoom, pillText, selectedStop, type ZoomStop } from '../controller/zoom';
 import type { SurfaceRenderer } from '../surface/resolve';
-import { Surface } from '../surface/surface';
 import { timing, YELLOW } from './motion';
 import { haptic, Upright } from './optional';
 import { AnimatedText, dialRange, useDialPan, ZoomDial } from './zoom-dial';
 
-const PILL = 36;
-const PILL_SELECTED = 40;
+const PILL = 38;
 const HOLD_MS = 300;
 
 interface PillProps {
@@ -34,12 +32,11 @@ function Pill({ stop, stops, zoom, ratio, rotation, onPress }: PillProps) {
     'worklet';
     return selectedStop(stops, zoom.value)?.zoom === stop.zoom;
   };
-  const style = useAnimatedStyle(() => {
+  const circle = useAnimatedStyle(() => {
     const on = chosen();
     return {
-      width: timing(on ? PILL_SELECTED : PILL, 150),
-      height: timing(on ? PILL_SELECTED : PILL, 150),
-      backgroundColor: on ? 'rgba(0,0,0,0.55)' : 'transparent',
+      opacity: timing(on ? 1 : 0, 150),
+      transform: [{ scale: timing(on ? 1 : 0.8, 150) }],
     };
   });
   const textProps = useAnimatedProps(() => {
@@ -55,7 +52,6 @@ function Pill({ stop, stops, zoom, ratio, rotation, onPress }: PillProps) {
   });
   const textStyle = useAnimatedStyle(() => ({
     color: chosen() ? YELLOW : '#fff',
-    fontSize: chosen() ? 14 : 13,
   }));
 
   return (
@@ -65,7 +61,8 @@ function Pill({ stop, stops, zoom, ratio, rotation, onPress }: PillProps) {
       onPress={onPress}
       hitSlop={4}
     >
-      <Animated.View style={[styles.pill, style]}>
+      <View style={styles.pill}>
+        <Animated.View style={[styles.circle, circle]} />
         <Upright rotation={rotation}>
           <AnimatedText
             testID="zoom-pill"
@@ -76,21 +73,21 @@ function Pill({ stop, stops, zoom, ratio, rotation, onPress }: PillProps) {
             style={[styles.pillText, textStyle]}
           />
         </Upright>
-      </Animated.View>
+      </View>
     </Pressable>
   );
 }
 
 /**
- * The lens pills: one small circle per stop in a translucent capsule. Tap one to zoom to it in
- * 300 ms; hold or drag along the row to open the zoom dial.
+ * The lens pills: bare numbers on the preview, the chosen one in a dark circle with yellow text.
+ * Tap one to zoom to it in 300 ms; hold or drag along the row to open the zoom dial.
  */
 export function ZoomControl({
   controller,
-  material,
 }: {
   controller: CameraController;
-  material: SurfaceRenderer;
+  /** Unused: the pills have no material. Kept so existing callers still compile. */
+  material?: SurfaceRenderer;
 }) {
   const { stops, zoom, rotation, device, actions } = controller;
   const ratio = device?.displayRatio ?? 1;
@@ -120,7 +117,7 @@ export function ZoomControl({
     <View style={styles.root}>
       <GestureDetector gesture={rowGesture}>
         <Animated.View style={rowStyle}>
-          <Surface renderer={material} shape="capsule" style={styles.capsule}>
+          <View style={styles.row}>
             {stops.map((stop) => (
               <Pill
                 key={stop.label + stop.kind}
@@ -135,25 +132,40 @@ export function ZoomControl({
                 }}
               />
             ))}
-          </Surface>
+          </View>
         </Animated.View>
       </GestureDetector>
       {open ? (
-        <ZoomDial
-          controller={controller}
-          material={material}
-          visible={visible}
-          width={width}
-          pan={dialPan}
-        />
+        <ZoomDial controller={controller} visible={visible} width={width} pan={dialPan} />
       ) : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { height: 44, alignItems: 'center' },
-  capsule: { height: 44, flexDirection: 'row', paddingHorizontal: 4, gap: 2 },
-  pill: { borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
-  pillText: { padding: 0, margin: 0, minWidth: 30, textAlign: 'center', fontWeight: '600' },
+  root: { height: PILL + 2, alignItems: 'center' },
+  row: { height: PILL + 2, flexDirection: 'row', alignItems: 'center', gap: 2 },
+  circle: {
+    ...StyleSheet.absoluteFill,
+    borderRadius: PILL / 2,
+    backgroundColor: 'rgba(0,0,0,0.45)',
+  },
+  pill: {
+    width: PILL,
+    height: PILL,
+    borderRadius: PILL / 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  pillText: {
+    padding: 0,
+    margin: 0,
+    minWidth: 30,
+    textAlign: 'center',
+    fontSize: 15,
+    fontWeight: '600',
+    textShadowColor: 'rgba(0,0,0,0.4)',
+    textShadowRadius: 3,
+    textShadowOffset: { width: 0, height: 1 },
+  },
 });

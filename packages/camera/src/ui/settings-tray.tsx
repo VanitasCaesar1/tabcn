@@ -1,144 +1,58 @@
-import { type ReactNode, useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
-  interpolate,
   type SharedValue,
+  useAnimatedProps,
   useAnimatedStyle,
   useSharedValue,
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import type { CameraController } from '../controller/use-camera-controller';
 import type { SurfaceRenderer } from '../surface/resolve';
-import { GlassGroup, Surface } from '../surface/surface';
-import { EXPOSURE_WIDTH, ExposureSlider } from './exposure-slider';
-import { Glyph, type GlyphName } from './glyphs';
-import { motion, timing, YELLOW } from './motion';
+import { Surface } from '../surface/surface';
+import { ExposureSlider } from './exposure-slider';
+import { Glyph } from './glyphs';
+import { motion, timing } from './motion';
 import { haptic } from './optional';
+import { builtIns, type Cell, type TrayItem } from './tray-cells';
+import { AnimatedText } from './zoom-dial';
 
-/** An item an app adds to the tray. It runs `onPress` and does not morph. */
-export interface TrayItem {
-  key: string;
-  label: string;
-  icon: ReactNode;
-  /** What the item is set to, for screen readers. */
-  value?: string;
-  onPress: () => void;
-}
+export type { TrayItem } from './tray-cells';
 
-const SIZE = 44;
-const GAP = 6;
-const OPTION_WIDTH = 64;
-
-type Option = { label: string; selected: boolean; set: () => void };
-type Cell = {
-  key: string;
-  label: string;
-  glyph: GlyphName;
-  /** Not at its default, so the glyph is yellow. */
-  changed: boolean;
-  /** Options for a capsule, or null for the exposure slider. */
-  options: Option[] | null;
-};
-
-function builtIns(controller: CameraController): Cell[] {
-  const { settings, actions, exposure } = controller;
-  const pick = <T,>(values: [T, string][], current: T, set: (v: T) => void): Option[] =>
-    values.map(([value, label]) => ({
-      label,
-      selected: value === current,
-      set: () => set(value),
-    }));
-  return [
-    {
-      key: 'flash',
-      label: 'Flash',
-      glyph:
-        settings.flash === 'on'
-          ? 'flash-on'
-          : settings.flash === 'auto'
-            ? 'flash-auto'
-            : 'flash-off',
-      changed: settings.flash !== 'off',
-      options: pick(
-        [
-          ['auto', 'Auto'],
-          ['on', 'On'],
-          ['off', 'Off'],
-        ],
-        settings.flash,
-        actions.setFlash,
-      ),
-    },
-    {
-      key: 'timer',
-      label: 'Timer',
-      glyph: 'timer',
-      changed: settings.timer > 0,
-      options: pick(
-        [
-          [0, 'Off'],
-          [3, '3s'],
-          [10, '10s'],
-        ],
-        settings.timer,
-        actions.setTimer,
-      ),
-    },
-    {
-      key: 'exposure',
-      label: 'Exposure',
-      glyph: 'exposure',
-      changed: exposure.value !== 0,
-      options: null,
-    },
-    {
-      key: 'aspect',
-      label: 'Aspect ratio',
-      glyph: 'aspect',
-      changed: settings.aspect !== '4:3',
-      options: pick(
-        [
-          ['4:3', '4:3'],
-          ['16:9', '16:9'],
-          ['1:1', '1:1'],
-        ],
-        settings.aspect,
-        actions.setAspect,
-      ),
-    },
-    {
-      key: 'grid',
-      label: 'Grid',
-      glyph: 'grid',
-      changed: settings.grid,
-      options: pick(
-        [
-          [false, 'Off'],
-          [true, 'On'],
-        ],
-        settings.grid,
-        actions.setGrid,
-      ),
-    },
-  ];
-}
+const INSET = 8;
+const RADIUS = 52;
+const COLUMNS = 3;
+const CIRCLE = 69;
+const LABEL_LINE = 18;
+const LABEL_GAP = 8.5;
+const CELL_HEIGHT = CIRCLE + LABEL_GAP + LABEL_LINE;
+const ROW_STEP = 133;
+/** The first circle's centre is 77 pt below the sheet's top. */
+const TOP_PAD = 77 - CIRCLE / 2;
+const BOTTOM_PAD = 34;
+const SIDE_PAD = 19.5;
 
 export interface SettingsTrayProps {
   controller: CameraController;
   material: SurfaceRenderer;
   open: boolean;
-  /** 0 closed, 1 open. The viewfinder owns it, so the controls under the tray fade together. */
+  /** 0 closed, 1 open. The viewfinder owns it, so the controls under the sheet fade with it. */
   progress: SharedValue<number>;
   items?: TrayItem[];
-  /** Swiped down on the tray. */
+  /** Swiped down on the sheet. */
   onClose: () => void;
 }
 
+/** The sheet's height for `count` controls in three columns. */
+export function sheetHeight(count: number): number {
+  const rows = Math.max(1, Math.ceil(count / COLUMNS));
+  return TOP_PAD + CELL_HEIGHT + (rows - 1) * ROW_STEP + BOTTOM_PAD;
+}
+
 /**
- * The row of glass circles under the preview. Tapping one grows it into its own control (a
- * capsule of choices, or the exposure slider) while the others slip away; the back circle undoes
- * it. All of it sits in one glass container, so on iOS 26 the shapes merge as they move.
+ * The controls sheet: a glass panel over the bottom of the screen with a grid of labelled
+ * circles. Tapping one cycles its value; EXPOSURE swaps the grid for a tick slider.
  */
 export function SettingsTray({
   controller,
@@ -148,24 +62,44 @@ export function SettingsTray({
   items = [],
   onClose,
 }: SettingsTrayProps) {
-  const [active, setActive] = useState<string | null>(null);
-  // The cell that is growing or shrinking keeps its controls until it is a circle again.
-  const [shown, setShown] = useState<string | null>(null);
+  const { width } = useWindowDimensions();
+  const [slider, setSlider] = useState(false);
   const morph = useSharedValue(0);
-  const cells = builtIns(controller);
+  const { exposure } = controller;
+
+  const cells: Cell[] = [
+    ...builtIns(controller),
+    ...items.map((item) => ({
+      key: item.key,
+      label: item.label,
+      hint: item.value ? `${item.label} ${item.value}` : item.label,
+      glyph: item.icon,
+      press: item.onPress,
+    })),
+  ];
+  const height = sheetHeight(cells.length);
 
   useEffect(() => {
-    if (!open) setActive(null);
+    if (!open) setSlider(false);
   }, [open]);
   useEffect(() => {
-    if (active) setShown(active);
-    morph.value = timing(active ? 1 : 0, motion.trayMs);
-  }, [active, morph]);
+    morph.value = timing(slider ? 1 : 0, slider ? motion.sheetInMs : motion.sheetOutMs);
+  }, [slider, morph]);
 
-  const style = useAnimatedStyle(() => ({
-    opacity: progress.value,
-    transform: [{ translateY: (1 - progress.value) * motion.traySlide }],
+  const sheet = useAnimatedStyle(() => ({
+    opacity: Math.min(1, progress.value * 3),
+    transform: [{ translateY: (1 - progress.value) * (height + INSET) }],
   }));
+  const grid = useAnimatedStyle(() => ({
+    opacity: 1 - morph.value,
+    transform: [{ scale: 1 - morph.value * 0.04 }],
+  }));
+  const exposurePanel = useAnimatedStyle(() => ({ opacity: morph.value }));
+  const readout = useAnimatedProps(() => {
+    const ev = exposure.value;
+    const text = `${ev > 0.04 ? '+' : ''}${Math.abs(ev) < 0.05 ? '0.0' : ev.toFixed(1)} EV`;
+    return { text, defaultValue: text };
+  });
 
   // Swipe down closes. A sideways start belongs to the slider.
   const swipe = Gesture.Pan()
@@ -178,206 +112,130 @@ export function SettingsTray({
 
   return (
     <GestureDetector gesture={swipe}>
-      <Animated.View pointerEvents={open ? 'box-none' : 'none'} style={[styles.root, style]}>
-        <GlassGroup renderer={material} spacing={2} style={styles.row}>
-          <Frame morph={morph} kind="back" open={active !== null}>
-            <Surface renderer={material} shape="circle" interactive style={styles.fill}>
+      <Animated.View
+        pointerEvents={open ? 'auto' : 'none'}
+        style={[styles.root, { height }, sheet]}
+      >
+        <Surface
+          // Apple's sheet is a light frost over the preview, not refracting glass: a thin blur
+          // with a grey veil keeps the preview readable and the labels legible.
+          renderer={material === 'ios-glass' ? 'blur' : material}
+          radius={RADIUS}
+          intensity={material === 'ios-glass' ? 24 : 80}
+          tint="systemThinMaterialDark"
+          style={[styles.fill, styles.edge]}
+        >
+          <View
+            style={[styles.backing, material === 'ios-glass' ? styles.tint : styles.backingSolid]}
+          />
+          <View style={styles.grabber} />
+
+          <Animated.View
+            pointerEvents={slider ? 'none' : 'auto'}
+            style={[styles.grid, { width: width - INSET * 2 }, grid]}
+          >
+            {cells.map((cell) => (
               <Pressable
+                key={cell.key}
                 accessibilityRole="button"
-                accessibilityLabel="Back to settings"
-                disabled={active === null}
+                accessibilityLabel={cell.hint}
+                disabled={!cell.press && !cell.slider}
                 onPress={() => {
                   haptic.select();
-                  setActive(null);
+                  if (cell.slider) setSlider(true);
+                  else cell.press?.();
                 }}
-                style={styles.press}
+                style={styles.cell}
               >
-                <Glyph name="chevron-left" size={20} />
+                <View style={styles.circle}>{cell.glyph}</View>
+                <Text style={styles.label}>{cell.label.toUpperCase()}</Text>
               </Pressable>
-            </Surface>
-          </Frame>
+            ))}
+          </Animated.View>
 
-          {cells.map((cell) => (
-            <Frame
-              key={cell.key}
-              morph={morph}
-              kind={cell.key === shown ? 'active' : 'other'}
-              open={active !== null}
-              width={cell.options ? cell.options.length * OPTION_WIDTH + 8 : EXPOSURE_WIDTH}
+          <Animated.View
+            pointerEvents={slider ? 'auto' : 'none'}
+            style={[StyleSheet.absoluteFill, styles.exposure, exposurePanel]}
+          >
+            <AnimatedText
+              editable={false}
+              pointerEvents="none"
+              defaultValue="0.0 EV"
+              animatedProps={readout}
+              style={styles.readout}
+            />
+            <ExposureSlider controller={controller} width={width - INSET * 2 - SIDE_PAD * 2} />
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Back to controls"
+              onPress={() => {
+                haptic.select();
+                setSlider(false);
+              }}
+              style={styles.back}
             >
-              <Surface renderer={material} shape="circle" interactive style={styles.fill}>
-                <Face morph={morph} visible={cell.key === shown}>
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel={cell.label}
-                    accessibilityState={{ expanded: active === cell.key }}
-                    disabled={active !== null}
-                    onPress={() => {
-                      haptic.select();
-                      setActive(cell.key);
-                    }}
-                    style={styles.press}
-                  >
-                    <Glyph name={cell.glyph} size={20} color={cell.changed ? YELLOW : '#fff'} />
-                  </Pressable>
-                  {cell.options ? (
-                    <Control morph={morph} enabled={active === cell.key}>
-                      <OptionRow options={cell.options} />
-                    </Control>
-                  ) : (
-                    <Control morph={morph} enabled={active === cell.key}>
-                      <ExposureSlider controller={controller} />
-                    </Control>
-                  )}
-                </Face>
-              </Surface>
-            </Frame>
-          ))}
-
-          {items.map((item) => (
-            <Frame key={item.key} morph={morph} kind="other" open={active !== null}>
-              <Surface renderer={material} shape="circle" interactive style={styles.fill}>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={item.label}
-                  accessibilityValue={item.value ? { text: item.value } : undefined}
-                  disabled={active !== null}
-                  onPress={() => {
-                    haptic.select();
-                    item.onPress();
-                  }}
-                  style={styles.press}
-                >
-                  {item.icon}
-                </Pressable>
-              </Surface>
-            </Frame>
-          ))}
-        </GlassGroup>
+              <Glyph name="chevron-left" size={16} />
+              <Text style={styles.backText}>Back</Text>
+            </Pressable>
+          </Animated.View>
+        </Surface>
       </Animated.View>
     </GestureDetector>
   );
 }
 
-/** One cell's width, opacity and margin as the tray morphs. */
-function Frame({
-  morph,
-  kind,
-  open,
-  width = SIZE,
-  children,
-}: {
-  morph: SharedValue<number>;
-  kind: 'back' | 'active' | 'other';
-  open: boolean;
-  width?: number;
-  children: ReactNode;
-}) {
-  const style = useAnimatedStyle(() => {
-    const m = morph.value;
-    if (kind === 'back') {
-      return { width: SIZE * m, opacity: m, marginHorizontal: (GAP / 2) * m };
-    }
-    if (kind === 'active') {
-      return {
-        width: interpolate(m, [0, 1], [SIZE, width]),
-        opacity: 1,
-        marginHorizontal: GAP / 2,
-      };
-    }
-    return { width: SIZE * (1 - m), opacity: 1 - m, marginHorizontal: (GAP / 2) * (1 - m) };
-  });
-  return (
-    <Animated.View
-      pointerEvents={kind === 'back' && !open ? 'none' : 'auto'}
-      style={[styles.frame, style]}
-    >
-      {children}
-    </Animated.View>
-  );
-}
-
-/** The glyph fades out as the controls fade in. Only the shown cell has controls. */
-function Face({
-  morph,
-  visible,
-  children,
-}: {
-  morph: SharedValue<number>;
-  visible: boolean;
-  children: ReactNode[];
-}) {
-  const glyph = useAnimatedStyle(() => ({ opacity: visible ? 1 - morph.value : 1 }));
-  return (
-    <>
-      <Animated.View style={[StyleSheet.absoluteFill, styles.centre, glyph]}>
-        {children[0]}
-      </Animated.View>
-      {visible ? children[1] : null}
-    </>
-  );
-}
-
-function Control({
-  morph,
-  enabled,
-  children,
-}: {
-  morph: SharedValue<number>;
-  enabled: boolean;
-  children: ReactNode;
-}) {
-  const style = useAnimatedStyle(() => ({ opacity: morph.value }));
-  return (
-    <Animated.View
-      pointerEvents={enabled ? 'auto' : 'none'}
-      style={[StyleSheet.absoluteFill, styles.centre, style]}
-    >
-      {children}
-    </Animated.View>
-  );
-}
-
-function OptionRow({ options }: { options: Option[] }) {
-  return (
-    <View style={styles.options}>
-      {options.map((o) => (
-        <Pressable
-          key={o.label}
-          accessibilityRole="button"
-          accessibilityState={{ selected: o.selected }}
-          onPress={() => {
-            haptic.select();
-            o.set();
-          }}
-          style={styles.option}
-        >
-          <Text style={[styles.optionText, o.selected && styles.optionOn]}>{o.label}</Text>
-        </Pressable>
-      ))}
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
-  root: { position: 'absolute', left: 0, right: 0, bottom: 0, height: SIZE },
-  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', height: SIZE },
-  frame: { height: SIZE, overflow: 'hidden', borderRadius: SIZE / 2 },
-  fill: { width: '100%', height: SIZE },
-  press: { width: '100%', height: SIZE, alignItems: 'center', justifyContent: 'center' },
-  centre: { alignItems: 'center', justifyContent: 'center' },
-  options: {
+  root: { position: 'absolute', left: INSET, right: INSET, bottom: INSET },
+  fill: { flex: 1, alignSelf: 'stretch', alignItems: 'stretch', justifyContent: 'flex-start' },
+  backing: { ...StyleSheet.absoluteFill },
+  tint: { backgroundColor: 'rgba(58,58,62,0.32)' },
+  edge: { borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.16)' },
+  backingSolid: { backgroundColor: 'rgba(44,44,46,0.92)' },
+  grabber: {
+    position: 'absolute',
+    top: 10,
+    alignSelf: 'center',
+    width: 36,
+    height: 5,
+    borderRadius: 2.5,
+    backgroundColor: 'rgba(255,255,255,0.35)',
+  },
+  grid: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
+    paddingTop: TOP_PAD,
+    paddingHorizontal: SIDE_PAD,
+    rowGap: ROW_STEP - CELL_HEIGHT,
+  },
+  cell: { width: `${100 / COLUMNS}%`, height: CELL_HEIGHT, alignItems: 'center' },
+  circle: {
+    width: CIRCLE,
+    height: CIRCLE,
+    borderRadius: CIRCLE / 2,
+    backgroundColor: 'rgba(0,0,0,0.3)',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 4,
   },
-  option: { width: OPTION_WIDTH, height: SIZE, alignItems: 'center', justifyContent: 'center' },
-  optionText: {
-    color: '#fff',
+  label: {
+    marginTop: LABEL_GAP,
+    height: LABEL_LINE,
+    lineHeight: LABEL_LINE,
+    color: 'rgba(255,255,255,0.9)',
     fontSize: 15,
-    fontWeight: '600',
+    fontWeight: '500',
+    letterSpacing: 1.2,
+  },
+  exposure: { alignItems: 'center', justifyContent: 'center', gap: 18 },
+  readout: {
+    padding: 0,
+    margin: 0,
+    color: '#fff',
+    fontSize: 22,
+    fontWeight: '500',
+    textAlign: 'center',
+    minWidth: 120,
     fontVariant: ['tabular-nums'],
   },
-  optionOn: { color: YELLOW },
+  back: { flexDirection: 'row', alignItems: 'center', gap: 2, height: 44, paddingHorizontal: 12 },
+  backText: { color: '#fff', fontSize: 17, fontWeight: '500' },
 });

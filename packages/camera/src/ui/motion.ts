@@ -13,13 +13,16 @@ export const motion = {
   /** The tray's controls and the circles that morph in it. */
   trayMs: 220,
   traySlide: 24,
+  /** The controls sheet: in 300 ms, out 210 ms (about 70%). */
+  sheetInMs: 300,
+  sheetOutMs: 210,
   countdownMs: 900,
   flipBlurMs: 120,
   flipTurnMs: 350,
   flipClearMs: 600,
   flyMs: 350,
   dialSpring: { damping: 30, stiffness: 400, mass: 1 },
-  pressScale: 0.9,
+  pressScale: 0.92,
 } as const;
 
 export const easeOut = Easing.out(Easing.cubic);

@@ -1,5 +1,5 @@
 import { type ComponentRef, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StatusBar, StyleSheet, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue, withSequence } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
@@ -9,9 +9,9 @@ import type { DemoSource } from '../engine/demo';
 import type { EnginePreference, Shot } from '../engine/types';
 import { CameraConfigProvider, useCameraConfig, useCameraMaterial } from '../surface/config';
 import type { CameraMaterial } from '../surface/resolve';
+import { BottomRow } from './bottom-row';
 import { useFlipTransition } from './flip';
 import { FlyingShot, type Rect } from './flying-shot';
-import { ModeDial } from './mode-dial';
 import { motion, timing } from './motion';
 import { haptic, useInsets } from './optional';
 import { PreviewGestures } from './preview-gestures';
@@ -40,13 +40,13 @@ export interface ViewfinderProps {
   demoSource?: DemoSource;
   /** The permission screen's words. */
   permissionCopy?: PermissionCopy;
-  /** Circles the app adds to the end of the settings tray. */
+  /** Controls the app adds to the end of the controls sheet. */
   trayItems?: TrayItem[];
 }
 
 /**
- * The full-screen camera: top bar, preview, zoom pills, shutter row and mode dial, all dark UI
- * in Liquid Glass where the platform has it. Present it as a full-screen modal.
+ * The full-screen camera, laid out like iOS 27's: essentials, a 4:3 preview with the zoom pills
+ * on it, the shutter row, and last shot / mode capsule / flip, with a glass controls sheet. Present it as a full-screen modal.
  */
 export function Viewfinder(props: ViewfinderProps) {
   const config = useCameraConfig();
@@ -125,7 +125,7 @@ function Screen(props: ViewfinderProps) {
     (next: boolean) => {
       if (next && controller.recording) return;
       setTrayOpen(next);
-      tray.value = timing(next ? 1 : 0, motion.trayMs);
+      tray.value = timing(next ? 1 : 0, next ? motion.sheetInMs : motion.sheetOutMs);
     },
     [controller.recording, tray],
   );
@@ -137,7 +137,7 @@ function Screen(props: ViewfinderProps) {
   useEffect(() => {
     if (controller.recording) {
       setTrayOpen(false);
-      tray.value = timing(0, motion.trayMs);
+      tray.value = timing(0, motion.sheetOutMs);
     }
   }, [controller.recording, tray]);
 
@@ -154,11 +154,8 @@ function Screen(props: ViewfinderProps) {
     [close],
   );
 
-  // The controls under the tray slip down and fade as it rises.
-  const underTray = useAnimatedStyle(() => ({
-    opacity: 1 - tray.value,
-    transform: [{ translateY: tray.value * motion.traySlide }],
-  }));
+  // The controls under the sheet fade as it rises.
+  const underTray = useAnimatedStyle(() => ({ opacity: 1 - tray.value }));
 
   const swipeMode = useCallback(
     (dir: 1 | -1) => {
@@ -174,6 +171,7 @@ function Screen(props: ViewfinderProps) {
   if (controller.permissions.camera !== 'granted') {
     return (
       <View style={styles.root}>
+        <StatusBar hidden />
         <PermissionScreen
           state={controller.permissions.camera}
           copy={props.permissionCopy}
@@ -187,18 +185,14 @@ function Screen(props: ViewfinderProps) {
   const inReview = state.name === 'review';
   return (
     <View ref={rootRef} collapsable={false} style={styles.root}>
+      <StatusBar hidden />
       <GestureDetector gesture={closeSwipe}>
-        <View style={{ paddingTop: insets.top }}>
-          <TopBar
-            controller={ui}
-            material={renderer}
-            onClose={close}
-            onToggleTray={toggleTray}
-            trayOpen={trayOpen}
-          />
+        <View style={{ paddingTop: insets.top + 8 }}>
+          <TopBar controller={ui} onClose={close} />
         </View>
       </GestureDetector>
 
+      <View style={styles.gap} />
       <PreviewGestures
         controller={ui}
         onSwipeMode={swipeMode}
@@ -212,36 +206,41 @@ function Screen(props: ViewfinderProps) {
           turn={flipper.turn}
           blur={flipper.blur}
           onFirstFrame={flipper.clear}
+          align="top"
+          radius={0}
+          overlay={
+            <Animated.View pointerEvents={trayOpen ? 'none' : 'box-none'} style={underTray}>
+              <ZoomControl controller={ui} />
+            </Animated.View>
+          }
         />
       </PreviewGestures>
 
-      <View style={{ paddingBottom: Math.max(insets.bottom, 12) }}>
-        <View style={styles.zoomSlot}>
-          <Animated.View pointerEvents={trayOpen ? 'none' : 'box-none'} style={underTray}>
-            <ZoomControl controller={ui} material={renderer} />
-          </Animated.View>
-          <SettingsTray
-            controller={ui}
-            material={renderer}
-            open={trayOpen}
-            progress={tray}
-            items={props.trayItems}
-            onClose={closeTray}
-          />
-        </View>
-        <ShutterRow
+      <Animated.View
+        pointerEvents={trayOpen ? 'none' : 'auto'}
+        style={[{ paddingBottom: Math.max(insets.bottom - 10, 12) }, underTray]}
+      >
+        <ShutterRow controller={ui} onToggleSheet={toggleTray} sheetOpen={trayOpen} />
+        <View style={styles.bottomGap} />
+        <BottomRow
           controller={ui}
-          material={renderer}
           thumbRef={thumbRef}
           thumbHidden={!!flying}
           onOpenReview={() => setReviewing(true)}
+          onSwipeUp={openTray}
         />
-        <Animated.View pointerEvents={trayOpen ? 'none' : 'auto'} style={[styles.dial, underTray]}>
-          <ModeDial controller={ui} material={renderer} onSwipeUp={openTray} />
-        </Animated.View>
-      </View>
+      </Animated.View>
 
-      {flying ? <FlyingShot {...flying} onDone={landed} /> : null}
+      <SettingsTray
+        controller={ui}
+        material={renderer}
+        open={trayOpen}
+        progress={tray}
+        items={props.trayItems}
+        onClose={closeTray}
+      />
+
+      {flying ? <FlyingShot {...flying} circle onDone={landed} /> : null}
       {state.name === 'error' ? (
         <ErrorScreen reason={describe(state.reason)} onRetry={actions.recover} />
       ) : null}
@@ -278,6 +277,8 @@ function describe(reason: string): string {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#000' },
-  zoomSlot: { height: 44 },
-  dial: { alignItems: 'center', paddingTop: 4, paddingBottom: 8 },
+  /** The 23 pt between the essentials and the preview's top edge. */
+  gap: { height: 23 },
+  /** Between the shutter row and the bottom row. */
+  bottomGap: { height: 33.5 },
 });

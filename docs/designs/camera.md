@@ -185,38 +185,51 @@ Each transition is a pure function, unit-tested without a device.
 -   It drives a `rotation` shared value. Every glyph (flash, flip, the thumbnail, zoom pill text) turns in place with a 250 ms ease-out.
 -   The engine's output orientation follows the device, so files come out the right way up.
 
-### Screen anatomy (iOS 26 layout, portrait)
+### Screen anatomy (iOS 27 layout, portrait)
+
+Measured in points on a 402 × 874 screen, from real iOS 27 screenshots.
 
 ```
 ┌───────────────────────────────┐
-│ ⚡︎A              4K·30   ⌃     │  TopBar: flash, format chip (video), tray chevron; red timer pill while recording
+│ ×          JPEG  ⚡︎A  ◷        │  Essentials, centre at y 92: bare glyphs, 44 pt apart; × at x 20
 │                               │
-│        ┌───────────┐          │
-│        │ ▢ ☀︎      │  preview  │  Photo: 4:3 letterbox. Video: 16:9 / full. Tap: yellow square + sun slider.
-│        └───────────┘          │  Long-press: "AE/AF LOCK" pill. Swipe ←→: change mode. Swipe ↑: tray.
-│                               │
-│        (.5) (1×) (2) (8)       │  ZoomControl: glass pills; hold or drag → zoom dial arc
-│  ▣          ◯          ⟲      │  ShutterRow: last shot · shutter · flip (glass)
-│        VIDEO  PHOTO           │  ModeDial: glass capsule, the chosen mode centred
+│┌─────────────────────────────┐│  Preview: edge to edge, 4:3, top at y 137, square corners.
+││                             ││  Tap: yellow square + sun slider. Long-press: "AE/AF LOCK".
+││                             ││  Swipe ←→: change mode. Swipe ↑: controls sheet.
+││        .5   1  (2×)  5      ││  Zoom: bare numbers 35 pt above the bottom edge; hold or drag → dial arc
+│└─────────────────────────────┘│
+│         ╭ ─ ─ ─ ╮               │
+│   ·     │  ◯  │      ⁝⁝       │  Shutter row, centre y 730: empty slot · shutter · controls button
+│         ╰ ─ ─ ─ ╯               │
+│  (▣)  [VIDEO |PHOTO|]  (⟲)    │  Bottom row, centre y 827: last shot (circle) · mode capsule · flip
 └───────────────────────────────┘
 ```
 
-**Settings tray.** Swipe up on the dial or the preview, or tap ⌃. The bottom controls slide down and a row of glass circles appears:
+-   **Essentials:** the format ("JPEG" over "12", or "4K · 30" in Video), flash and timer, white and 22 pt, yellow when on. There are no circles or backgrounds. The close × is a bare 20 pt glyph at the left of the same row.
+-   **Zoom:** white 15 pt semibold numbers about 40 pt apart. The chosen one sits in a 38 pt circle of 45 % black, in yellow with a "×". Hold or drag and the numbers give way to an arc of white ticks over the bottom of the preview, with the live value in the same dark circle (no grey slab).
+-   **Shutter:** a 66 pt white disc, a 3 pt gap, and an 80 pt ring of 30 % white, 4 pt thick. The slot at the left stays empty (Apple's depth button). The right button is a 47 pt #1C1C1E circle with a 3×2 grid of dots.
+-   **Bottom row:** 47 pt controls in #1C1C1E. The mode capsule is 47 pt tall with an inner capsule (#2C2C2E, 40 pt) behind the chosen mode, whose name is yellow; names are 14 pt medium, upper case, letter-spacing 0.6. The inner capsule slides on a spring. Glyphs are our own SVGs, so Android matches.
 
--   Flash
--   Timer (off / 3 / 10)
--   Exposure
--   Aspect (4:3 · 16:9 · 1:1)
--   Grid
+**Controls sheet.** Swipe up on the bottom area or the preview, or tap the dots button. A Liquid Glass sheet (a dark blur on other platforms) rises over the bottom of the screen, 8 pt in from the sides and bottom, with 52 pt corners, a grabber, and a 3-column grid of 69 pt circles with a 30 pt glyph and an upper-case label (15 pt medium, letter-spacing 1.2):
 
-Tapping one morphs it into its own row (for example, Timer becomes "Off 3s 10s"). On iOS 26 this uses `GlassEffectContainer` merging (`expo-glass-effect`'s `GlassContainer`); elsewhere it crossfades. Apps can add their own items (`trayItems`: `{ key, label, icon, value, onPress }`; they run `onPress` and do not morph). A back circle returns from a morphed row. Swipe down on the tray, tap ⌃ again, or tap the preview to close it; it closes by itself when a recording starts. Grid is the 3×3 thirds at 30 % white.
+-   FLASH (auto, on, off)
+-   TIMER (off, 3 s, 10 s; the value shows beside the glyph)
+-   EXPOSURE
+-   ASPECT (4:3, 16:9, 1:1)
+-   GRID
+-   LEVEL
+-   FORMAT (shown, not changeable)
+
+Tapping a circle cycles its value, and a glyph is yellow when on. EXPOSURE swaps the grid for a tick slider with "0.0 EV" above it and a Back button. Apps can add their own circles (`trayItems`: `{ key, label, icon, value, onPress }`; they run `onPress`). Tap the preview, swipe down on the sheet, or tap the button again to close it; it closes by itself when a recording starts. The sheet is in over 300 ms and out over 210 ms. Grid is the 3×3 thirds at 35 % white.
+
+**Level.** With LEVEL on, a 120 pt line crosses the middle of the preview, split by a gap. Its middle segment follows the phone's roll (`expo-sensors`' `DeviceMotion`); within 1° of level the halves join and it turns yellow.
 
 **Video mode:**
 
--   the shutter becomes a red dot, then a red rounded square while recording;
+-   the shutter disc turns red, then a 30 pt rounded square while recording (the ring stays);
 -   the thumbnail becomes a still-capture button (`actions.captureStill()`, which takes a photo through the engine while the recorder runs and never ends the recording);
 -   a pause button replaces flip;
--   the top bar shows a red timer pill with tabular numbers.
+-   a red timer pill with tabular numbers replaces the essentials.
 
 **QuickTake** (Photo mode):
 
@@ -266,7 +279,7 @@ One crisp tone, written as tokens in `motion.ts`, run with Reanimated on the UI 
 | Zoom pill tap | 300 ms ease-out on the zoom value. Selection haptic.                                                                      |
 | Zoom dial     | Appears from the held pill in 200 ms. Fades 2 s after the finger lifts. Light impact at each detent.                      |
 | Focus square  | Scales 1.4 → 1 in 250 ms, holds for 1.5 s, then dims to 50 %. Long-press locks with a medium impact.                      |
-| Tray          | Controls slide 24 pt and fade in 220 ms. The tray rises on a spring.                                                      |
+| Sheet         | The controls sheet rises in 300 ms (no bounce) and leaves in 210 ms.                                                      |
 | Capture       | Blink, rigid impact, thumbnail fly 350 ms.                                                                                |
 | Recording     | Shutter morphs from disc to rounded square in 200 ms.                                                                     |
 
@@ -276,11 +289,11 @@ One crisp tone, written as tokens in `motion.ts`, run with Reanimated on the UI 
 2.  **Single shot:** `<Viewfinder flow="single" onDone={(shot) => …} onCancel />`.
     -   After the capture, the review screen shows the shot full-bleed with Retake and Use Photo (or Use Video, with a scrubber).
     -   Retake returns to the live preview with the same lens and zoom.
-3.  **Camera card** (Phase 6): `<CameraCard from={frame} onShot onClose />`.
-    -   A rounded card grows from `from` (a measured frame) to about 70 % of the screen's height above the keyboard.
-    -   It has only a shutter, a back chevron and ⋯ (flip, flash).
-    -   Each shot shrinks back into `from` and calls `onShot`.
-    -   This is Nate's flow, and it feeds Composer Dock's tray.
+3.  **Camera card**: `<CameraCard from={menuFrame} shotTarget={slot} onShot onClose />`, Nate's ChatGPT flow.
+    -   The + menu itself morphs into a card (blur and fade out, card grows from `from`) that ends 6 pt from the screen's sides and bottom, starting 43 % down, over the keyboard. Corners are the device's (40 pt); the screen above it goes black with a soft glow.
+    -   It has a plain white shutter, a back chevron and ⋯ (flip, flash), each button a 32 pt dark blurred circle.
+    -   One shot per open: a tap freezes the card on the shot, which shrinks and flies into `shotTarget` (the composer's attachment slot) and then calls `onShot`. Another photo means opening + then Camera again.
+    -   Back shrinks the card into `from` with no shot.
 
 **Permissions.** The package shows its own pre-prompt screen, not an alert, with the app's text. It then calls the engine's permission request. On denial it shows an "Open Settings" button (`Linking.openSettings`). The microphone is requested only on the first video.
 

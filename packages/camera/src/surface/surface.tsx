@@ -5,7 +5,18 @@ import type { SurfaceRenderer } from './resolve';
 export interface SurfaceProps {
   renderer: SurfaceRenderer;
   shape?: 'circle' | 'capsule';
+  /** A rounded rectangle with this corner radius, in place of the capsule. */
+  radius?: number;
+  /** Liquid Glass: `clear` lets the preview read through. Default `regular`. */
+  glass?: 'regular' | 'clear';
   style?: ViewStyle | ViewStyle[];
+  /** The blur renderer's strength (0–100) and material. Default 80, `systemChromeMaterialDark`. */
+  intensity?: number;
+  tint?:
+    | 'systemChromeMaterialDark'
+    | 'systemThinMaterialDark'
+    | 'systemUltraThinMaterialDark'
+    | 'dark';
   /** Buttons: Liquid Glass swells under the finger. */
   interactive?: boolean;
   children?: ReactNode;
@@ -46,11 +57,16 @@ function blurModule(): Blur | null {
 export function Surface({
   renderer,
   shape = 'capsule',
+  radius,
+  glass: glassStyle = 'regular',
   style,
   interactive,
+  intensity = 80,
+  tint = 'systemChromeMaterialDark',
   children,
 }: SurfaceProps) {
-  const base = [styles.base, shape === 'circle' ? styles.circle : styles.capsule, style];
+  const round = radius === undefined ? null : { borderRadius: radius };
+  const base = [styles.base, shape === 'circle' ? styles.circle : styles.capsule, round, style];
   const G = renderer === 'ios-glass' ? glassModule() : null;
   const B = renderer === 'blur' ? blurModule() : null;
 
@@ -58,10 +74,10 @@ export function Surface({
     return (
       <View style={base}>
         <G.GlassView
-          glassEffectStyle="regular"
+          glassEffectStyle={glassStyle}
           colorScheme="dark"
           isInteractive={interactive}
-          style={[StyleSheet.absoluteFill, styles.glassShape]}
+          style={[StyleSheet.absoluteFill, styles.glassShape, round]}
         />
         {children}
       </View>
@@ -70,11 +86,7 @@ export function Surface({
   if (B) {
     return (
       <View style={base}>
-        <B.BlurView
-          tint="systemChromeMaterialDark"
-          intensity={80}
-          style={StyleSheet.absoluteFill}
-        />
+        <B.BlurView tint={tint} intensity={intensity} style={[StyleSheet.absoluteFill, round]} />
         {children}
       </View>
     );

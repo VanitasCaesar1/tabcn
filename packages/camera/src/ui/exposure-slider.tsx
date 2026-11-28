@@ -7,13 +7,19 @@ import { YELLOW } from './motion';
 
 /** The slider shows at most this many stops either side of neutral. */
 const RANGE_EV = 2;
-const TICKS = 17;
+const TICKS = 41;
 const PAD = 16;
 export const EXPOSURE_WIDTH = 264;
-const TRACK = EXPOSURE_WIDTH - PAD * 2;
 
 /** A horizontal tick slider for exposure bias, −2…+2 EV within what the device allows. */
-export function ExposureSlider({ controller }: { controller: CameraController }) {
+export function ExposureSlider({
+  controller,
+  width = EXPOSURE_WIDTH,
+}: {
+  controller: CameraController;
+  width?: number;
+}) {
+  const TRACK = width - PAD * 2;
   const { exposure, device } = controller;
   const lo = Math.max(-RANGE_EV, device?.minExposureBias ?? 0);
   const hi = Math.min(RANGE_EV, device?.maxExposureBias ?? 0);
@@ -41,7 +47,7 @@ export function ExposureSlider({ controller }: { controller: CameraController })
   return (
     <GestureDetector gesture={pan}>
       <View
-        style={styles.root}
+        style={[styles.root, { width }]}
         accessible
         accessibilityRole="adjustable"
         accessibilityLabel="Exposure"
@@ -51,12 +57,12 @@ export function ExposureSlider({ controller }: { controller: CameraController })
           controller.actions.setExposure(clampZoom(exposure.value + step, lo, hi));
         }}
       >
-        <View style={styles.ticks}>
+        <View style={[styles.ticks, { width: TRACK }]}>
           {Array.from({ length: TICKS }, (_, i) => (
             <View
               // biome-ignore lint/suspicious/noArrayIndexKey: fixed, never reordered.
               key={i}
-              style={[styles.tick, i % 4 === 0 && styles.tickMajor]}
+              style={[styles.tick, i % 10 === 0 && styles.tickMajor]}
             />
           ))}
         </View>
@@ -67,11 +73,10 @@ export function ExposureSlider({ controller }: { controller: CameraController })
 }
 
 const styles = StyleSheet.create({
-  root: { width: EXPOSURE_WIDTH, height: 44, justifyContent: 'center' },
+  root: { height: 44, justifyContent: 'center' },
   ticks: {
     position: 'absolute',
     left: PAD,
-    width: TRACK,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',

@@ -24,11 +24,14 @@ export function FlyingShot({
   shot,
   from,
   to,
+  circle,
   onDone,
 }: {
   shot: Shot;
   from: Rect;
   to: Rect;
+  /** The slot is a circle, so the shot rounds off to one. */
+  circle?: boolean;
   onDone: () => void;
 }) {
   const progress = useSharedValue(0);
@@ -51,7 +54,7 @@ export function FlyingShot({
     const scale = 1 + (to.width / from.width - 1) * p;
     return {
       opacity: p < 0.9 ? 1 : 1 - (p - 0.9) * 10,
-      borderRadius: 8 * p,
+      borderRadius: (circle ? from.width / 2 : 8) * p,
       transform: [
         { translateX: from.x + (to.x - from.x) * p },
         { translateY: from.y + (to.y - from.y) * p },

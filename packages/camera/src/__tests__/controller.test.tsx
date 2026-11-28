@@ -15,6 +15,13 @@ function fakeEngine(overrides: Partial<EngineSession>): CameraEngine {
 }
 
 describe('useCameraController', () => {
+  it('turns the level on and off', async () => {
+    const { result } = await renderHook(() => useCameraController({ engine: createDemoEngine() }));
+    expect(result.current.settings.level).toBe(false);
+    await act(() => result.current.actions.setLevel(true));
+    expect(result.current.settings.level).toBe(true);
+  });
+
   it('goes ready once the camera is allowed, on the 1× lens', async () => {
     const { result } = await renderHook(() => useCameraController({ engine: createDemoEngine() }));
     expect(result.current.state.name).toBe('photo.ready');

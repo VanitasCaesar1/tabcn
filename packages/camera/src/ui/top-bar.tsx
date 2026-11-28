@@ -2,14 +2,12 @@ import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { CameraController } from '../controller/use-camera-controller';
 import type { FlashMode } from '../engine/types';
-import type { SurfaceRenderer } from '../surface/resolve';
-import { Surface } from '../surface/surface';
 import { Glyph, type GlyphName } from './glyphs';
-import { RED } from './motion';
+import { RED, YELLOW } from './motion';
 import { haptic, Upright } from './optional';
 
-const NEXT_FLASH: Record<FlashMode, FlashMode> = { auto: 'on', on: 'off', off: 'auto' };
-const FLASH_GLYPH: Record<FlashMode, GlyphName> = {
+export const NEXT_FLASH: Record<FlashMode, FlashMode> = { auto: 'on', on: 'off', off: 'auto' };
+export const FLASH_GLYPH: Record<FlashMode, GlyphName> = {
   auto: 'flash-auto',
   on: 'flash-on',
   off: 'flash-off',
@@ -22,10 +20,7 @@ const FLASH_LABEL: Record<FlashMode, string> = {
 
 export interface TopBarProps {
   controller: CameraController;
-  material: SurfaceRenderer;
   onClose?: () => void;
-  onToggleTray?: () => void;
-  trayOpen?: boolean;
 }
 
 function mmss(seconds: number) {
@@ -48,58 +43,79 @@ function useRecordingSeconds(recording: boolean, paused: boolean) {
   return seconds;
 }
 
-export function TopBar({ controller, material, onClose, onToggleTray, trayOpen }: TopBarProps) {
+/**
+ * The essentials: a row of bare glyphs, no circles. The close × sits at the left; the format,
+ * flash and timer sit in the middle, yellow when on. While recording, a red timer replaces them.
+ */
+export function TopBar({ controller, onClose }: TopBarProps) {
   const { settings, mode, recording, state, rotation, actions } = controller;
   const paused = state.name === 'video.recording' && state.paused;
   const seconds = useRecordingSeconds(recording, paused);
-  const flash = settings.flash;
+  const { flash, timer } = settings;
+  const video = mode === 'video';
 
   return (
     <View style={styles.row}>
-      {recording ? (
-        <View style={styles.side} />
-      ) : (
-        <Button
-          label="Close"
-          material={material}
-          rotation={rotation}
-          glyph="close"
+      {recording ? null : (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Close"
           onPress={onClose}
-        />
+          style={styles.close}
+        >
+          <Upright rotation={rotation}>
+            <Glyph name="close" size={20} />
+          </Upright>
+        </Pressable>
       )}
-      <View style={styles.center}>
+      <View style={styles.essentials}>
         {recording ? (
           <View style={styles.timer} accessibilityRole="timer">
             <View style={styles.dot} />
             <Text style={styles.timerText}>{mmss(seconds)}</Text>
           </View>
-        ) : mode === 'video' ? (
-          <Surface renderer={material} style={styles.chip}>
-            <Text style={styles.chipText}>4K · 30</Text>
-          </Surface>
-        ) : null}
-      </View>
-      <View style={styles.right}>
-        {recording ? null : (
+        ) : (
           <>
-            <Button
-              label={FLASH_LABEL[flash]}
-              material={material}
-              rotation={rotation}
-              glyph={FLASH_GLYPH[flash]}
+            <View style={styles.cell} accessible accessibilityLabel={video ? '4K 30' : 'JPEG 12'}>
+              <Upright rotation={rotation}>
+                {video ? (
+                  <Text style={styles.format}>4K · 30</Text>
+                ) : (
+                  <>
+                    <Text style={styles.format}>JPEG</Text>
+                    <Text style={styles.formatSub}>12</Text>
+                  </>
+                )}
+              </Upright>
+            </View>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={FLASH_LABEL[flash]}
               onPress={() => {
                 haptic.select();
                 actions.setFlash(NEXT_FLASH[flash]);
               }}
-            />
-            <Button
-              label={trayOpen ? 'Hide settings' : 'Show settings'}
-              material={material}
-              rotation={rotation}
-              glyph="chevron-up"
-              flipped={trayOpen}
-              onPress={onToggleTray}
-            />
+              style={styles.cell}
+            >
+              <Upright rotation={rotation}>
+                <Glyph name={FLASH_GLYPH[flash]} color={flash === 'on' ? YELLOW : '#fff'} />
+              </Upright>
+            </Pressable>
+            {video ? null : (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={timer > 0 ? `Timer ${timer} seconds` : 'Timer off'}
+                onPress={() => {
+                  haptic.select();
+                  actions.setTimer(timer === 0 ? 3 : timer === 3 ? 10 : 0);
+                }}
+                style={styles.cell}
+              >
+                <Upright rotation={rotation}>
+                  <Glyph name="timer" color={timer > 0 ? YELLOW : '#fff'} />
+                </Upright>
+              </Pressable>
+            )}
           </>
         )}
       </View>
@@ -107,43 +123,21 @@ export function TopBar({ controller, material, onClose, onToggleTray, trayOpen }
   );
 }
 
-function Button({
-  label,
-  glyph,
-  material,
-  rotation,
-  flipped,
-  onPress,
-}: {
-  label: string;
-  glyph: GlyphName;
-  material: SurfaceRenderer;
-  rotation: CameraController['rotation'];
-  flipped?: boolean;
-  onPress?: () => void;
-}) {
-  return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} hitSlop={6}>
-      <Surface renderer={material} shape="circle" interactive style={styles.button}>
-        <Upright rotation={rotation}>
-          <View style={flipped ? styles.flipped : undefined}>
-            <Glyph name={glyph} size={20} />
-          </View>
-        </Upright>
-      </Surface>
-    </Pressable>
-  );
-}
-
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, height: 52 },
-  side: { width: 44 },
-  center: { flex: 1, alignItems: 'center' },
-  right: { flexDirection: 'row', gap: 10, minWidth: 44, justifyContent: 'flex-end' },
-  button: { width: 44, height: 44 },
-  flipped: { transform: [{ rotate: '180deg' }] },
-  chip: { height: 32, paddingHorizontal: 12 },
-  chipText: { color: '#fff', fontSize: 14, fontWeight: '600', fontVariant: ['tabular-nums'] },
+  row: { height: 44, justifyContent: 'center' },
+  close: {
+    position: 'absolute',
+    left: 0,
+    top: 0,
+    width: 40,
+    height: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  essentials: { flexDirection: 'row', alignSelf: 'center', alignItems: 'center' },
+  cell: { minWidth: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  format: { color: '#fff', fontSize: 15, fontWeight: '600', textAlign: 'center' },
+  formatSub: { color: '#fff', fontSize: 11, textAlign: 'center', fontVariant: ['tabular-nums'] },
   timer: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -12,15 +12,17 @@ export type GlyphName =
   | 'grid'
   | 'aspect'
   | 'exposure'
+  | 'level'
+  | 'dots'
   | 'lock'
   | 'pause'
   | 'check';
 
-const BOLT = 'M13 2 5 13.5h6L10 22l8-11.5h-6z';
+const BOLT = 'M14 1.8 5.6 13.4h5.4L9.6 22.2 18.4 10h-5.5z';
 
 /**
  * The camera's own glyphs, drawn the same on every platform (no SF Symbols, so Android and web
- * match). 24 pt grid, stroked or filled in `color`.
+ * match), after Apple's: 24 pt grid, stroked or filled in `color`.
  */
 export function Glyph({
   name,
@@ -33,7 +35,7 @@ export function Glyph({
 }) {
   const stroke = {
     stroke: color,
-    strokeWidth: 2,
+    strokeWidth: 1.8,
     strokeLinecap: 'round',
     strokeLinejoin: 'round',
   } as const;
@@ -42,52 +44,54 @@ export function Glyph({
       {name === 'flash-on' && <Path d={BOLT} fill={color} />}
       {name === 'flash-auto' && (
         <>
-          <Path d={BOLT} fill={color} transform="translate(-2 0) scale(0.9)" />
-          <Path d="M17 18l2.5-7 2.5 7M18 16h3" {...stroke} strokeWidth={1.6} />
+          <Path d={BOLT} fill={color} transform="translate(-2.4 -0.4) scale(0.92)" />
+          <Circle cx={18.6} cy={17.8} r={4.6} fill={color} />
+          <Path d="M16.6 20.4l2-5.2 2 5.2M17.3 18.9h2.6" stroke="#000" strokeWidth={1.3} />
         </>
       )}
       {name === 'flash-off' && (
         <>
-          <Path d={BOLT} {...stroke} strokeWidth={1.6} />
-          <Path d="M3 3l18 18" {...stroke} />
+          <Path d={BOLT} {...stroke} strokeWidth={1.5} />
+          <Path d="M3.5 3.5l17 17" {...stroke} />
         </>
       )}
       {name === 'flip' && (
         <>
-          <Path d="M4 11a8 8 0 0 1 14-4.5L20 9M20 13a8 8 0 0 1-14 4.5L4 15" {...stroke} />
-          <Path d="M20 4v5h-5M4 20v-5h5" {...stroke} />
+          <Path d="M4.5 12a7.5 7.5 0 0 1 13.2-4.9" {...stroke} />
+          <Path d="M18.4 3.6v4.1h-4.1" {...stroke} />
+          <Path d="M19.5 12a7.5 7.5 0 0 1-13.2 4.9" {...stroke} />
+          <Path d="M5.6 20.4v-4.1h4.1" {...stroke} />
         </>
       )}
       {name === 'chevron-up' && <Path d="M5 15l7-7 7 7" {...stroke} strokeWidth={2.4} />}
       {name === 'chevron-left' && <Path d="M15 5l-7 7 7 7" {...stroke} strokeWidth={2.4} />}
-      {name === 'close' && <Path d="M6 6l12 12M18 6 6 18" {...stroke} strokeWidth={2.4} />}
+      {name === 'close' && <Path d="M5.5 5.5l13 13M18.5 5.5l-13 13" {...stroke} strokeWidth={2} />}
       {name === 'timer' && (
         <>
-          <Circle cx={12} cy={13.5} r={7.5} {...stroke} />
-          <Path d="M12 9.5v4l2.5 1.5M9.5 3h5" {...stroke} />
+          <Circle cx={12} cy={12} r={9} {...stroke} />
+          <Path d="M12 12 8.6 8.4" {...stroke} />
         </>
       )}
-      {name === 'grid' && (
-        <>
-          <Rect x={4} y={4} width={16} height={16} rx={2.5} {...stroke} />
-          <Path d="M9.3 4v16M14.7 4v16M4 9.3h16M4 14.7h16" {...stroke} strokeWidth={1.4} />
-        </>
-      )}
+      {name === 'grid' && <Path d="M8.5 3v18M15.5 3v18M3 8.5h18M3 15.5h18" {...stroke} />}
       {name === 'aspect' && (
+        <Path
+          d="M3.5 8V6.5a3 3 0 0 1 3-3H8M16 3.5h1.5a3 3 0 0 1 3 3V8M20.5 16v1.5a3 3 0 0 1-3 3H16M8 20.5H6.5a3 3 0 0 1-3-3V16"
+          {...stroke}
+        />
+      )}
+      {name === 'exposure' && <Path d="M12 3.5v9M7.5 8h9M7.5 19.5h9" {...stroke} />}
+      {name === 'level' && (
         <>
-          <Rect x={3.5} y={6} width={17} height={12} rx={2.5} {...stroke} />
-          <Path d="M8 10v4M8 12h3" {...stroke} strokeWidth={1.6} />
+          <Circle cx={12} cy={12} r={8.2} {...stroke} />
+          <Path d="M1.8 12h20.4" {...stroke} />
         </>
       )}
-      {name === 'exposure' && (
-        <>
-          <Circle cx={12} cy={12} r={4} {...stroke} />
-          <Path
-            d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"
-            {...stroke}
-          />
-        </>
-      )}
+      {name === 'dots' &&
+        [4.5, 12, 19.5].flatMap((x) =>
+          [8.25, 15.75].map((y) => (
+            <Circle key={`${x}-${y}`} cx={x} cy={y} r={2.25} fill={color} />
+          )),
+        )}
       {name === 'lock' && (
         <>
           <Rect x={5} y={10.5} width={14} height={10} rx={2.5} {...stroke} />

@@ -7,7 +7,7 @@ import { CameraCard } from '../ui/camera-card';
 // The shared reanimated mock has no `interpolate`, which the countdown overlay uses.
 jest.mock('../ui/countdown', () => ({ Countdown: () => null }));
 
-const from = { x: 16, y: 600, width: 358, height: 100 };
+const from = { x: 16, y: 420, width: 220, height: 250 };
 
 function card(open: boolean, onClose = jest.fn()) {
   return (
@@ -48,8 +48,8 @@ describe('CameraCard', () => {
     await render(card(true));
     await fireEvent.press(screen.getByLabelText('More'));
     expect(screen.getByText('Flip camera')).toBeTruthy();
-    expect(screen.getByText('Flash: Off')).toBeTruthy();
-    await act(async () => fireEvent.press(screen.getByText('Flash: Off')));
+    expect(screen.getByText('Flash: Auto')).toBeTruthy();
+    await act(async () => fireEvent.press(screen.getByText('Flash: Auto')));
     expect(screen.queryByText('Flip camera')).toBeNull();
   });
 });

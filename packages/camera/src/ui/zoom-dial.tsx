@@ -11,7 +11,7 @@ import Animated, {
   withDelay,
   withTiming,
 } from 'react-native-reanimated';
-import Svg, { Circle, Line, Text as SvgText } from 'react-native-svg';
+import Svg, { Line, Text as SvgText } from 'react-native-svg';
 import type { CameraController } from '../controller/use-camera-controller';
 import {
   clampZoom,
@@ -23,7 +23,6 @@ import {
   zoomToDial,
 } from '../controller/zoom';
 import type { SurfaceRenderer } from '../surface/resolve';
-import { Surface } from '../surface/surface';
 import { easeOut, timing, YELLOW } from './motion';
 import { haptic, Upright } from './optional';
 
@@ -32,8 +31,10 @@ const SPAN_DEG = 130;
 const SHOW_MS = 200;
 const HIDE_MS = 140;
 const LINGER_MS = 2000;
-const HEIGHT = 100;
-const TOP = 6;
+/** How far above the preview's bottom edge the pills' row sits. */
+export const ZOOM_BOTTOM = 15;
+const HEIGHT = 116;
+const TOP = 40;
 const PAD = 8;
 
 /** A `TextInput` whose `text` is set by animated props (the one prop that updates without a render). */
@@ -153,7 +154,8 @@ function tickValues(lo: number, hi: number): number[] {
 
 export interface ZoomDialProps {
   controller: CameraController;
-  material: SurfaceRenderer;
+  /** Unused: the dial has no material. */
+  material?: SurfaceRenderer;
   /** 0 hidden to 1 shown; `ZoomControl` owns it. */
   visible: SharedValue<number>;
   /** The screen's width: the arc is a slice of a circle a little under that wide. */
@@ -167,7 +169,7 @@ export interface ZoomDialProps {
  * each pill's value, and the live zoom in a pill at the top. Ticks and labels turn with the
  * wheel (a rotating SVG), the value pill stays put.
  */
-export function ZoomDial({ controller, material, visible, width, pan }: ZoomDialProps) {
+export function ZoomDial({ controller, visible, width, pan }: ZoomDialProps) {
   const { stops, zoom, rotation, device } = controller;
   const ratio = device?.displayRatio ?? 1;
   const { min, max, radius } = dialRange(controller, width);
@@ -221,7 +223,17 @@ export function ZoomDial({ controller, material, visible, width, pan }: ZoomDial
           ]}
         >
           <Svg width={size} height={size}>
-            <Circle cx={c} cy={c} r={radius} fill="rgba(0,0,0,0.3)" />
+            {[...ticks.minors, ...ticks.marks].map((t) => (
+              <Line
+                key={`s${t.key}`}
+                x1={t.a.x}
+                y1={t.a.y + 1}
+                x2={t.b.x}
+                y2={t.b.y + 1}
+                stroke="rgba(0,0,0,0.4)"
+                strokeWidth={2.4}
+              />
+            ))}
             {ticks.minors.map((t) => (
               <Line
                 key={t.key}
@@ -229,8 +241,8 @@ export function ZoomDial({ controller, material, visible, width, pan }: ZoomDial
                 y1={t.a.y}
                 x2={t.b.x}
                 y2={t.b.y}
-                stroke="rgba(255,255,255,0.55)"
-                strokeWidth={1}
+                stroke="rgba(255,255,255,0.7)"
+                strokeWidth={1.2}
               />
             ))}
             {ticks.marks.map((m) => (
@@ -252,7 +264,7 @@ export function ZoomDial({ controller, material, visible, width, pan }: ZoomDial
                 rotation={m.deg}
                 origin={`${m.at.x}, ${m.at.y}`}
                 fill="#fff"
-                fontSize={14}
+                fontSize={15}
                 fontWeight="600"
                 textAnchor="middle"
               >
@@ -263,9 +275,9 @@ export function ZoomDial({ controller, material, visible, width, pan }: ZoomDial
         </Animated.View>
         <View pointerEvents="none" style={styles.pillRow}>
           <Upright rotation={rotation}>
-            <Surface renderer={material} shape="capsule" style={styles.pill}>
-              <LiveZoomText zoom={zoom} ratio={ratio} />
-            </Surface>
+            <View style={styles.pill}>
+              <LiveZoomText zoom={zoom} ratio={ratio} size={15} />
+            </View>
           </Upright>
         </View>
       </Animated.View>
@@ -277,17 +289,25 @@ const styles = StyleSheet.create({
   container: {
     position: 'absolute',
     left: '50%',
-    bottom: -56,
+    // Flush with the preview's bottom edge, which is the pills' offset below them.
+    bottom: -ZOOM_BOTTOM,
     height: HEIGHT,
     overflow: 'hidden',
   },
   wheel: { position: 'absolute' },
-  pillRow: { position: 'absolute', top: TOP + 4, left: 0, right: 0, alignItems: 'center' },
-  pill: { height: 28, minWidth: 56, paddingHorizontal: 10 },
+  pillRow: { position: 'absolute', top: 0, left: 0, right: 0, alignItems: 'center' },
+  pill: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(0,0,0,0.45)',
+  },
   liveText: {
     padding: 0,
     margin: 0,
-    minWidth: 44,
+    minWidth: 36,
     textAlign: 'center',
     fontWeight: '600',
     fontVariant: ['tabular-nums'],

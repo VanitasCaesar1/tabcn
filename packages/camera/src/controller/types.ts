@@ -5,7 +5,7 @@ export type CameraAspect = '4:3' | '16:9' | '1:1';
 export type TimerSeconds = 0 | 3 | 10;
 
 export interface UseCameraControllerOptions {
-  /** The modes on offer, in dial order. Defaults to `['photo', 'video']`. */
+  /** The modes on offer, in dial order. Defaults to `['video', 'photo']`, as on iOS; it starts on Photo. */
   modes?: CameraMode[];
   initialMode?: CameraMode;
   /** Overrides the provider's engine. */
@@ -33,4 +33,6 @@ export interface CameraSettings {
   aspect: CameraAspect;
   /** The rule-of-thirds grid over the preview. */
   grid: boolean;
+  /** Apple's level: a horizon line over the preview that follows the phone's roll. */
+  level: boolean;
 }

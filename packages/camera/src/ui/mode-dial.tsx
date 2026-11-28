@@ -1,50 +1,56 @@
 import { useEffect, useState } from 'react';
-import { type LayoutChangeEvent, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import type { CameraMode } from '../controller/machine';
 import type { CameraController } from '../controller/use-camera-controller';
 import type { SurfaceRenderer } from '../surface/resolve';
-import { Surface } from '../surface/surface';
 import { spring, YELLOW } from './motion';
 import { haptic } from './optional';
+import { BUTTON, GREY } from './round-button';
 
 const LABEL: Record<CameraMode, string> = { photo: 'PHOTO', video: 'VIDEO' };
+const INNER = 40;
+const PAD = (BUTTON - INNER) / 2;
+const SELECTED_FILL = '#2C2C2E';
 
 export interface ModeDialProps {
   controller: CameraController;
-  material: SurfaceRenderer;
-  /** A swipe up on the dial opens the settings tray. */
+  /** Unused: the capsule is solid. Kept so existing callers still compile. */
+  material?: SurfaceRenderer;
+  /** A swipe up on the dial opens the controls sheet. */
   onSwipeUp?: () => void;
 }
 
 /**
- * The modes as labels under the shutter. The chosen one sits centred and yellow; a tap or a
- * horizontal swipe changes it, and the strip snaps on a spring.
+ * The modes in a dark capsule under the shutter. The chosen one sits in an inner capsule, in
+ * yellow, that slides to it on a spring; a tap or a horizontal swipe changes it.
  */
-export function ModeDial({ controller, material, onSwipeUp }: ModeDialProps) {
+export function ModeDial({ controller, onSwipeUp }: ModeDialProps) {
   const { modes, mode, actions, recording } = controller;
   const [widths, setWidths] = useState<number[]>([]);
-  const [box, setBox] = useState(0);
-  const offset = useSharedValue(0);
+  const x = useSharedValue(0);
+  const w = useSharedValue(0);
 
   const index = Math.max(0, modes.indexOf(mode));
-  const gap = 24;
-  // Distance from the strip's left edge to the centre of label `index`.
-  const centreOf = (i: number) => {
-    let x = 0;
-    for (let k = 0; k < i; k++) x += (widths[k] ?? 0) + gap;
-    return x + (widths[i] ?? 0) / 2;
-  };
-  const ready = widths.length === modes.length && box > 0;
-  const target = box / 2 - centreOf(index);
+  const ready = widths.length === modes.length && widths.every((v) => v > 0);
+  const left = widths.slice(0, index).reduce((sum, v) => sum + v, 0);
+  const width = widths[index] ?? 0;
 
   useEffect(() => {
-    if (ready) offset.value = spring(target);
-  }, [ready, target, offset]);
+    if (!ready) return;
+    // The first measure places it; after that it slides.
+    if (w.value === 0) {
+      x.value = left;
+      w.value = width;
+    } else {
+      x.value = spring(left);
+      w.value = spring(width);
+    }
+  }, [ready, left, width, x, w]);
 
-  const strip = useAnimatedStyle(() => ({ transform: [{ translateX: offset.value }] }));
+  const inner = useAnimatedStyle(() => ({ width: w.value, transform: [{ translateX: x.value }] }));
 
   const step = (dir: 1 | -1) => {
     const next = modes[index + dir];
@@ -65,56 +71,67 @@ export function ModeDial({ controller, material, onSwipeUp }: ModeDialProps) {
 
   return (
     <GestureDetector gesture={pan}>
-      <Surface renderer={material} style={styles.capsule}>
-        <View
-          style={styles.clip}
-          onLayout={(e: LayoutChangeEvent) => setBox(e.nativeEvent.layout.width)}
-          accessible
-          accessibilityRole="adjustable"
-          accessibilityLabel="Camera mode"
-          accessibilityValue={{ text: LABEL[mode] }}
-          onAccessibilityAction={(e) => step(e.nativeEvent.actionName === 'increment' ? 1 : -1)}
-          accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
-        >
-          <Animated.View style={[styles.strip, strip]}>
-            {modes.map((m, i) => (
-              <Pressable
-                key={m}
-                accessibilityElementsHidden
-                importantForAccessibility="no"
-                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                onPress={() => {
-                  if (recording || m === mode) return;
-                  haptic.select();
-                  actions.setMode(m);
-                }}
-                onLayout={(e) => {
-                  const w = e.nativeEvent.layout.width;
-                  setWidths((prev) => {
-                    if (prev[i] === w) return prev;
-                    const next = prev.slice();
-                    next[i] = w;
-                    return next;
-                  });
-                }}
-              >
-                <Text
-                  style={[styles.label, { color: m === mode ? YELLOW : 'rgba(255,255,255,0.6)' }]}
-                >
-                  {LABEL[m]}
-                </Text>
-              </Pressable>
-            ))}
-          </Animated.View>
-        </View>
-      </Surface>
+      <View
+        style={styles.capsule}
+        accessible
+        accessibilityRole="adjustable"
+        accessibilityLabel="Camera mode"
+        accessibilityValue={{ text: LABEL[mode] }}
+        onAccessibilityAction={(e) => step(e.nativeEvent.actionName === 'increment' ? 1 : -1)}
+        accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
+      >
+        <Animated.View pointerEvents="none" style={[styles.inner, inner]} />
+        {modes.map((m, i) => (
+          <Pressable
+            key={m}
+            accessibilityElementsHidden
+            importantForAccessibility="no"
+            style={styles.item}
+            onPress={() => {
+              if (recording || m === mode) return;
+              haptic.select();
+              actions.setMode(m);
+            }}
+            onLayout={(e) => {
+              const measured = e.nativeEvent.layout.width;
+              setWidths((prev) => {
+                if (prev[i] === measured) return prev;
+                const next = prev.slice();
+                next[i] = measured;
+                return next;
+              });
+            }}
+          >
+            <Text style={[styles.label, { color: m === mode ? YELLOW : 'rgba(255,255,255,0.85)' }]}>
+              {LABEL[m]}
+            </Text>
+          </Pressable>
+        ))}
+      </View>
     </GestureDetector>
   );
 }
 
 const styles = StyleSheet.create({
-  capsule: { height: 36, width: 220, alignSelf: 'center' },
-  clip: { alignSelf: 'stretch', height: 36, overflow: 'hidden', justifyContent: 'center' },
-  strip: { flexDirection: 'row', gap: 24, alignSelf: 'flex-start' },
-  label: { fontSize: 13, fontWeight: '600', letterSpacing: 1 },
+  capsule: {
+    height: BUTTON,
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'center',
+    paddingHorizontal: PAD,
+    borderRadius: BUTTON / 2,
+    borderCurve: 'continuous',
+    backgroundColor: GREY,
+  },
+  inner: {
+    position: 'absolute',
+    left: PAD,
+    top: PAD,
+    height: INNER,
+    borderRadius: INNER / 2,
+    borderCurve: 'continuous',
+    backgroundColor: SELECTED_FILL,
+  },
+  item: { height: INNER, paddingHorizontal: 20, justifyContent: 'center' },
+  label: { fontSize: 14, fontWeight: '500', letterSpacing: 0.6 },
 });
