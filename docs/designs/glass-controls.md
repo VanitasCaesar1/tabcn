@@ -320,6 +320,37 @@ What changed from the plan while building, and what was measured:
     is a frame-aligned side-by-side script), and a real phone. The showcase is built: `/components/glass`
     on the site, a README entry and the example app's `/glass` demo.
 
+## Second set (approved 29 Nov 2026)
+
+The owner asked for five more, with the same rule (PanelUI's API plus `glass`, Android as close to
+iOS as it can, PanelUI's control everywhere else). Sheets are out (the owner uses True Sheet);
+dialogs and the search bar are phase 2.
+
+| Control                             | iOS                                                                                                    | Android 13+                                                                                                                               | Package |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| `ToggleButton`, `ToggleButtonGroup` | `@expo/ui` `Toggle` with `toggleStyle('button')` and `buttonStyle('glass')`: Apple's own toggle button | The glass button, tinted when selected                                                                                                    | glass   |
+| `Slider`                            | PanelUI's `Slider native` (SwiftUI's slider; its thumb turns into glass while dragged on iOS 26)       | New native `GlassSliderView`: iOS's track and fill, a white thumb that turns into the switch's lens while dragged                         | glass   |
+| `Tabs variant="segmented"`          | `@expo/ui` `Picker` with `pickerStyle('segmented')`                                                    | New native `GlassSegmentedView`: iOS's capsule track and white selected pill, which turns into the lens while dragged across the segments | glass   |
+| `ContextMenu`                       | Apple's context menu (unchanged)                                                                       | The glass menu, opened from a long press at the finger, with the screen behind frosted                                                    | menu    |
+| `Fab` (`Fab.Group`)                 | PanelUI's `Fab` with `glass` and the `native` group layout (SwiftUI's menu)                            | A round glass button that morphs into the glass menu (the engine's glass trigger)                                                         | menu    |
+
+Decisions:
+
+-   **The lens is shared.** The switch's lens (track left out under it, magnified track inside, dark
+    outline, white bottom band, shadow) becomes `toggle/GlassLens.kt`, used by the switch, the slider
+    and the segmented control.
+-   **The glass package keeps its own `ToggleButtonGroup`.** PanelUI's group context is private, so
+    the glass group re-implements its selection rules (single: pressing the selected one clears it;
+    multiple: independent marks) with the same props.
+-   **Segmented glass takes over the tab strip only.** `Tabs` with `glass` and `variant="segmented"`
+    draws the native control in place of `Tabs.List` and shows the selected `Tabs.Content`; swiping
+    between panels and `keepMounted` don't apply in glass mode. Triggers need string labels.
+-   **`Fab` lives in the menu package.** On Android a glass FAB is a menu with a glass trigger, and the
+    glass package can't depend on the menu (the menu depends on it). PanelUI's `Fab.Action` children
+    become menu rows.
+-   **Android context menus get no lifted preview yet.** The menu opens from the press point over a
+    frosted screen; the lifted preview stays deferred (menu design, Deferred).
+
 ## Non-Functional Requirements
 
 -   **Performance:** Goal 3's numbers, measured with `dumpsys gfxinfo` on the emulator during

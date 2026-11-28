@@ -16,7 +16,7 @@ import {
 import { IconColorProvider } from 'panelui-native/icons';
 import type { ViewRef } from 'panelui-native/primitives/refs';
 import { type ReactNode, type Ref, useState } from 'react';
-import { Platform, Pressable, StyleSheet, Text, View, type ViewProps } from 'react-native';
+import { Pressable, StyleSheet, Text, View, type ViewProps } from 'react-native';
 import { useCSSVariable } from 'uniwind';
 import {
   BUTTON_JELLY,
@@ -27,7 +27,7 @@ import {
 } from './metrics';
 import { nativeGlassAvailable, requireGlassView } from './native';
 import { useGlassScheme } from './scheme';
-import { swiftUIAvailable } from './swiftui';
+import { iosGlass } from './swiftui';
 import { warnOnce } from './warn';
 
 export interface ButtonProps extends PanelButtonProps {
@@ -61,12 +61,6 @@ const IGNORED: (keyof PanelButtonProps)[] = [
   'startContent',
   'endContent',
 ];
-
-function iosGlass(): boolean {
-  if (Platform.OS !== 'ios') return false;
-  const major = Number.parseInt(String(Platform.Version), 10);
-  return major >= 26 && swiftUIAvailable();
-}
 
 function warnIgnored(props: PanelButtonProps) {
   if (!__DEV__) return;
@@ -105,6 +99,8 @@ function AndroidGlassButton({
   onGlassUnavailable,
   accessibilityLabel,
   accessibilityHint,
+  accessibilityRole = 'button',
+  accessibilityState,
   testID,
   style,
 }: PanelButtonProps & { onGlassUnavailable: () => void }) {
@@ -144,10 +140,10 @@ function AndroidGlassButton({
       style={[styles.host, disabled && styles.disabled, style as ViewProps['style']]}
     >
       <Pressable
-        accessibilityRole="button"
+        accessibilityRole={accessibilityRole}
         accessibilityLabel={accessibilityLabel}
         accessibilityHint={accessibilityHint}
-        accessibilityState={{ disabled: !!disabled }}
+        accessibilityState={{ ...accessibilityState, disabled: !!disabled }}
         disabled={disabled}
         onPress={onPress}
         testID={testID}

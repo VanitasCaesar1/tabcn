@@ -114,7 +114,10 @@
       "^panelui-native/components/switch$": "<rootDir>/jest/panelui-switch.js",
       "^panelui-native/icons$": "<rootDir>/jest/panelui-icons.js",
       "^panelui-native/theme$": "<rootDir>/jest/panelui-theme.js",
-      "^uniwind$": "<rootDir>/jest/uniwind.js"
+      "^uniwind$": "<rootDir>/jest/uniwind.js",
+      "^panelui-native/components/slider$": "<rootDir>/jest/panelui-slider.js",
+      "^panelui-native/components/tabs$": "<rootDir>/jest/panelui-tabs.js",
+      "^panelui-native/components/toggle-button$": "<rootDir>/jest/panelui-toggle-button.js"
     }
   }
 }

@@ -26,7 +26,7 @@ function load(
     jest.doMock('react-native', () => ReactNative);
     jest.doMock('expo', () => ({
       requireOptionalNativeModule: () =>
-        options.nativeGlass ? { supportsGlass: true, apiVersion: 2 } : null,
+        options.nativeGlass ? { supportsGlass: true, apiVersion: 3 } : null,
       requireNativeView: (_module: string, name: string) => (props: Record<string, unknown>) =>
         createElement(View, { ...props, testID: `native-${name}` }, props.children as never),
     }));
@@ -39,13 +39,24 @@ function load(
           Button: () => null,
           Toggle: (props: Record<string, unknown>) =>
             createElement(View, { ...props, testID: 'swiftui-toggle' }),
+          Picker: (props: Record<string, unknown>) =>
+            createElement(View, { ...props, testID: 'swiftui-picker' }, props.children as never),
+          Text: (props: Record<string, unknown>) => createElement(Text, props),
         };
       },
       { virtual: true },
     );
     jest.doMock(
       '@expo/ui/swift-ui/modifiers',
-      () => ({ labelsHidden: () => 'labelsHidden', disabled: (v: boolean) => `disabled:${v}` }),
+      () => ({
+        labelsHidden: () => 'labelsHidden',
+        disabled: (v: boolean) => `disabled:${v}`,
+        toggleStyle: (v: string) => `toggleStyle:${v}`,
+        buttonStyle: (v: string) => `buttonStyle:${v}`,
+        controlSize: (v: string) => `controlSize:${v}`,
+        pickerStyle: (v: string) => `pickerStyle:${v}`,
+        tag: (v: string) => `tag:${v}`,
+      }),
       { virtual: true },
     );
     glass = require('../index');
@@ -154,5 +165,122 @@ describe('Switch', () => {
     const { Switch } = load('web', {});
     await render(<Switch glass value onValueChange={() => {}} />);
     expect(screen.getByTestId('panel-switch').props.native).toBeUndefined();
+  });
+});
+
+describe('ToggleButton', () => {
+  it('is Apple’s glass toggle button on iOS 26', async () => {
+    const { ToggleButton } = load('ios', { swiftUI: true });
+    await render(
+      <ToggleButton glass selected onSelectedChange={() => {}}>
+        Bold
+      </ToggleButton>,
+    );
+    const toggle = screen.getByTestId('swiftui-toggle');
+    expect(toggle.props.isOn).toBe(true);
+    expect(toggle.props.modifiers).toEqual(
+      expect.arrayContaining(['toggleStyle:button', 'buttonStyle:glass']),
+    );
+  });
+
+  it('is the glass button on Android, tinted while selected, in a glass group', async () => {
+    const { ToggleButton, ToggleButtonGroup } = load('android', { nativeGlass: true });
+    const onValueChange = jest.fn();
+    await render(
+      <ToggleButtonGroup glass selectionMode="single" value={['b']} onValueChange={onValueChange}>
+        <ToggleButton id="a">A</ToggleButton>
+        <ToggleButton id="b">B</ToggleButton>
+      </ToggleButtonGroup>,
+    );
+    const [a, b] = screen.getAllByRole('togglebutton');
+    expect(a?.props.accessibilityState).toMatchObject({ checked: false });
+    expect(b?.props.accessibilityState).toMatchObject({ checked: true });
+    await fireEvent.press(a as never);
+    expect(onValueChange).toHaveBeenCalledWith(['a']);
+    // Pressing the selected one in single mode clears it, as PanelUI's group does.
+    await fireEvent.press(b as never);
+    expect(onValueChange).toHaveBeenLastCalledWith([]);
+  });
+
+  it('is PanelUI’s toggle button where glass can’t draw', async () => {
+    const { ToggleButton } = load('web', {});
+    await render(
+      <ToggleButton glass selected>
+        Bold
+      </ToggleButton>,
+    );
+    expect(screen.getByTestId('panel-toggle').props.selected).toBe(true);
+  });
+});
+
+describe('Slider', () => {
+  it('is SwiftUI’s slider on iOS and PanelUI’s for two thumbs', async () => {
+    const { Slider } = load('ios', { swiftUI: true });
+    await render(<Slider glass value={5} />);
+    expect(screen.getByTestId('panel-slider').props.native).toBe(true);
+  });
+
+  it('is the native slider on Android, adjustable for assistive technology', async () => {
+    const { Slider } = load('android', { nativeGlass: true });
+    const onValueChange = jest.fn();
+    await render(
+      <Slider
+        glass
+        label="Volume"
+        min={0}
+        max={10}
+        step={1}
+        value={4}
+        onValueChange={onValueChange}
+      />,
+    );
+    const native = screen.getByTestId('native-GlassSliderView');
+    native.props.onValueChange({ nativeEvent: { value: 7 } });
+    expect(onValueChange).toHaveBeenCalledWith(7);
+    const row = screen.getByRole('adjustable');
+    expect(row.props.accessibilityValue).toEqual({ min: 0, max: 10, now: 4 });
+    row.props.onAccessibilityAction({ nativeEvent: { actionName: 'increment' } });
+    expect(onValueChange).toHaveBeenLastCalledWith(5);
+  });
+});
+
+describe('Tabs', () => {
+  const tabs = (Tabs: Glass['Tabs'], onValueChange = () => {}) => (
+    <Tabs glass variant="segmented" defaultValue="a" onValueChange={onValueChange}>
+      <Tabs.List>
+        <Tabs.Trigger value="a">First</Tabs.Trigger>
+        <Tabs.Trigger value="b">Second</Tabs.Trigger>
+      </Tabs.List>
+      <Tabs.Content value="a">
+        <Text>Panel A</Text>
+      </Tabs.Content>
+      <Tabs.Content value="b">
+        <Text>Panel B</Text>
+      </Tabs.Content>
+    </Tabs>
+  );
+
+  it('draws the native segmented control on Android and shows the selected panel', async () => {
+    const { Tabs } = load('android', { nativeGlass: true });
+    const onValueChange = jest.fn();
+    await render(tabs(Tabs, onValueChange));
+    const native = screen.getByTestId('native-GlassSegmentedView');
+    expect(native.props.segments).toEqual(['First', 'Second']);
+    expect(screen.getByText('Panel A')).toBeTruthy();
+    native.props.onSegmentSelect({ nativeEvent: { index: 1 } });
+    expect(onValueChange).toHaveBeenCalledWith('b');
+    expect(await screen.findByText('Panel B')).toBeTruthy();
+  });
+
+  it('is SwiftUI’s segmented picker on iOS', async () => {
+    const { Tabs } = load('ios', { swiftUI: true });
+    await render(tabs(Tabs));
+    expect(screen.getByTestId('swiftui-picker').props.modifiers).toEqual(['pickerStyle:segmented']);
+  });
+
+  it('is PanelUI’s Tabs on the web', async () => {
+    const { Tabs } = load('web', {});
+    await render(tabs(Tabs));
+    expect(screen.getByTestId('panel-tabs')).toBeTruthy();
   });
 });

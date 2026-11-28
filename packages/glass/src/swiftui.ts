@@ -1,10 +1,20 @@
 import type { ComponentType } from 'react';
+import { Platform } from 'react-native';
+
+type View = ComponentType<Record<string, unknown>>;
 
 interface SwiftUI {
-  Host: ComponentType<Record<string, unknown>>;
-  Toggle: ComponentType<Record<string, unknown>>;
+  Host: View;
+  Toggle: View;
+  Picker: View;
+  Text: View;
   labelsHidden: () => unknown;
   disabled: (value: boolean) => unknown;
+  toggleStyle: (style: 'automatic' | 'switch' | 'button') => unknown;
+  buttonStyle: (style: 'glass' | 'glassProminent') => unknown;
+  controlSize: (size: 'mini' | 'small' | 'regular' | 'large' | 'extraLarge') => unknown;
+  pickerStyle: (style: 'segmented') => unknown;
+  tag: (value: string) => unknown;
 }
 
 let loaded: SwiftUI | null | undefined;
@@ -19,15 +29,20 @@ export function swiftUI(): SwiftUI | null {
   try {
     const ui = require('@expo/ui/swift-ui') as Partial<SwiftUI> & { Button?: unknown };
     const mods = require('@expo/ui/swift-ui/modifiers') as Partial<SwiftUI>;
-    loaded =
-      ui.Host && ui.Toggle && ui.Button && mods.labelsHidden && mods.disabled
-        ? {
-            Host: ui.Host,
-            Toggle: ui.Toggle,
-            labelsHidden: mods.labelsHidden,
-            disabled: mods.disabled,
-          }
-        : null;
+    const parts = {
+      Host: ui.Host,
+      Toggle: ui.Toggle,
+      Picker: ui.Picker,
+      Text: ui.Text,
+      labelsHidden: mods.labelsHidden,
+      disabled: mods.disabled,
+      toggleStyle: mods.toggleStyle,
+      buttonStyle: mods.buttonStyle,
+      controlSize: mods.controlSize,
+      pickerStyle: mods.pickerStyle,
+      tag: mods.tag,
+    };
+    loaded = ui.Button && Object.values(parts).every(Boolean) ? (parts as SwiftUI) : null;
   } catch {
     loaded = null;
   }
@@ -37,4 +52,10 @@ export function swiftUI(): SwiftUI | null {
 /** Whether PanelUI's native paths can run here. */
 export function swiftUIAvailable(): boolean {
   return swiftUI() !== null;
+}
+
+/** iOS 26 or later, where Apple's controls are glass. */
+export function iosGlass(): boolean {
+  if (Platform.OS !== 'ios') return false;
+  return Number.parseInt(String(Platform.Version), 10) >= 26 && swiftUIAvailable();
 }

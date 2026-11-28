@@ -14,12 +14,15 @@ import {
   useMemo,
   useRef,
 } from 'react';
-import { StyleSheet, View, type ViewProps } from 'react-native';
+import { Pressable, StyleSheet, View, type ViewProps } from 'react-native';
 import { nativeGlassAvailable, requireGlassView } from 'react-native-tabcn-glass';
 import { type GlassItem, toGlassItems } from '../glass-items';
 import type { MenuGlassOptions } from '../parts';
 import { useMenuScheme } from '../scheme';
 import type { RenderMenuProps } from './types';
+
+/** Half the side of the square a context menu grows from, around the finger, in points. */
+const PRESS_HALF = 22;
 
 /** Must match `IconHostId` in `GlassMenuAndroidView.kt`. */
 const ICON_HOST_ID = 'tabcn-menu-icons';
@@ -59,10 +62,25 @@ function configs(glass: MenuGlassOptions | undefined) {
   if (glass?.speed !== undefined) config.speed = glass.speed;
   const triggerConfig: Record<string, unknown> = {};
   if (glass?.morphOrigin !== undefined) triggerConfig.morphOrigin = glass.morphOrigin;
+  if (glass?.triggerTintColor !== undefined) triggerConfig.tintColor = glass.triggerTintColor;
+  if (glass?.triggerTintOpacity !== undefined) triggerConfig.tintOpacity = glass.triggerTintOpacity;
   return { config, triggerConfig };
 }
 
-export function GlassMenu({
+export function GlassMenu(props: RenderMenuProps) {
+  return <GlassAnchor {...props} context={false} />;
+}
+
+/**
+ * The glass context menu: a long press on the content opens the glass menu, grown from the finger,
+ * over a frosted screen. A short press still runs the trigger's `onPress`. There is no lifted
+ * preview yet (docs/designs/menu.md, Deferred).
+ */
+export function GlassContextMenu(props: RenderMenuProps) {
+  return <GlassAnchor {...props} context />;
+}
+
+function GlassAnchor({
   trigger,
   content,
   model,
@@ -70,13 +88,20 @@ export function GlassMenu({
   defaultOpen,
   onOpenChange,
   onGlassUnavailable,
-}: RenderMenuProps) {
+  context,
+}: RenderMenuProps & { context: boolean }) {
   const native = useRef<GlassHandle>(null);
   const mode = useMenuScheme();
   const reported = useRef(false);
   const glass = (content.props as { glass?: MenuGlassOptions }).glass;
   const { items, icons } = useMemo(() => toGlassItems(model.nodes, mode), [model.nodes, mode]);
-  const { config, triggerConfig } = useMemo(() => configs(glass), [glass]);
+  const { config, triggerConfig } = useMemo(() => {
+    const made = configs(glass);
+    // A context menu grows from where the finger is, not from the middle of a large card.
+    if (context && made.triggerConfig.morphOrigin === undefined)
+      made.triggerConfig.morphOrigin = 'press';
+    return made;
+  }, [glass, context]);
 
   // The native session owns the open state. A controlled `open` is forwarded to it, and only what
   // it reports back reaches `onOpenChange`.
@@ -94,22 +119,19 @@ export function GlassMenu({
 
   if (!NativeGlass) return null;
 
-  const child = Children.only(
-    (trigger.props as { children: ReactElement }).children,
-  ) as ReactElement<{
-    onPress?: (...args: unknown[]) => void;
-  }>;
-  const opener = cloneElement(child, {
-    onPress: (...args: unknown[]) => {
-      child.props.onPress?.(...args);
-      void native.current?.open();
-    },
-  });
+  // A context menu opens from the finger: a small square at the long-press point, in window points.
+  const openAt = (x?: number, y?: number) => {
+    if (x === undefined || y === undefined) void native.current?.open();
+    else void native.current?.open(x - PRESS_HALF, y - PRESS_HALF, PRESS_HALF * 2, PRESS_HALF * 2);
+  };
 
-  return (
+  const anchor = (
     <NativeGlass
       ref={native}
-      style={styles.trigger}
+      // For a context menu the engine is an invisible layer over the content: anything inside its
+      // view is treated as a trigger that turns into the menu, and the content must stay put.
+      style={context ? StyleSheet.absoluteFill : styles.trigger}
+      pointerEvents={context ? 'none' : undefined}
       items={items}
       colorScheme={mode}
       glass={glass?.trigger === true}
@@ -126,7 +148,7 @@ export function GlassMenu({
       }}
       onGlassUnavailable={() => onGlassUnavailable?.()}
     >
-      {opener}
+      {context ? null : menuOpener(trigger, () => openAt())}
       {/* React icons, drawn by the native side into their rows. Never on screen themselves. */}
       <View
         nativeID={ICON_HOST_ID}
@@ -145,9 +167,74 @@ export function GlassMenu({
       </View>
     </NativeGlass>
   );
+
+  if (!context) return anchor;
+  return (
+    // The engine's layer goes underneath: it draws nothing at rest, and on top it would take the
+    // touches the content needs.
+    <View style={styles.context}>
+      {anchor}
+      {contextOpener(trigger, openAt)}
+    </View>
+  );
+}
+
+/** The menu's trigger is the caller's control, cloned so its press opens the menu. */
+function menuOpener(trigger: ReactElement, openMenu: () => void) {
+  const child = Children.only(
+    (trigger.props as { children: ReactElement }).children,
+  ) as ReactElement<{
+    onPress?: (...args: unknown[]) => void;
+  }>;
+  return cloneElement(child, {
+    onPress: (...args: unknown[]) => {
+      child.props.onPress?.(...args);
+      openMenu();
+    },
+  });
+}
+
+/**
+ * The context menu's trigger is a region: PanelUI's `ContextMenu.Trigger` props (style, `delay`,
+ * `onPress`, `disabled`) on a pressable that opens the menu on a long press.
+ */
+function contextOpener(trigger: ReactElement, openMenu: (x?: number, y?: number) => void) {
+  const {
+    children,
+    onPress,
+    delay,
+    disabled,
+    anchor: _anchor,
+    slop: _slop,
+    haptics: _haptics,
+    onKeyDown: _onKeyDown,
+    ...viewProps
+  } = trigger.props as Record<string, unknown> & {
+    children?: ReactNode;
+    onPress?: () => void;
+    delay?: number;
+    disabled?: boolean;
+  };
+  return (
+    <Pressable
+      {...viewProps}
+      disabled={disabled}
+      onPress={onPress}
+      onLongPress={({ nativeEvent }) => openMenu(nativeEvent.pageX, nativeEvent.pageY)}
+      delayLongPress={delay ?? 400}
+      accessibilityActions={[{ name: 'longpress', label: 'Show actions' }]}
+      onAccessibilityAction={({ nativeEvent }) => {
+        if (nativeEvent.actionName === 'longpress') openMenu();
+      }}
+    >
+      {children}
+    </Pressable>
+  );
 }
 
 const styles = StyleSheet.create({
+  // A context menu's trigger is a region the caller lays out (a card, a row), so it stretches.
+  context: { alignSelf: 'stretch' },
   // Hugs the caller's control, as PanelUI's trigger does by cloning it.
   trigger: { alignSelf: 'flex-start' },
   iconHost: { position: 'absolute', left: 0, top: 0 },

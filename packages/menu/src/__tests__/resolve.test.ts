@@ -67,9 +67,17 @@ describe('resolveRenderer', () => {
     }
   });
 
-  it('has no glass context menu and drops glass after a failure', () => {
+  it('draws context menus in glass on Android, and drops glass after a failure', () => {
     expect(
       resolveRenderer({ kind: 'context-menu', requested: 'auto', available: android }).renderer,
+    ).toBe('glass');
+    expect(
+      resolveRenderer({
+        kind: 'context-menu',
+        requested: 'auto',
+        available: android,
+        model: model('submenu'),
+      }).renderer,
     ).toBe('panel');
     expect(
       resolveRenderer({ kind: 'context-menu', requested: 'auto', available: ios }).renderer,

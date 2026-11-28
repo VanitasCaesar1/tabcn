@@ -67,3 +67,33 @@ export const SWITCH_METRICS = {
 
 /** iOS's default switch tint (systemGreen), light and dark. */
 export const SWITCH_ON_COLOR = { light: '#34C759', dark: '#30D158' } as const;
+
+/** iOS 26's slider, in points. Passed to the native view as-is. */
+export const SLIDER_METRICS = {
+  trackHeight: 6,
+  thumbWidth: 38,
+  thumbHeight: 24,
+  lensWidth: 52,
+  lensHeight: 36,
+  overflow: 14,
+  magnify: 1.25,
+  pressResponse: 0.25,
+  pressDamping: 0.8,
+} as const;
+
+/** The slider's fill: iOS's accent (systemBlue), light and dark. */
+export const SLIDER_FILL = { light: '#007AFF', dark: '#0A84FF' } as const;
+
+/** iOS 26's segmented control, in points. Passed to the native view as-is. */
+export const SEGMENTED_METRICS = {
+  height: 32,
+  inset: 2,
+  fontSize: 14,
+  lensGrow: 8,
+  overflow: 12,
+  magnify: 1.2,
+  travelResponse: 0.32,
+  travelDamping: 0.8,
+  pressResponse: 0.25,
+  pressDamping: 0.8,
+} as const;

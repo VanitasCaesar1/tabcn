@@ -7,7 +7,7 @@ import { requireNativeView, requireOptionalNativeModule } from 'expo';
 import type { ComponentType } from 'react';
 
 /** Must match `GlassCapability.ApiVersion` in the Kotlin module. Bump both together. */
-export const GLASS_API_VERSION = 2;
+export const GLASS_API_VERSION = 3;
 
 /** The native module's name, as registered by `TabcnGlassModule.kt`. */
 export const GLASS_MODULE = 'TabcnGlass';

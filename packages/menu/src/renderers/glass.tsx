@@ -9,3 +9,7 @@ export function glassAvailable(): boolean {
 export function GlassMenu(_props: RenderMenuProps) {
   return null;
 }
+
+export function GlassContextMenu(_props: RenderMenuProps) {
+  return null;
+}

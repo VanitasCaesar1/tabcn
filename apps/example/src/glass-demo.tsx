@@ -9,7 +9,15 @@ import { BookmarkIcon, ChevronLeftIcon, HeartIcon } from 'panelui-native/icons';
 import { useEffect, useState } from 'react';
 import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Button, nativeGlassAvailable, Switch } from 'react-native-tabcn-glass';
+import {
+  Button,
+  nativeGlassAvailable,
+  Slider,
+  Switch,
+  Tabs,
+  ToggleButton,
+  ToggleButtonGroup,
+} from 'react-native-tabcn-glass';
 import { embed, notifyParent } from '@/embed';
 import { POSTS } from '@/scenes/photos';
 
@@ -23,6 +31,10 @@ export function GlassDemo() {
   const [wifi, setWifi] = useState(true);
   const [bluetooth, setBluetooth] = useState(false);
   const [airplane, setAirplane] = useState(false);
+  const [view, setView] = useState('map');
+  const [brightness, setBrightness] = useState(60);
+  const [marks, setMarks] = useState<string[]>(['bold']);
+  const [saved, setSaved] = useState(false);
 
   useEffect(() => {
     notifyParent({ type: 'tabcn:ready' });
@@ -98,6 +110,60 @@ export function GlassDemo() {
             <SettingRow label="Bluetooth" value={bluetooth} onValueChange={setBluetooth} />
             <SettingRow label="Airplane mode" value={airplane} onValueChange={setAirplane} last />
           </View>
+          <Text style={styles.heading}>More controls</Text>
+          <View style={[styles.card, styles.controls]}>
+            <Tabs glass variant="segmented" value={view} onValueChange={setView} defaultValue="map">
+              <Tabs.List>
+                <Tabs.Trigger value="map">Map</Tabs.Trigger>
+                <Tabs.Trigger value="transit">Transit</Tabs.Trigger>
+                <Tabs.Trigger value="satellite">Satellite</Tabs.Trigger>
+              </Tabs.List>
+              <Tabs.Content value="map">
+                <Text style={styles.panelText}>Streets and places.</Text>
+              </Tabs.Content>
+              <Tabs.Content value="transit">
+                <Text style={styles.panelText}>Lines, stops and times.</Text>
+              </Tabs.Content>
+              <Tabs.Content value="satellite">
+                <Text style={styles.panelText}>Imagery from above.</Text>
+              </Tabs.Content>
+            </Tabs>
+            <View style={styles.sliderRow}>
+              <Text style={styles.settingLabel}>Brightness</Text>
+              <Text style={styles.value}>{Math.round(brightness)}%</Text>
+            </View>
+            <Slider
+              glass
+              label="Brightness"
+              min={0}
+              max={100}
+              step={1}
+              value={brightness}
+              onValueChange={setBrightness}
+            />
+            <View style={styles.toggles}>
+              <ToggleButtonGroup
+                glass
+                selectionMode="multiple"
+                value={marks}
+                onValueChange={setMarks}
+              >
+                <ToggleButton id="bold">Bold</ToggleButton>
+                <ToggleButton id="italic">Italic</ToggleButton>
+                <ToggleButton id="underline">Underline</ToggleButton>
+              </ToggleButtonGroup>
+              <ToggleButton
+                glass
+                iconOnly
+                systemImage="heart"
+                accessibilityLabel="Save"
+                selected={saved}
+                onSelectedChange={setSaved}
+              >
+                <HeartIcon size={18} />
+              </ToggleButton>
+            </View>
+          </View>
           <Text style={styles.heading}>Without glass</Text>
           <View style={styles.row}>
             <Button variant="secondary">Details</Button>
@@ -166,4 +232,9 @@ const styles = StyleSheet.create({
   },
   settingDivider: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#e4e4e7' },
   settingLabel: { fontSize: 17, color: '#09090b' },
+  controls: { paddingVertical: 16, gap: 12 },
+  panelText: { fontSize: 15, color: '#52525b' },
+  sliderRow: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 8 },
+  value: { fontSize: 17, color: '#52525b', fontVariant: ['tabular-nums'] },
+  toggles: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
 });
