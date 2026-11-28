@@ -1,0 +1,488 @@
+# Glass Button and Switch
+
+-   **Author:** tabcn maintainers (drafted with Claude)
+-   **Status:** Proposed
+-   **Date:** 2026-11-29
+
+---
+
+## Overview
+
+A package that gives PanelUI's `Button` and `Switch` a Liquid Glass look on iOS 26 and on Android
+13+, and makes the two platforms look and move as alike as they can. On iOS the glass is Apple's
+own. On Android it is drawn by the engine already in `react-native-tabcn-menu` (a fork of rit3zh's
+glass menu), tuned against recordings of the iOS controls. Everywhere else, and after any failure,
+the app gets PanelUI's own control, unchanged.
+
+The API is PanelUI's: same components, same props, plus `glass`. An app that already uses
+PanelUI's `Button` and `Switch` changes one import and adds one prop where it wants glass.
+
+## The Problem
+
+An app built with PanelUI that wants iOS 26's glass controls can have them on iOS only:
+
+- `Button` with `native` and `glass` asks SwiftUI for `.glass` or `.glassProminent`.
+- `Switch` with `native` is Apple's toggle, whose thumb turns into a glass lens while it is
+  dragged.
+
+The same code on Android draws something else. The button is a flat token fill, because PanelUI's
+`Glass` is a solid fallback on Android by choice. The native switch is Material's. One codebase,
+two different-looking apps. The owner wants the Android app to look and move as close to the iOS
+one as possible.
+
+Nothing available closes that gap for React Native:
+
+- **PanelUI** declines on purpose ("an iOS look pasted onto a platform that never asked for it").
+- **Kyant0/AndroidLiquidGlass** has a glass button and toggle, but it can only refract content drawn
+  in Compose. A React Native screen behind the control is not Compose, so it sees nothing.
+- **rit3zh's** only Android glass is the menu.
+
+The menu package's engine is the one piece that refracts React Native views on Android. It ran on
+the Android 16 emulator on 29 Nov 2026: refraction, the morph out of the trigger, drag-to-choose,
+2.7% janky frames. It already draws a menu trigger as a resting glass pill over live content,
+which is most of a glass button. What is missing is a button and a switch built on it, and a way
+to make them match iOS.
+
+## Goals
+
+1.  **One API, three outcomes.** `<Button glass>` and `<Switch glass>` take PanelUI's props. On
+    iOS 26 they draw Apple's glass. On Android 13+ they draw the engine's glass. Everywhere else
+    (web, Android 12 and below, iOS below 26, low-RAM phones, Reduce Transparency, a missing native
+    module, a shader failure) they draw PanelUI's control with the same layout box.
+2.  **Android matches iOS, and the match is measured, not eyeballed.** For each control, the same
+    screen is recorded on the iOS 26 simulator and the Android emulator at 60 fps, and compared
+    frame by frame on:
+    - shape: a capsule, the same height and corner radius in points;
+    - material: refraction at the edge, the lit rim, frost, and the tint of the prominent button;
+    - press: how much the glass swells, how fast, and how it settles on release;
+    - switch: the thumb turning into a lens on touch, stretching while dragged, and the spring into
+      place;
+    - timing: Android's key moments land within 2 frames (33 ms) of iOS's, and sizes within 5%.
+
+    The owner signs off on the side-by-side recordings. Numbers come from the iOS recordings, not
+    from guesses.
+3.  **It feels as fluid as the menu.** On a mid-range Android 13 phone, with 10 glass controls over
+    a scrolling list: median frame time at or under 16.7 ms and fewer than 5% janky frames. While
+    nothing on screen moves, the glass draws nothing extra.
+4.  **Never worse than PanelUI.** Any failure turns glass off for the process and every control
+    becomes PanelUI's, in place, without a crash or a layout jump.
+5.  **Same meaning to assistive technology.** Each control has the same role, label, state and
+    hint as PanelUI's: a button, or a switch that is on or off. TalkBack and VoiceOver read them the
+    same way. The touch target is at least 48 dp on Android and 44 pt on iOS.
+6.  **One engine per window.** Buttons, switches and menus share one overlay, so the window behind
+    them is recorded once per frame, not once per control.
+
+## Non-Goals
+
+-   **Other controls.** `ToggleButton`, `Slider`, segmented controls and a glass `ContextMenu` get
+    their own docs once this one ships.
+-   **Glass where the platform can't draw it.** No glass on the web, below Android 13, or below
+    iOS 26.
+-   **A Material look on Android.** The owner chose iOS parity; Android users get iOS-style glass
+    controls on purpose.
+-   **Pixel-identical rendering.** Apple's material is private. Android matches it to the thresholds
+    in Goal 2, not bit for bit.
+-   **Glass by default.** A plain `<Button>` stays PanelUI's flat button on every platform.
+-   **Changing PanelUI.** PanelUI stays a peer dependency; nothing is upstreamed or patched.
+-   **Theme tokens inside the glass.** Glass takes a tint colour; PanelUI's fill, border and shadow
+    classes don't apply to it.
+
+## Decisions (the questions the first draft left open)
+
+The owner asked for Android as close to iOS as possible and for the work to start, so each open
+question is settled by that rule:
+
+-   **Package: `react-native-tabcn-glass`.** A new package owns the Android engine (moved out of the
+    menu package) and the glass `Button` and `Switch`. `react-native-tabcn-menu` 0.2.0 depends on
+    it for its Android side. One native module per app means one overlay per window (Goal 6).
+-   **Apple's real button is the reference.** On iOS, `Button glass` is PanelUI's `Button native
+    glass`: SwiftUI's own `.glass` / `.glassProminent` button. Its limits become the glass API's
+    limits on every platform: a string label, or an icon when `size="icon"`; it sizes itself to
+    its label; `className`, `fullWidth`, `loading` and `startContent` don't apply. Android copies
+    Apple's heights, padding and corner shape, measured from the simulator.
+-   **Look and motion follow iOS; platform behaviour stays Android's.** Back, TalkBack, the 48 dp
+    target and the haptics API are Android's. The switch ticks on Android too, through Android's
+    own toggle haptic.
+-   **Reference clips** of the iOS controls are recorded once at 60 fps and kept with this design
+    (`docs/designs/glass-controls/`), with the numbers measured from them.
+
+## Critical User Journeys (CUJs)
+
+### CUJ 1: A floating glass button over a photo
+
+-   **Given**: an Expo app with PanelUI, `react-native-tabcn-glass` installed, a development build,
+    a screen with a full-bleed photo.
+-   **When**: the developer writes `<Button glass variant="primary">Book</Button>` over the photo
+    and the user presses it.
+-   **Then**: on iOS 26 it is Apple's prominent glass button; on an Android 13+ phone it is a tinted
+    glass capsule of the same size that bends the photo at its edge, swells under the finger, and
+    settles back on release with the same timing as iOS (Goal 2). `onPress` fires once on both.
+
+### CUJ 2: A settings row with a glass switch
+
+-   **Given**: a settings list using PanelUI's `Field`.
+-   **When**: the developer writes `<Switch glass value={on} onValueChange={setOn} label="Wi-Fi" />`
+    and the user taps it, then drags its thumb.
+-   **Then**: on iOS it is Apple's toggle. On Android the track is the same capsule and colours; on
+    touch the thumb widens into a clear lens that magnifies the track, stretches toward the finger
+    while dragged, and springs to the other side. TalkBack reads "Wi-Fi, switch, on".
+
+### CUJ 3: Fallback
+
+-   **Given**: the same code on the web, an Android 12 phone, a low-RAM phone, or with Reduce
+    Transparency on.
+-   **When**: the screen renders.
+-   **Then**: PanelUI's own `Button` and `Switch` draw in the same layout box, with no warning
+    beyond one development log naming the reason.
+
+## Technical Plan (Architecture)
+
+### Where each control comes from
+
+```text
+                         <Button glass> / <Switch glass>   (react-native-tabcn-glass, JS)
+                                         |
+                         resolve(): platform + capability + preferences
+                 /                       |                          \
+          iOS 26+, @expo/ui        Android 13+, module ok        everything else
+                |                        |                            |
+   PanelUI Button native glass    TabcnGlass native views      PanelUI Button / Switch
+   PanelUI Switch native          (GlassButtonView,            (unchanged)
+   (SwiftUI)                       GlassSwitchView)
+                                         |
+                            GlassOverlay (one per window)
+                            records the window once per frame,
+                            draws every glass surface from it
+                            (menu triggers, menus, buttons)
+```
+
+`resolve()` is the menu's `resolveRenderer` generalised: it returns `system`, `glass` or `panel`
+and a reason. It reads the same inputs: `Platform.OS`, iOS version, whether `@expo/ui` loaded,
+the native module's `supportsGlass` and `apiVersion`, the process-wide "glass broke" flag, and
+`AccessibilityInfo.isReduceTransparencyEnabled` (iOS) / the window's blur-disabled state (Android).
+A `GlassConfigProvider` sets a default renderer for a subtree, as `MenuConfigProvider` does now.
+
+### The Android engine, shared
+
+The menu's engine moves to `packages/glass/android` with its history (git mv), renamed from
+`expo.modules.tabcnmenu` to `expo.modules.tabcnglass`, module `TabcnGlass`. What changes:
+
+1.  **`GlassOverlay`** (was `GlassMenuOverlay`) draws a list of `GlassSurface`s instead of only
+    menu anchors. A surface reports its bounds in the window, corner radius, tint, opacity, jelly
+    state and clip. The menu trigger, the button and the switch's thumb lens are surfaces. Backdrop
+    recording stays as now: only while at least one surface is visible, and only on frames where
+    the window drew.
+2.  **Clipping.** Each surface's clip is the intersection of its ancestors' visible rects
+    (`getGlobalVisibleRect` on the surface, refreshed on pre-draw). A glass button scrolled under a
+    header is cut by the scroll view's edge instead of drawing over the header. The menu's trigger
+    gains this too.
+3.  **Recording only what is needed.** The backdrop is recorded with the canvas clipped to the union
+    of the visible surfaces' capture rects, so a screen with three small buttons rasterises three
+    small regions, not the window.
+
+### Glass `Button`
+
+-   **iOS:** `<PanelButton native glass {...props} />`. Nothing new is drawn by this package.
+-   **Android:** `GlassButtonView`, an `ExpoView` that hosts the label as React children (a `Text`
+    the JS side renders with iOS's font size and weight for that control size) and registers itself
+    as a surface. Touch handling is the menu trigger's: `GlassJelly` swells the glass, glows, and
+    moves the light to the finger; release springs back. A tap inside the bounds on release fires
+    `onPress` through an event; the JS wrapper is a `Pressable` with `accessibilityRole="button"` so
+    TalkBack, focus and `disabled` behave as PanelUI's do.
+-   **Prominent:** `primary` and `destructive` tint the glass with the theme's `--color-primary` or
+    `--color-destructive` at the opacity measured from iOS's `.glassProminent`, and draw the label
+    white, as PanelUI's native path does.
+-   **Sizes:** `xs`–`xl` and `icon` map to the heights, horizontal padding and font sizes measured
+    from Apple's `controlSize` mini → extraLarge. The numbers live in one table, `src/metrics.ts`,
+    passed to Kotlin as props so the two never drift. Until measured, PanelUI's own heights stand
+    in.
+
+### Glass `Switch`
+
+-   **iOS:** `<PanelSwitch native {...props} />`: Apple's toggle.
+-   **Android:** `GlassSwitchView` draws the whole control natively, because iOS's switch is one
+    piece of motion, not a thumb on a React track:
+    - Track: a capsule at iOS's size, off colour iOS's system fill (light and dark), on colour the
+      theme's `--color-primary` (iOS uses the accent the same way). Colour crossfades with the
+      thumb's travel.
+    - Thumb at rest: a white capsule with iOS's shadow.
+    - Touch down: the thumb widens and turns into a lens over the track. It records its own track
+      into a `RenderNode` and draws it through the engine's material shader with the lens
+      refraction on, so it magnifies the track rather than the window. No overlay is needed for the
+      switch, which also keeps it out of scroll-clipping trouble.
+    - Drag: `GlassJelly` stretches the lens toward the finger; crossing the middle flips the target.
+    - Release: `GlassSpring` carries the thumb to its side with the response and damping measured
+      from iOS; the lens shrinks back to the white thumb.
+    - Haptic: `HapticFeedbackConstants.TOGGLE_ON` / `TOGGLE_OFF` on API 34+, `CLOCK_TICK` below.
+    - Events: `onValueChange(next)`. The view never changes `value` itself; the JS prop does, so it
+      stays controlled like PanelUI's.
+    - Accessibility: the JS wrapper has `accessibilityRole="switch"` and
+      `accessibilityState={{ checked, disabled }}`; the native view is hidden from accessibility.
+      The wrapper's hit slop gives a 48 dp target, as PanelUI's switch does.
+
+### Matching iOS: how the numbers are made
+
+1.  A reference screen in the example app (`glass?reference=1`) shows each control alone on a
+    mid-grey and on a photo, at every size.
+2.  It is recorded on the iOS 26 simulator at 60 fps while a script presses, holds, drags and
+    releases at fixed times (agent-device gestures).
+3.  `packages/glass/scripts/parity.py` reads the clip, finds the control's outline frame by frame
+    (OpenCV threshold on the difference from the empty frame), and writes:
+    - sizes at rest and at peak press, in points;
+    - the press curve and release curve, fitted to a spring (response, damping);
+    - for the switch, the lens width over time and the thumb's travel curve;
+    - track and tint colours, sampled.
+4.  Those numbers go into `src/metrics.ts`. The same script, run on the Android emulator's
+    recording of the same screen, reports the difference against Goal 2's thresholds and writes a
+    side-by-side video for the owner.
+
+## Alternatives Considered
+
+### A. Kyant0/AndroidLiquidGlass in Compose
+
+-   **Pros**: Maintained, Apache-2.0, already has a button, toggle and slider with good motion.
+-   **Cons**: Its backdrop records Compose content only. Behind our control is a React Native view
+    tree, which it can't see, so the glass would refract nothing.
+-   **Reason for Rejection**: It can't do the core job. Its toggle stays a reference for motion.
+
+### B. PanelUI's `Glass` primitive around PanelUI's own button on iOS
+
+-   **Pros**: Keeps PanelUI's sizes, classes, `loading` and `startContent` on iOS.
+-   **Cons**: It is a hand-made button inside Apple's material, not Apple's button: the press, the
+    sizes and the label differ from iOS's own. Parity would be measured against a copy.
+-   **Reason for Rejection**: The owner's rule is "as close to iOS as possible"; Apple's button is
+    the reference, so it has to be Apple's button on iOS.
+
+### C. Material controls on Android (`@expo/ui`'s Compose `Button` and `Switch`)
+
+-   **Pros**: Native to Android, no engine work.
+-   **Cons**: The opposite of the owner's goal: a different look per platform.
+-   **Reason for Rejection**: Ruled out by the owner.
+
+### D. A controls package with its own copy of the engine
+
+-   **Pros**: No change to the published menu package.
+-   **Cons**: Two native modules, two overlays, each recording the window every frame; glass from
+    one wouldn't see glass from the other.
+-   **Reason for Rejection**: Doubles the most expensive work and breaks Goal 6.
+
+### E. Skia shaders from JavaScript
+
+-   **Pros**: Cross-platform code.
+-   **Cons**: Skia can't see the native views behind it without snapshotting the screen every frame
+    (`makeImageFromView`), which is far too slow for a press animation; adds a large dependency.
+-   **Reason for Rejection**: Can't meet Goal 3.
+
+### F. Add the controls to `react-native-tabcn-menu`
+
+-   **Pros**: No new package, no move.
+-   **Cons**: A menu package exporting `Button` and `Switch` is a confusing promise, and every later
+    control would grow it further.
+-   **Reason for Rejection**: Package names are long-term promises (AGENTS.md); `glass` fits the
+    scope.
+
+---
+
+## Non-Functional Requirements
+
+-   **Performance:** Goal 3's numbers, measured with `dumpsys gfxinfo` on the emulator during
+    development and on a phone before release. Backdrop recording is clipped to the surfaces
+    (Technical Plan, step 3); the switch needs no backdrop.
+-   **Failure:** every draw runs inside the existing try/catch; a throw marks glass broken for the
+    process and every surface tells JS, which remounts PanelUI's control (as the menu does now).
+-   **Rollout:** `react-native-tabcn-glass` 0.1.0 is published by hand first (trusted publishing
+    can't create a package), then `react-native-tabcn-menu` 0.2.0 through CI with its new
+    dependency. The menu's public API doesn't change. `GLASS_API_VERSION` moves to the glass
+    package and both JS sides read it from there.
+
+---
+
+### Additional Resources
+
+-   `docs/designs/menu.md`: the engine, its fork changes and device results.
+-   PanelUI `components/button` (native glass path) and `components/switch` (native path).
+-   Kyant0/AndroidLiquidGlass `catalog/components/LiquidToggle.kt`: motion reference only, no code
+    copied.
+
+### Future Improvements
+
+-   `ToggleButton` on the same `GlassButtonView` with a selected state.
+-   Glass buttons that merge when close, as iOS 26's `GlassEffectContainer` does (the engine's
+    Gaussian field already merges shapes).
+-   `Slider` with a lens thumb, reusing the switch's lens.
+
+---
+
+## Detailed Implementation Plan
+
+Order: calibrate iOS first (the numbers drive Android), then move the engine and re-check the menu,
+then the button, then the switch, then the showcase.
+
+### Target Files to Create/Modify
+
+#### 1. `packages/glass/package.json`, `tsconfig.json`, `tsconfig.build.json`, `LICENSE`, `README.md` (Create)
+
+-   **Type / Scope**: package setup, built with react-native-builder-bob like the menu.
+-   **Proposed Changes**: `react-native-tabcn-glass` 0.1.0, `private` until the first manual
+    publish; peers `panelui-native ~1.4`, `@expo/ui >=58.0.27` (optional), `expo`, `react`,
+    `react-native`, `uniwind`; `tabcn-source` export condition; `files` as the menu's. README: what
+    it draws where, install, `Button glass` and `Switch glass` usage, the glass-mode limits, credits.
+
+#### 2. `packages/glass/NOTICE`, `packages/glass/licenses/expo-glass-custom-menu-LICENSE` (Create, moved)
+
+-   **Type / Scope**: credits.
+-   **Proposed Changes**: rit3zh's MIT notice moves with the engine; PanelUI and `@expo/ui` as now;
+    a line that Kyant0/AndroidLiquidGlass was used as a motion reference with no code copied.
+
+#### 3. `packages/glass/expo-module.config.json` (Create, moved from the menu)
+
+-   **Type / Scope**: Expo module registration.
+-   **Proposed Changes**: Android module `expo.modules.tabcnglass.TabcnGlassModule`.
+
+#### 4. `packages/glass/android/**` (Move from `packages/menu/android/**`, then modify)
+
+-   **Type / Scope**: Kotlin.
+-   **Proposed Changes**: `git mv`; package rename; `GlassMenuOverlay` → `overlay/GlassOverlay.kt`
+    drawing `GlassSurface`s; new `surface/GlassSurface.kt` (interface: `surfaceRect(out)`,
+    `clipRect(out)`, `cornerRadiusPx`, `tint`, `opacity`, `jelly`, `isDark`); new
+    `surface/SurfaceClip.kt` (ancestor clip from `getGlobalVisibleRect`, refreshed on pre-draw);
+    the menu view moves to `menu/GlassMenuView.kt` and implements `GlassSurface`; new
+    `button/GlassButtonView.kt` (hosts children, jelly touch handling, `onPress` and
+    `onGlassUnavailable` events, props `tint`, `tintOpacity`, `cornerRadius`, `colorScheme`,
+    `metrics`); new `switch/GlassSwitchView.kt` and `switch/GlassSwitchMotion.kt` (track, thumb,
+    lens, springs, haptics, `onValueChange` event, props `value`, `disabled`, `onColor`,
+    `offColor`, `metrics`); `TabcnGlassModule.kt` registers the three views and the constants
+    `supportsGlass` and `apiVersion`; `GlassCapability.ApiVersion` bumped to 2.
+
+#### 5. `packages/glass/src/capability.ts` (Create)
+
+-   **Type / Scope**: TypeScript.
+-   **Proposed Changes**: loads the native module with `requireOptionalNativeModule('TabcnGlass')`,
+    checks `apiVersion === GLASS_API_VERSION`, holds the process-wide broken flag, and exports
+    `useGlassRenderer(kind, preference)` → `{ renderer, reason }`, including Reduce Transparency.
+    The menu's `resolve.ts` logic moves here and the menu imports it.
+
+#### 6. `packages/glass/src/config.tsx` (Create)
+
+-   **Type / Scope**: TypeScript.
+-   **Proposed Changes**: `GlassConfigProvider` (default renderer per subtree) and
+    `useGlassRendererInfo()`; `MenuConfigProvider` in the menu becomes a re-export alias.
+
+#### 7. `packages/glass/src/metrics.ts` (Create)
+
+-   **Type / Scope**: TypeScript data.
+-   **Proposed Changes**: per control size: height, horizontal padding, font size and weight, corner
+    radius, press scale, press and release spring (response, damping), prominent tint opacity;
+    switch: track size, thumb size, lens width, lens refraction, travel spring, colours. Filled from
+    `parity.py`; a comment names the iOS version and date measured.
+
+#### 8. `packages/glass/src/button.tsx` (Create)
+
+-   **Type / Scope**: TypeScript component.
+-   **Proposed Changes**: `Button` with PanelUI's `ButtonProps` plus `glass?: boolean`. Without
+    `glass`, renders PanelUI's `Button` unchanged. With `glass`: `system` → PanelUI `Button native
+    glass`; `glass` → `Pressable` (role, disabled, hit slop) around `GlassButtonView` with the label
+    rendered from `metrics`; `panel` → PanelUI `Button`. Development warning, once, when a glass-mode
+    prop is ignored (`className`, `fullWidth`, `loading`, `startContent`, element children without
+    `size="icon"`).
+
+#### 9. `packages/glass/src/switch.tsx` (Create)
+
+-   **Type / Scope**: TypeScript component.
+-   **Proposed Changes**: `Switch` with PanelUI's `SwitchProps` plus `glass?: boolean`. `system` →
+    PanelUI `Switch native`; `glass` → a `View` with switch role and state around `GlassSwitchView`;
+    `panel` → PanelUI `Switch`. Reads `--color-primary` with `useCSSVariable` for the on colour.
+
+#### 10. `packages/glass/src/index.ts` (Create)
+
+-   **Type / Scope**: public API.
+-   **Proposed Changes**: exports `Button`, `Switch`, `GlassConfigProvider`, `useGlassRendererInfo`,
+    and their prop types. Nothing else.
+
+#### 11. `packages/glass/src/__tests__/*.test.tsx`, `packages/glass/jest/*` (Create)
+
+-   **Type / Scope**: Jest (jest-expo), mocks copied from the menu package.
+-   **Proposed Changes**: resolution matrix per platform and capability; `glass` off renders
+    PanelUI's control unchanged; glass-mode prop warnings fire once; switch stays controlled;
+    `onPress` fires once per tap; the broken flag remounts PanelUI's control.
+
+#### 12. `packages/glass/scripts/parity.py` (Create)
+
+-   **Type / Scope**: Python 3 + OpenCV + NumPy, run by hand.
+-   **Proposed Changes**: `measure <clip> --control button|switch` → JSON of sizes, curves, fitted
+    springs and colours; `compare <ios.json> <android.json>` → pass or fail against Goal 2 and a
+    side-by-side MP4.
+
+#### 13. `docs/designs/glass-controls/` (Create)
+
+-   **Type / Scope**: reference data.
+-   **Proposed Changes**: the iOS reference clips (each under 1 MB, H.264), their measured JSON, and
+    the latest Android comparison.
+
+#### 14. `packages/menu/package.json`, `packages/menu/src/renderers/glass.android.tsx`, `packages/menu/src/resolve.ts`, `packages/menu/src/config.tsx` (Modify)
+
+-   **Type / Scope**: the menu moves onto the shared engine.
+-   **Proposed Changes**: depend on `react-native-tabcn-glass`; drop `android/` and
+    `expo-module.config.json`; the glass renderer loads `GlassMenuView` from `TabcnGlass`;
+    resolution and config come from the glass package; version 0.2.0. Public API unchanged.
+
+#### 15. `packages/menu/README.md`, `packages/menu/NOTICE`, `docs/designs/menu.md` (Modify)
+
+-   **Type / Scope**: docs.
+-   **Proposed Changes**: say where the Android side now lives; the NOTICE points to the glass
+    package for the fork; §6 of the menu design notes the move.
+
+#### 16. `.github/workflows/menu-android.yml` → `.github/workflows/glass-android.yml` (Move, modify)
+
+-   **Type / Scope**: CI.
+-   **Proposed Changes**: compile `packages/glass/android` on every pull request touching it or the
+    menu.
+
+#### 17. `AGENTS.md` (Modify)
+
+-   **Type / Scope**: agent notes.
+-   **Proposed Changes**: `packages/glass` holds the native module and its source `android/`
+    folder; keep `GlassCapability.ApiVersion` and `GLASS_API_VERSION` equal; the menu depends on it;
+    `react-native-tabcn` never imports either.
+
+#### 18. `apps/example/src/glass-demo.tsx`, `apps/example/src/app/glass.tsx`, `apps/example/src/app/_layout.tsx`, `apps/example/src/app/index.tsx`, `apps/example/package.json` (Create/Modify)
+
+-   **Type / Scope**: example app.
+-   **Proposed Changes**: a demo screen with glass buttons (plain, prominent, icon) floating over a
+    photo and a scrolling list, and a settings card with glass switches; `?reference=1` shows the
+    calibration layout; the route, a footer link, the `embed?.design === 'glass'` redirect for the
+    site; the new workspace dependency.
+
+#### 19. `apps/site/src/lib/docs.ts`, `apps/site/src/lib/components.ts`, `apps/site/src/app/components/glass-controls/page.tsx`, `apps/site/public/videos/glass-controls.{mp4,jpg}`, `README.md`, `assets/readme/glass-controls.gif` (Create/Modify)
+
+-   **Type / Scope**: showcase.
+-   **Proposed Changes**: a Components page like the menu's: iPhone and Android recordings side by
+    side, the live web preview (PanelUI's controls), install, usage, the glass-mode limits, what each
+    platform draws, credits. A README section with the GIF.
+
+#### 20. `.changeset/*.md`, `docs/designs/README.md` (Create/Modify)
+
+-   **Type / Scope**: release and index.
+-   **Proposed Changes**: changesets for `react-native-tabcn-glass` (new) and
+    `react-native-tabcn-menu` (minor); this design listed in the designs index.
+
+### Verification Plan
+
+-   **Compilation/Build**: `bun run check`; `cd apps/example && bunx expo-doctor`; the
+    `glass-android.yml` Gradle compile; a debug build of the example app on the Android 16 emulator
+    (from the worktree on the external SSD) and on the iOS 26 simulator.
+-   **Unit Tests**: `packages/glass` Jest suite (item 11); the menu's existing 26 tests still pass
+    after the move.
+-   **Static Analysis & Linting**: Biome via `bun run check`; TypeScript for the package, the example
+    app and the site.
+-   **Device checks**: the menu checklist re-run after the engine move; for each control, the
+    reference screen recorded on both platforms and `parity.py compare` passing Goal 2; TalkBack and
+    VoiceOver read role, label and state (accessibility snapshot); Reduce Transparency and the
+    broken flag fall back to PanelUI.
+-   **Performance**: `dumpsys gfxinfo` over a scripted session with 10 glass buttons over a
+    scrolling list: median ≤ 16.7 ms, janky < 5%; with nothing moving, no frames drawn for 5 s.
+-   **Owner sign-off**: the side-by-side iOS/Android recordings for the button and the switch.
+
+---
+
+_Drafted with EGM_
