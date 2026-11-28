@@ -1,10 +1,10 @@
 # react-native-tabcn-glass
 
-[PanelUI](https://panelui.dev)'s `Button` and `Switch` in Liquid Glass, looking and moving as close to iOS as Android allows.
+[PanelUI](https://panelui.dev)'s `Button`, `Switch`, `ToggleButton`, `Slider` and segmented `Tabs` in Liquid Glass, looking and moving as close to iOS as Android allows.
 
 | Where                                  | What draws it                                                                                                                                                                                           |
 | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **iOS 26** with `@expo/ui`             | Apple's own: SwiftUI's glass button, and Apple's toggle.                                                                                                                                                |
+| **iOS 26** with `@expo/ui`             | Apple's own: SwiftUI's glass button and toggle button, Apple's toggle, slider and segmented control.                                                                                                    |
 | **Android 13+** in a development build | This package's native glass, measured against recordings of Apple's controls: the same sizes and colours, a capsule that swells under the finger, a switch thumb that turns into a lens over its track. |
 | **Everywhere else**                    | PanelUI's own `Button` and `Switch`, unchanged: the web, Android 12 and below, low-memory phones, and any device where the glass fails.                                                                 |
 
@@ -32,9 +32,25 @@ import { Button, Switch } from 'react-native-tabcn-glass';
 </Button>
 
 <Switch glass label="Wi-Fi" value={wifi} onValueChange={setWifi} />
+
+<ToggleButtonGroup glass selectionMode="multiple" value={marks} onValueChange={setMarks}>
+  <ToggleButton id="bold">Bold</ToggleButton>
+  <ToggleButton id="italic">Italic</ToggleButton>
+</ToggleButtonGroup>
+
+<Slider glass label="Brightness" min={0} max={100} value={level} onValueChange={setLevel} />
+
+<Tabs glass variant="segmented" value={view} onValueChange={setView} defaultValue="map">
+  <Tabs.List>
+    <Tabs.Trigger value="map">Map</Tabs.Trigger>
+    <Tabs.Trigger value="transit">Transit</Tabs.Trigger>
+  </Tabs.List>
+  <Tabs.Content value="map">…</Tabs.Content>
+  <Tabs.Content value="transit">…</Tabs.Content>
+</Tabs>
 ```
 
-Without `glass` they are PanelUI's `Button` and `Switch`, prop for prop.
+Without `glass` they are PanelUI's controls, prop for prop. On Android the switch, the slider and the segmented control share iOS 26's lens: the white thumb or pill turns into clear glass that magnifies what's under it while you drag.
 
 ### What glass changes
 
@@ -42,6 +58,9 @@ Glass follows Apple's controls, so it takes their limits on every platform:
 
 - **Button:** a text label, or an icon with `size="icon"`. It sizes itself to the label. `className`, `fullWidth`, `loading`, `startContent` and `endContent` don't apply (a development warning names the ones you passed). `primary` and `destructive` get the tinted glass in iOS's system blue and red, not your theme's colours.
 - **Switch:** iOS's size and green. `size` and `className` don't apply. `label` names it to VoiceOver and TalkBack; it isn't drawn.
+- **ToggleButton:** a text label, or an icon with `iconOnly` (give it `systemImage` for iOS). Selected buttons get the tinted glass. A glass `ToggleButtonGroup` keeps PanelUI's selection rules.
+- **Slider:** one thumb (a `range` uses PanelUI's slider). PanelUI's header (`showValue`, a drawn `label`) and class props don't apply; `label` names it to assistive technology.
+- **Tabs:** only with `variant="segmented"`. The control replaces `Tabs.List` and the selected `Tabs.Content` shows below it; triggers need text labels, and swiping between panels and `keepMounted` don't apply.
 
 ## Credits
 

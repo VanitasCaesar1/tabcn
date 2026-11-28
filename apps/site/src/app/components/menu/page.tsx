@@ -100,6 +100,13 @@ const SORT = `<Menu.Content>
 </Menu.Content>
 `;
 
+const FAB = `import { Fab } from 'react-native-tabcn-menu';
+
+<Fab.Group glass icon={<PlusIcon size={24} />} accessibilityLabel="New">
+  <Fab.Action icon={<FolderIcon size={18} />} systemImage="folder.badge.plus" label="New folder" onPress={newFolder} />
+  <Fab.Action icon={<UploadIcon size={18} />} systemImage="square.and.arrow.up" label="Upload" onPress={upload} />
+</Fab.Group>`;
+
 const CONTEXT = `import { ContextMenu } from 'react-native-tabcn-menu';
 
 <ContextMenu>
@@ -172,7 +179,8 @@ const FEATURES: { feature: React.ReactNode; system: Cell; glass: Cell; panel: Ce
     panel: 'yes',
   },
   { feature: 'Sub, SubTrigger, SubContent', system: 'yes', glass: 'PanelUI’s menu', panel: 'yes' },
-  { feature: 'ContextMenu, with Preview', system: 'yes', glass: 'PanelUI’s menu', panel: 'yes' },
+  { feature: 'ContextMenu', system: 'yes', glass: 'yes, opened from the finger', panel: 'yes' },
+  { feature: 'ContextMenu.Preview', system: 'yes', glass: 'not yet', panel: 'yes' },
   { feature: <Code>open</Code>, system: 'no', glass: 'yes', panel: 'yes' },
   { feature: <Code>onOpenChange</Code>, system: 'no', glass: 'yes', panel: 'yes' },
   {
@@ -292,10 +300,17 @@ export default function MenuPage() {
         <p>
           <Code>ContextMenu</Code> opens when its trigger is held. On iOS it&rsquo;s Apple&rsquo;s
           context menu, which lifts the trigger above the rows; pass a{' '}
-          <Code>ContextMenu.Preview</Code> with children to lift something else. Everywhere else
-          it&rsquo;s PanelUI&rsquo;s.
+          <Code>ContextMenu.Preview</Code> with children to lift something else. On Android 13+ a
+          long press opens the glass menu from the finger, with the content left in place; there is
+          no lifted preview yet. Everywhere else it&rsquo;s PanelUI&rsquo;s.
         </p>
         <CodeBlock filename="photo-card.tsx" code={CONTEXT} />
+        <p>
+          <Code>Fab</Code> is PanelUI&rsquo;s floating action button. With <Code>glass</Code>, a{' '}
+          <Code>Fab.Group</Code> opens Apple&rsquo;s menu on iOS and, on Android 13+, morphs from a
+          clear glass button into the glass menu. Each <Code>Fab.Action</Code> is a row.
+        </p>
+        <CodeBlock filename="files.tsx" code={FAB} />
       </DocSection>
 
       <DocSection section={props}>

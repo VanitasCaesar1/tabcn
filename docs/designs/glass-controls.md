@@ -351,6 +351,28 @@ Decisions:
 -   **Android context menus get no lifted preview yet.** The menu opens from the press point over a
     frosted screen; the lifted preview stays deferred (menu design, Deferred).
 
+## Second set: build notes (29 Nov 2026)
+
+-   **Built as planned,** with these findings from the iOS 26.5 simulator and the Android 16 emulator:
+    - PanelUI's native slider draws its `label` as visible text, so iOS uses `@expo/ui`'s `Slider`
+      with `labelsHidden()`; its label must be a SwiftUI `Text`, since a bare string crashes the slot.
+      SwiftUI draws a tick per step, so steps finer than 1/20 of the range are rounded in JS.
+    - iOS icon toggle buttons need `labelStyle('iconOnly')`; `labelsHidden()` doesn't hide a
+      button-style toggle's title.
+    - PanelUI's iOS glass FAB is clear glass with a foreground icon, so the Android FAB is too.
+    - iOS's clear glass casts a soft shadow that keeps it visible on white; Android clear glass
+      buttons get `boxShadow: 0 2px 8px rgba(0,0,0,0.12)`.
+    - React Native already has a bubbling `select` event, so the segmented view's event is
+      `onSegmentSelect`.
+    - For a context menu the engine's view sits under the content as an invisible layer: anything
+      inside it is treated as a trigger that turns into the menu, and a native view on top swallows
+      the touches. The menu opens from a 44 pt square at the long-press point.
+-   **Checked:** all five draw and respond on both platforms; TalkBack reads tabs with their selected
+    state, toggle buttons with their checked state and an adjustable slider; the lens follows the
+    finger on the slider and across segments.
+-   **Not checked:** dark mode, a real phone, a `Fab.Group` near the top of the screen, and the context
+    menu inside a scroll view.
+
 ## Non-Functional Requirements
 
 -   **Performance:** Goal 3's numbers, measured with `dumpsys gfxinfo` on the emulator during

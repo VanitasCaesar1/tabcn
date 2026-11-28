@@ -19,11 +19,12 @@ const SECTIONS = [
   { id: 'where', title: 'What draws it where' },
   { id: 'install', title: 'Install' },
   { id: 'usage', title: 'Usage' },
+  { id: 'more', title: 'Toggle buttons, sliders and segments' },
   { id: 'limits', title: 'What glass changes' },
   { id: 'parity', title: 'How close Android is to iOS' },
   { id: 'credits', title: 'Credits' },
 ] as const;
-const [where, install, usage, limits, parity, credits] = SECTIONS;
+const [where, install, usage, more, limits, parity, credits] = SECTIONS;
 
 const INSTALL = 'npx expo install react-native-tabcn-glass panelui-native @expo/ui';
 
@@ -39,6 +40,24 @@ import { Button, Switch } from 'react-native-tabcn-glass';
 </Button>
 
 <Switch glass label="Wi-Fi" value={wifi} onValueChange={setWifi} />`;
+
+const MORE = `import { Slider, Tabs, ToggleButton, ToggleButtonGroup } from 'react-native-tabcn-glass';
+
+<ToggleButtonGroup glass selectionMode="multiple" value={marks} onValueChange={setMarks}>
+  <ToggleButton id="bold">Bold</ToggleButton>
+  <ToggleButton id="italic">Italic</ToggleButton>
+</ToggleButtonGroup>
+
+<Slider glass label="Brightness" min={0} max={100} value={level} onValueChange={setLevel} />
+
+<Tabs glass variant="segmented" value={view} onValueChange={setView} defaultValue="map">
+  <Tabs.List>
+    <Tabs.Trigger value="map">Map</Tabs.Trigger>
+    <Tabs.Trigger value="transit">Transit</Tabs.Trigger>
+  </Tabs.List>
+  <Tabs.Content value="map">…</Tabs.Content>
+  <Tabs.Content value="transit">…</Tabs.Content>
+</Tabs>`;
 
 const PLATFORMS = [
   {
@@ -138,6 +157,16 @@ export default function GlassPage() {
         </p>
       </DocSection>
 
+      <DocSection section={more}>
+        <p>
+          The same rule for three more of PanelUI&rsquo;s controls. On iOS they are Apple&rsquo;s
+          toggle button, slider and segmented control. On Android the switch, the slider and the
+          segmented control share iOS 26&rsquo;s lens: the white thumb or pill turns into clear
+          glass that magnifies what&rsquo;s under it while you drag.
+        </p>
+        <CodeBlock filename="Editor.tsx" code={MORE} />
+      </DocSection>
+
       <DocSection section={limits}>
         <p>Glass follows Apple&rsquo;s controls, so it takes their limits on every platform:</p>
         <ul>
@@ -153,6 +182,19 @@ export default function GlassPage() {
             <strong>Switch:</strong> iOS&rsquo;s size and green. <Code>size</Code> and{' '}
             <Code>className</Code> don&rsquo;t apply. <Code>label</Code> names it to VoiceOver and
             TalkBack and isn&rsquo;t drawn.
+          </li>
+          <li>
+            <strong>ToggleButton:</strong> a text label, or an icon with <Code>iconOnly</Code> (give
+            it <Code>systemImage</Code> for iOS). Selected buttons get the tinted glass.
+          </li>
+          <li>
+            <strong>Slider:</strong> one thumb; a <Code>range</Code> uses PanelUI&rsquo;s slider.
+            PanelUI&rsquo;s header and class props don&rsquo;t apply.
+          </li>
+          <li>
+            <strong>Tabs:</strong> only with <Code>variant=&quot;segmented&quot;</Code>. The control
+            replaces <Code>Tabs.List</Code>; triggers need text labels, and swiping between panels
+            doesn&rsquo;t apply.
           </li>
           <li>
             <strong>Android 13 and up only.</strong> Older phones and low-memory phones get
