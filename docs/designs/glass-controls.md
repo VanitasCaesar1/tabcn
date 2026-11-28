@@ -311,6 +311,8 @@ What changed from the plan while building, and what was measured:
       turns green on release;
     - the iOS button's swell starts about 250 ms after touch-down inside a scroll view, which is the
       scroll view delaying touches, not the glass; Android doesn't copy it.
+-   **Published:** `react-native-tabcn-glass` 0.1.0 by hand on 29 Nov 2026, before the menu's
+    release that depends on it. Its trusted publisher still has to be added on npmjs.com.
 -   **Not done yet:** clipping glass to scrolling ancestors, backdrop recording limited to the
     surfaces, the other button sizes measured, dark mode compared, `parity.py` (the comparison so far
     is a frame-aligned side-by-side script), the showcase, and a real phone.
