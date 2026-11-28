@@ -1,7 +1,7 @@
 # Menu: one PanelUI-style menu, three renderers
 
 - **Status:** Approved 2026-11-28. The owner asked to build it straight away after an EGM brainstorm with six Goldfish reviews. The brief and reviews live in the git-ignored `.egm/` folder (`concepts_brief.md`, `unified-menu-research.md`); the decisions are copied here.
-- **Package:** `react-native-tabcn-menu`, in `packages/menu`. It is private until its first manual publish; the name can still change before then.
+- **Package:** `react-native-tabcn-menu`, in `packages/menu`. 0.1.0 was published by hand on 28 Nov 2026; later releases go through `release.yml` once npm trusts it.
 - **Related:** [`panelui.md`](panelui.md) (decision 4: `react-native-tabcn` never depends on PanelUI. This package is separate, and `react-native-tabcn` never imports it).
 
 ## Why
@@ -151,4 +151,4 @@ The fork is pinned to rit3zh's commit `0021efd`, copied into `packages/menu/andr
 | React icons in the iOS system menu (cached PNG through `Image uiImage`) | When a device check shows the colours survive                                           |
 | Screenshot comparison in the weekly job                                 | Once a calibration run sets a tolerance for the emulator's software GPU                 |
 | A development-build recording path for the README and site              | Before the package is listed on the site                                                |
-| First npm publish and trusted publisher                                 | When the device checklist passes                                                        |
+| npm trusted publisher (`release.yml`)                                   | Set by the owner on npmjs.com; a token that skips 2FA can't set it                      |

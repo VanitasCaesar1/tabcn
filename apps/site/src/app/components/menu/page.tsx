@@ -220,13 +220,13 @@ export default function MenuPage() {
           .
         </p>
         <aside className="rounded-[14px] bg-cell px-4 py-3 text-[13.5px] text-muted leading-relaxed">
-          <strong className="font-medium text-foreground">Not on npm yet.</strong> The package is in
-          the repository at{' '}
+          <strong className="font-medium text-foreground">Version 0.1.0.</strong> Checked on iOS and
+          the web. The Android glass menu builds in CI but hasn&rsquo;t been tried on a phone yet;
+          the source is in{' '}
           <ProseLink href={SOURCE}>
             <Code>packages/menu</Code>
-          </ProseLink>{' '}
-          while it finishes its checks on Android phones. The commands below are the ones to use
-          once it&rsquo;s released.
+          </ProseLink>
+          .
         </aside>
       </div>
 

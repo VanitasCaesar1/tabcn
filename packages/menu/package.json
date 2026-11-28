@@ -1,7 +1,6 @@
 {
   "name": "react-native-tabcn-menu",
   "version": "0.1.0",
-  "private": true,
   "description": "One PanelUI-style menu for Expo: Apple's menu on iOS, a Liquid Glass menu on Android 13+, PanelUI's menu everywhere else.",
   "license": "MIT",
   "homepage": "https://github.com/VanitasCaesar1/tabcn/tree/main/packages/menu#readme",

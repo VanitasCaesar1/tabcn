@@ -65,7 +65,7 @@ The docs are on the site:
 
 <a href="https://vanitascaesar1.github.io/tabcn/components/menu/"><img src="assets/readme/menu.gif" width="240" alt="A files screen opening Apple's menu: a sort menu, a file's menu with a Move to submenu, and a context menu on a photo"></a>
 
-**[Menu](https://vanitascaesar1.github.io/tabcn/components/menu/)** (`react-native-tabcn-menu`): one menu written with [PanelUI](https://panelui.dev)'s parts, drawn by Apple's menu on iOS, a Liquid Glass menu on Android 13+, and PanelUI's menu everywhere else. It's in [`packages/menu`](packages/menu/) and not on npm yet.
+**[Menu](https://vanitascaesar1.github.io/tabcn/components/menu/)** (`react-native-tabcn-menu`): one menu written with [PanelUI](https://panelui.dev)'s parts, drawn by Apple's menu on iOS, a Liquid Glass menu on Android 13+, and PanelUI's menu everywhere else. On npm as [`react-native-tabcn-menu`](https://www.npmjs.com/package/react-native-tabcn-menu); the source is in [`packages/menu`](packages/menu/).
 
 ## The 53 designs
 
