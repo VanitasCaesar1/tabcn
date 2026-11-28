@@ -76,7 +76,7 @@
       }
     },
     {
-      "includes": ["apps/seek/**"],
+      "includes": ["apps/seek/**", "apps/example/src/menu-demo.tsx"],
       "linter": {
         "rules": {
           "correctness": {

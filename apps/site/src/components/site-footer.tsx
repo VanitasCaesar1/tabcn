@@ -131,6 +131,11 @@ export function SiteFooter() {
               </Link>
             </li>
             <li>
+              <Link href="/components/menu/" className={linkClass}>
+                Menu component
+              </Link>
+            </li>
+            <li>
               <a href={asset('/r/registry.json')} className={linkClass}>
                 Registry index
               </a>

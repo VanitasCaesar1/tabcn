@@ -8,7 +8,7 @@ export interface DocPage {
   group: DocGroup;
 }
 
-export type DocGroup = 'Getting started' | 'Guides';
+export type DocGroup = 'Getting started' | 'Guides' | 'Components';
 
 export const docs: readonly DocPage[] = [
   {
@@ -85,9 +85,16 @@ export const docs: readonly DocPage[] = [
     description:
       'Show a tab’s live progress and a short status line, such as a timer or a download.',
   },
+  {
+    href: '/components/menu/',
+    group: 'Components',
+    title: 'Menu',
+    description:
+      'One menu written with PanelUI’s parts: Apple’s menu on iOS, a Liquid Glass menu on Android 13+, and PanelUI’s everywhere else.',
+  },
 ];
 
-export const DOC_GROUPS: readonly DocGroup[] = ['Getting started', 'Guides'];
+export const DOC_GROUPS: readonly DocGroup[] = ['Getting started', 'Guides', 'Components'];
 
 export function docNeighbours(href: string) {
   const i = docs.findIndex((page) => page.href === href);

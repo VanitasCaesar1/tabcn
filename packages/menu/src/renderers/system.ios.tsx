@@ -3,11 +3,11 @@
  *
  * The mapping follows `@expo/ui`'s own `MenuView` (`community/menu/MenuView.ios.tsx`) and PanelUI's
  * `Fab` native path (`components/fab/index.tsx`): the trigger goes through the menu's label slot,
- * so it stays the caller's own control, and the open state is read from the rows appearing and
- * disappearing, because SwiftUI owns it and reports nothing else.
+ * so it stays the caller's own control. SwiftUI owns the open state and reports none of it, so
+ * `open`, `defaultOpen` and `onOpenChange` do nothing here (`docs/designs/menu.md` §4).
  */
 
-import { Children, type ComponentProps, type ReactElement, type ReactNode, useRef } from 'react';
+import { Children, type ComponentProps, type ReactElement, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 import type { MenuAction, MenuEntryNode, MenuNode } from '../model';
 import { flatten, partOf } from '../parts';
@@ -42,45 +42,17 @@ export function systemAvailable(): boolean {
   return load() !== null;
 }
 
-/** Reports open and close once each, however many rows say so. */
-function useOpenReport(onOpenChange: ((open: boolean) => void) | undefined) {
-  const open = useRef(false);
-  const callback = useRef(onOpenChange);
-  callback.current = onOpenChange;
-  return useRef({
-    appear: () => {
-      if (open.current) return;
-      open.current = true;
-      callback.current?.(true);
-    },
-    disappear: () => {
-      if (!open.current) return;
-      open.current = false;
-      callback.current?.(false);
-    },
-  }).current;
-}
-
 interface Context {
   ui: SwiftUI;
   mods: Modifiers;
   actions: Map<string, MenuAction>;
-  report: { appear: () => void; disappear: () => void };
 }
 
-function modifiers(
-  ctx: Context,
-  node: { disabled?: boolean; closeOnSelect?: boolean },
-  top: boolean,
-) {
+function modifiers(ctx: Context, node: { disabled?: boolean; closeOnSelect?: boolean }) {
   const list: unknown[] = [];
   if (node.disabled) list.push(ctx.mods.disabled(true));
   // Needs iOS 16.4; earlier versions close the menu anyway.
   if (node.closeOnSelect === false) list.push(ctx.mods.menuActionDismissBehavior('disabled'));
-  if (top) {
-    list.push(ctx.mods.onAppear(ctx.report.appear));
-    list.push(ctx.mods.onDisappear(ctx.report.disappear));
-  }
   return list.length > 0 ? (list as ComponentProps<SwiftUI['Button']>['modifiers']) : undefined;
 }
 
@@ -101,8 +73,24 @@ function run(ctx: Context, id: string) {
   ctx.actions.get(id)?.run();
 }
 
-function renderNode(ctx: Context, node: MenuNode, top: boolean): ReactNode {
-  const { ui, mods } = ctx;
+/** A row with a checkmark: a checkbox, or one radio of a group. */
+function toggle(ctx: Context, node: MenuEntryNode, isOn: boolean): ReactNode {
+  return (
+    <ctx.ui.Toggle
+      key={node.id}
+      label={node.description ? undefined : node.title}
+      systemImage={node.description ? undefined : (node.systemImage as SFSymbol | undefined)}
+      isOn={isOn}
+      onIsOnChange={() => run(ctx, node.id)}
+      modifiers={modifiers(ctx, node)}
+    >
+      {node.description ? label(ctx, node) : undefined}
+    </ctx.ui.Toggle>
+  );
+}
+
+function renderNode(ctx: Context, node: MenuNode, heading?: string): ReactNode {
+  const { ui } = ctx;
   switch (node.kind) {
     case 'item':
       return node.description ? (
@@ -110,7 +98,7 @@ function renderNode(ctx: Context, node: MenuNode, top: boolean): ReactNode {
           key={node.id}
           role={node.destructive ? 'destructive' : 'default'}
           onPress={() => run(ctx, node.id)}
-          modifiers={modifiers(ctx, node, top)}
+          modifiers={modifiers(ctx, node)}
         >
           {label(ctx, node)}
         </ui.Button>
@@ -121,72 +109,28 @@ function renderNode(ctx: Context, node: MenuNode, top: boolean): ReactNode {
           systemImage={node.systemImage as SFSymbol | undefined}
           role={node.destructive ? 'destructive' : 'default'}
           onPress={() => run(ctx, node.id)}
-          modifiers={modifiers(ctx, node, top)}
+          modifiers={modifiers(ctx, node)}
         />
       );
     case 'checkbox':
+      return toggle(ctx, node, node.checked);
+    case 'radio-group':
+      // Checkmark toggles in a section rather than an inline `Picker`: the picker drops the
+      // section's title on iOS 26, and toggles also keep each radio's own `closeOnSelect`.
       return (
-        <ui.Toggle
-          key={node.id}
-          label={node.description ? undefined : node.title}
-          systemImage={node.description ? undefined : (node.systemImage as SFSymbol | undefined)}
-          isOn={node.checked}
-          onIsOnChange={() => run(ctx, node.id)}
-          modifiers={modifiers(ctx, node, top)}
-        >
-          {node.description ? label(ctx, node) : undefined}
-        </ui.Toggle>
+        <ui.Section key={node.id} title={heading}>
+          {node.children.map((radio) => toggle(ctx, radio, radio.selected))}
+        </ui.Section>
       );
-    case 'radio-group': {
-      const keepOpen = node.children.some((radio) => !radio.closeOnSelect);
-      return (
-        <ui.Picker
-          key={node.id}
-          selection={node.value}
-          onSelectionChange={(value: string) => {
-            const radio = node.children.find((candidate) => candidate.value === value);
-            if (radio) run(ctx, radio.id);
-          }}
-          modifiers={[
-            mods.pickerStyle('inline'),
-            ...(modifiers(ctx, { closeOnSelect: !keepOpen }, top) ?? []),
-          ]}
-        >
-          {node.children.map((radio) =>
-            radio.systemImage ? (
-              <ui.Label
-                key={radio.id}
-                title={radio.title}
-                systemImage={radio.systemImage as SFSymbol}
-                modifiers={[
-                  mods.tag(radio.value),
-                  ...(radio.disabled ? [mods.disabled(true)] : []),
-                ]}
-              />
-            ) : (
-              <ui.Text
-                key={radio.id}
-                modifiers={[
-                  mods.tag(radio.value),
-                  ...(radio.disabled ? [mods.disabled(true)] : []),
-                ]}
-              >
-                {radio.title}
-              </ui.Text>
-            ),
-          )}
-        </ui.Picker>
-      );
-    }
     case 'sub':
       return (
         <ui.Menu
           key={node.id}
           label={node.title}
           systemImage={node.systemImage as SFSymbol | undefined}
-          modifiers={modifiers(ctx, node, top)}
+          modifiers={modifiers(ctx, node)}
         >
-          {renderNodes(ctx, node.children, false)}
+          {renderNodes(ctx, node.children)}
         </ui.Menu>
       );
     case 'label':
@@ -197,9 +141,10 @@ function renderNode(ctx: Context, node: MenuNode, top: boolean): ReactNode {
 
 /**
  * Rows in order. A label becomes a `Section` titled with it, holding the rows up to the next label
- * or separator; a separator becomes a `Divider`.
+ * or separator; a separator becomes a `Divider`. A label over nothing but a radio group titles the
+ * group's own section instead of wrapping it in a second one.
  */
-function renderNodes(ctx: Context, nodes: MenuNode[], top: boolean): ReactNode[] {
+function renderNodes(ctx: Context, nodes: MenuNode[]): ReactNode[] {
   const { ui } = ctx;
   const out: ReactNode[] = [];
   let index = 0;
@@ -214,34 +159,43 @@ function renderNodes(ctx: Context, nodes: MenuNode[], top: boolean): ReactNode[]
         group.push(next);
         index += 1;
       }
+      const [only] = group;
       out.push(
-        <ui.Section key={node.id} title={node.title}>
-          {group.map((child) => renderNode(ctx, child, top))}
-        </ui.Section>,
+        group.length === 1 && only?.kind === 'radio-group' ? (
+          renderNode(ctx, only, node.title)
+        ) : (
+          <ui.Section key={node.id} title={node.title}>
+            {group.map((child) => renderNode(ctx, child))}
+          </ui.Section>
+        ),
       );
       continue;
     }
-    out.push(node.kind === 'separator' ? <ui.Divider key={node.id} /> : renderNode(ctx, node, top));
+    out.push(node.kind === 'separator' ? <ui.Divider key={node.id} /> : renderNode(ctx, node));
     index += 1;
   }
   return out;
 }
 
-function warnControlled(open: boolean | undefined, defaultOpen: boolean | undefined) {
+/** SwiftUI neither opens a menu from code nor says when one opens or closes. */
+function warnControlled({ open, defaultOpen, onOpenChange }: RenderMenuProps) {
   if (open !== undefined || defaultOpen) {
+    warnOnce('`open` and `defaultOpen` are ignored on iOS: SwiftUI cannot open a menu from code.');
+  }
+  if (onOpenChange) {
     warnOnce(
-      '`open` and `defaultOpen` are ignored on iOS: SwiftUI cannot open a menu from code. `onOpenChange` still reports opening and closing.',
+      '`onOpenChange` is not called on iOS: SwiftUI does not report when a menu opens or closes.',
     );
   }
 }
 
-export function SystemMenu({ trigger, model, open, defaultOpen, onOpenChange }: RenderMenuProps) {
+export function SystemMenu(props: RenderMenuProps) {
+  const { trigger, model } = props;
   const mode = useMenuScheme();
-  const report = useOpenReport(onOpenChange);
   const loaded = load();
   if (!loaded) return null;
-  warnControlled(open, defaultOpen);
-  const ctx: Context = { ...loaded, actions: model.actions, report };
+  warnControlled(props);
+  const ctx: Context = { ...loaded, actions: model.actions };
   const { ui } = loaded;
   const child = Children.only((trigger.props as { children: ReactElement }).children);
 
@@ -260,26 +214,19 @@ export function SystemMenu({ trigger, model, open, defaultOpen, onOpenChange }: 
           </ui.RNHostView>
         }
       >
-        {renderNodes(ctx, model.nodes, true)}
+        {renderNodes(ctx, model.nodes)}
       </ui.Menu>
     </ui.Host>
   );
 }
 
-export function SystemContextMenu({
-  trigger,
-  content,
-  model,
-  open,
-  defaultOpen,
-  onOpenChange,
-}: RenderMenuProps) {
+export function SystemContextMenu(props: RenderMenuProps) {
+  const { trigger, content, model } = props;
   const mode = useMenuScheme();
-  const report = useOpenReport(onOpenChange);
   const loaded = load();
   if (!loaded) return null;
-  warnControlled(open, defaultOpen);
-  const ctx: Context = { ...loaded, actions: model.actions, report };
+  warnControlled(props);
+  const ctx: Context = { ...loaded, actions: model.actions };
   const { ui } = loaded;
 
   const {
@@ -319,11 +266,13 @@ export function SystemContextMenu({
             {onPress ? <Pressable onPress={onPress}>{body}</Pressable> : body}
           </ui.RNHostView>
         </ui.ContextMenu.Trigger>
-        <ui.ContextMenu.Items>{renderNodes(ctx, model.nodes, true)}</ui.ContextMenu.Items>
-        {preview ? (
+        <ui.ContextMenu.Items>{renderNodes(ctx, model.nodes)}</ui.ContextMenu.Items>
+        {/* An empty Preview means "lift the trigger", which iOS does itself when no preview is
+            given; re-hosting the trigger's children drew them on the system's white platter. */}
+        {previewChildren != null ? (
           <ui.ContextMenu.Preview>
             <ui.RNHostView matchContents>
-              <View>{previewChildren ?? children}</View>
+              <View>{previewChildren}</View>
             </ui.RNHostView>
           </ui.ContextMenu.Preview>
         ) : null}

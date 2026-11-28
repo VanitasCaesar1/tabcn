@@ -68,11 +68,11 @@ A developer's own component wrapping `Menu.Item` is not recognised, and neither 
 
 ### 4. Who owns the open state
 
-| Renderer | Owner              | `open` / `defaultOpen`                                                        | `onOpenChange`                                                                                 |
-| -------- | ------------------ | ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| Panel    | PanelUI (JS)       | works                                                                         | works                                                                                          |
-| Glass    | the native session | forwarded to the native `open()` / `close()`                                  | from the native `onMenuOpenChange`; duplicates are dropped                                     |
-| System   | SwiftUI            | **ignored**, with a development warning (SwiftUI can't open a menu from code) | best-effort: the first row's `onAppear` and every row's `onDisappear`, as PanelUI's `Fab` does |
+| Renderer | Owner              | `open` / `defaultOpen`                                                        | `onOpenChange`                                                                                      |
+| -------- | ------------------ | ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Panel    | PanelUI (JS)       | works                                                                         | works                                                                                               |
+| Glass    | the native session | forwarded to the native `open()` / `close()`                                  | from the native `onMenuOpenChange`; duplicates are dropped                                          |
+| System   | SwiftUI            | **ignored**, with a development warning (SwiftUI can't open a menu from code) | **not fired**, with a development warning when passed (SwiftUI reports neither, see Device results) |
 
 ### 4b. Light or dark
 
@@ -90,7 +90,7 @@ Both native renderers take light or dark from PanelUI's menu surface token, `--c
 | `disabled`                          | `disabled` modifier                                 | not selectable                                  | ✓     |
 | `closeOnSelect={false}`             | `menuActionDismissBehavior('disabled')` (iOS 16.4+) | `keepOpen`                                      | ✓     |
 | `CheckboxItem`                      | `Toggle`                                            | checked row                                     | ✓     |
-| `RadioGroup` / `RadioItem`          | inline `Picker`                                     | checked rows                                    | ✓     |
+| `RadioGroup` / `RadioItem`          | checkmark `Toggle`s in a `Section`                  | checked rows                                    | ✓     |
 | `Label`                             | `Section` title over the rows that follow           | heading row                                     | ✓     |
 | `Separator`                         | `Divider`                                           | separator row                                   | ✓     |
 | `Sub` / `SubTrigger` / `SubContent` | nested `Menu`                                       | not supported: the menu uses Panel              | ✓     |
@@ -132,6 +132,15 @@ The fork is pinned to rit3zh's commit `0021efd`, copied into `packages/menu/andr
   - build Seek (`apps/seek`, the first app using the menu: the ⋯ menu on its film page) and run `apps/seek/maestro/menu.yaml` against its `seek://menu-check` page, on Android emulators (API 33 to 36) and an iOS simulator. The flow asserts the renderer the page reports before it opens, chooses and closes the menu.
   - Opens an issue labelled `menu-weekly` when a job fails, or comments on the open one. A canary job typechecks and tests against the newest majors of `panelui-native` and `@expo/ui`, beyond our ranges; it never opens issues.
 - **On a device, before the first publish:** the checklist in `packages/menu/README.md`.
+
+### Device results
+
+**iOS 26.5 simulator, Expo Go 58.0.7, 28 Nov 2026** (Seek's `menu-check` page and the ⋯ menu on its film page):
+
+- Works: the system renderer is chosen; rows with SF Symbols, a subtitle from `description`, a `Section` titled by `Menu.Label`, a divider, a destructive row; a checkbox that stays open and updates the page behind it; radio rows; a nested submenu; the trigger keeps its own look in SwiftUI's label slot; `ContextMenu` without `Preview` lifts the trigger itself.
+- Fixed on the way: a `Menu.Label` over a radio group drew no heading (an inline `Picker` drops its section's title, so radio rows are now checkmark `Toggle`s in a titled `Section`); an empty `ContextMenu.Preview` drew a blank white pill (the trigger's children re-hosted on the system's white platter, so an empty `Preview` now lets iOS lift the trigger).
+- **`onOpenChange` is not fired on iOS** (decided 28 Nov 2026, §4). The first design read it from the rows' `onAppear` and `onDisappear`, but SwiftUI builds the rows once, on the first open, and calls `onAppear` only then; it never calls `onDisappear`, and an `onTapGesture` on the menu never fires. That reported one open and no close. Reporting a close when a row is chosen, or remounting the rows after one, made it worse. `@expo/ui`'s own `MenuView` documents the same limit. Not firing at all is predictable; a half-working report is not.
+- Not checked: iOS 18 and 16.4, a disabled trigger, `ContextMenu` with a `Preview` that has children, a short press on a `ContextMenu` trigger.
 
 ## Deferred
 

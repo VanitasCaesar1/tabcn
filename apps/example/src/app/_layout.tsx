@@ -38,6 +38,7 @@ export default function RootLayout() {
             {/* The list draws its own large title, and each design its own back control. */}
             <Stack.Screen name="index" options={{ title: 'tabcn', headerShown: false }} />
             <Stack.Screen name="designs/[id]" options={{ title: '', headerShown: false }} />
+            <Stack.Screen name="menu" options={{ title: 'Menu', headerShown: false }} />
           </Stack>
         </PanelThemeProvider>
       </ThemeProvider>

@@ -10,6 +10,8 @@ One menu, written with [PanelUI](https://panelui.dev)'s parts, drawn three ways:
 
 > **Status:** private, not on npm yet. The design is in [`docs/designs/menu.md`](../../docs/designs/menu.md).
 
+**[See it on the site →](https://vanitascaesar1.github.io/tabcn/components/menu/)** A recording on an iPhone and the demo running live in the page. The demo's source is [`apps/example/src/menu-demo.tsx`](../../apps/example/src/menu-demo.tsx).
+
 ## Install
 
 The package needs:
@@ -75,7 +77,7 @@ This package adds three props:
 | `shortcut`, `trailing`, `Menu.Background`              | ignored                                       | ignored                    | ✓     |
 | `onPress` on a row                                     | not called; use `onSelect`                    | not called; use `onSelect` | ✓     |
 | `open` / `defaultOpen`                                 | ignored (SwiftUI can't open a menu from code) | ✓                          | ✓     |
-| `onOpenChange`                                         | best effort                                   | ✓                          | ✓     |
+| `onOpenChange`                                         | not fired (warning)                           | ✓                          | ✓     |
 | ContextMenu                                            | ✓                                             | uses Panel                 | ✓     |
 
 In development, each ignored feature is reported once.
@@ -89,12 +91,11 @@ Use the parts directly to get the native menus.
 
 ## Before the first publish: device checklist
 
-None of this has run on a device yet. Check, and note the result in `docs/designs/menu.md`:
+Results so far are under "Device results" in `docs/designs/menu.md`; note new ones there.
 
 - [ ] **iOS 26, 18 and 16.4:**
   - rows, subtitles from `description`, a `Section` from `Menu.Label`;
-  - a checkbox that stays open, an inline radio `Picker`, a nested submenu, a destructive row;
-  - `onOpenChange` fires once on open and once on close.
+  - a checkbox that stays open, radio rows, a nested submenu, a destructive row;
 - [ ] **iOS:**
   - the trigger keeps its own look and size inside SwiftUI's label slot;
   - a disabled trigger;
