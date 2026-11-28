@@ -136,6 +136,11 @@ export function SiteFooter() {
               </Link>
             </li>
             <li>
+              <Link href="/components/glass/" className={linkClass}>
+                Glass controls
+              </Link>
+            </li>
+            <li>
               <a href={asset('/r/registry.json')} className={linkClass}>
                 Registry index
               </a>
