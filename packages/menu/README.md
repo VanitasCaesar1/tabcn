@@ -6,7 +6,7 @@ One menu, written with [PanelUI](https://panelui.dev)'s parts, drawn three ways:
 | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **System** | iOS: Apple's own menu through `@expo/ui` (Liquid Glass on iOS 26).                                                                                                                                                                           |
 | **Glass**  | Android 13+: a Liquid Glass menu that grows out of its trigger, stretches toward your finger, and lets you drag across rows and lift to choose. A fork of [rit3zh/expo-glass-custom-menu](https://github.com/rit3zh/expo-glass-custom-menu). |
-| **Panel**  | Everywhere else: PanelUI's own menu, unchanged. That covers older Android, low-memory phones, Expo Go on Android, web, and any device where the glass fails.                                                                                 |
+| **Panel**  | Everywhere else: PanelUI's own menu, unchanged. That covers older Android, low-memory phones, web, and any device where the glass fails.                                                                                                     |
 
 > **Status:** private, not on npm yet. The design is in [`docs/designs/menu.md`](../../docs/designs/menu.md).
 
@@ -23,10 +23,7 @@ The package needs:
 bunx expo install @expo/ui
 ```
 
-What you get where:
-
-- **Expo Go:** iOS shows Apple's menu and Android shows PanelUI's.
-- **Development or release build:** Android 13+ shows the glass menu. The native module autolinks; there is no config plugin.
+On Android 13+ the glass menu needs a development or release build. The native module autolinks; there is no config plugin. Where it isn't linked, Android shows PanelUI's menu.
 
 ## Use
 
@@ -107,7 +104,7 @@ Results so far are under "Device results" in `docs/designs/menu.md`; note new on
   - TalkBack reads every row.
 - [ ] **Android:** frame time while open, and no cost while closed, on a mid-range API 33 phone with a scrolling list behind the menu.
 - [ ] **Android 12 and a low-RAM device:** PanelUI's menu.
-- [ ] **Expo Go on Android:** PanelUI's menu, no warnings about a missing view.
+- [ ] **Android without the native module:** PanelUI's menu, no warnings about a missing view.
 - [ ] **Light app theme on a phone set to dark (and the reverse):** glass and rows follow the app.
 
 ## Credits

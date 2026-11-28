@@ -135,7 +135,7 @@ const RENDERERS = [
   {
     name: 'System',
     where: 'iOS',
-    body: 'Apple’s own menu through @expo/ui, with Liquid Glass on iOS 26. Works in Expo Go.',
+    body: 'Apple’s own menu through @expo/ui, with Liquid Glass on iOS 26.',
   },
   {
     name: 'Glass',
@@ -145,7 +145,7 @@ const RENDERERS = [
   {
     name: 'Panel',
     where: 'Everywhere else',
-    body: 'PanelUI’s own menu, unchanged: older Android, low-memory phones, Expo Go on Android, the web, and any device where the glass can’t run.',
+    body: 'PanelUI’s own menu, unchanged: older Android, low-memory phones, the web, and any device where the glass can’t run.',
   },
 ] as const;
 
@@ -265,8 +265,8 @@ export default function MenuPage() {
         <p>
           <Code>@expo/ui</Code> is optional: without it, iOS uses PanelUI&rsquo;s menu too. The
           Android glass is a native module that links on its own in a development or release build;
-          there&rsquo;s no config plugin. In Expo Go, iOS shows Apple&rsquo;s menu and Android shows
-          PanelUI&rsquo;s.
+          there&rsquo;s no config plugin. Where it isn&rsquo;t linked, Android shows PanelUI&rsquo;s
+          menu.
         </p>
       </DocSection>
 

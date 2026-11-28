@@ -32,11 +32,11 @@ The package adds three props:
 
 ### 2. Three renderers, chosen per menu instance
 
-| Renderer   | Where                                                                                                                                      | How                                                                                                                               |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
-| **System** | iOS, when `@expo/ui` is installed with `Host`, `RNHostView`, `Menu` and `Button`                                                           | `@expo/ui` SwiftUI `Menu` / `ContextMenu`. Built the same way as `@expo/ui`'s own `MenuView` and PanelUI's `Fab` native path.     |
-| **Glass**  | Android, when the native module `TabcnGlassMenu` is installed and its `supportsGlass` constant is true and its `apiVersion` matches the JS | A fork of rit3zh's native renderer drawing its own native text rows from our model. React icons are drawn through its icon slots. |
-| **Panel**  | Everything else (Android below 13, a low-RAM phone, Expo Go on Android, web, a missing `@expo/ui`) and after any glass failure             | PanelUI's own `Menu` / `ContextMenu`, untouched.                                                                                  |
+| Renderer   | Where                                                                                                                                        | How                                                                                                                               |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| **System** | iOS, when `@expo/ui` is installed with `Host`, `RNHostView`, `Menu` and `Button`                                                             | `@expo/ui` SwiftUI `Menu` / `ContextMenu`. Built the same way as `@expo/ui`'s own `MenuView` and PanelUI's `Fab` native path.     |
+| **Glass**  | Android, when the native module `TabcnGlassMenu` is installed and its `supportsGlass` constant is true and its `apiVersion` matches the JS   | A fork of rit3zh's native renderer drawing its own native text rows from our model. React icons are drawn through its icon slots. |
+| **Panel**  | Everything else (Android below 13, a low-RAM phone, a build without the glass module, web, a missing `@expo/ui`) and after any glass failure | PanelUI's own `Menu` / `ContextMenu`, untouched.                                                                                  |
 
 How the renderer is picked, in order:
 

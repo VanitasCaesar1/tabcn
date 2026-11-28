@@ -54,7 +54,7 @@ export function resolveRenderer(input: ResolveInput): MenuRendererChoice {
     if (glassFailed) return panel('Glass drawing failed on this device.');
     if (panelOnly?.has('submenu')) return panel('The glass menu has no submenus.');
     return panel(
-      'The glass module is not installed (Expo Go), or the device is below Android 13, low on memory, or cannot compile its shaders.',
+      'The glass module is not linked in this build, or the device is below Android 13, low on memory, or cannot compile its shaders.',
     );
   };
 

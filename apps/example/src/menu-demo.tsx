@@ -1,7 +1,7 @@
 /**
  * react-native-tabcn-menu in a small Files screen: a sort menu with radio rows and checkboxes, a
  * ⋯ menu on every file with a submenu and a destructive row, and a photo you press and hold for
- * a context menu. Apple's menu draws it on iOS, PanelUI's in Expo Go on Android and on the web
+ * a context menu. Apple's menu draws it on iOS, PanelUI's on the web and on Android without the native module
  * (the site's live preview opens it with ?embed=1&design=menu), and the glass menu in an Android
  * 13+ build.
  *
