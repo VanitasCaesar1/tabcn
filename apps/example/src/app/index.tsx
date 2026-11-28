@@ -74,6 +74,7 @@ export default function Gallery() {
   // The site's live preview opens straight on its design, or on the menu's demo.
   // Cast: typed routes regenerate only when Metro runs.
   if (embed?.design === 'menu') return <Redirect href={'/menu' as Href} />;
+  if (embed?.design === 'glass') return <Redirect href={'/glass' as Href} />;
   if (embed?.design && demos[embed.design]) return <Redirect href={designHref(embed.design)} />;
 
   return (

@@ -14,7 +14,7 @@ web-build/
 # Native folders are generated (Continuous Native Generation)
 apps/*/ios/
 apps/*/android/
-# packages/menu/android is source (the forked glass module); only its Gradle output is ignored
+# packages/glass/android is source (the forked glass engine); only its Gradle output is ignored
 packages/*/android/build/
 packages/*/android/.gradle/
 packages/*/android/.cxx/

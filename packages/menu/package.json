@@ -35,12 +35,7 @@
   "files": [
     "src",
     "lib",
-    "android",
-    "expo-module.config.json",
     "NOTICE",
-    "licenses",
-    "!android/build",
-    "!android/.gradle",
     "!**/__tests__",
     "!**/*.test.*"
   ],
@@ -49,6 +44,9 @@
     "typecheck": "tsc --noEmit",
     "prepack": "bob build",
     "test": "jest"
+  },
+  "dependencies": {
+    "react-native-tabcn-glass": "^0.1.0"
   },
   "peerDependencies": {
     "@expo/ui": ">=58.0.27",
@@ -113,7 +111,8 @@
       "^panelui-native/components/menu$": "<rootDir>/jest/panelui-menu.js",
       "^panelui-native/components/context-menu$": "<rootDir>/jest/panelui-context-menu.js",
       "^panelui-native/theme$": "<rootDir>/jest/panelui-theme.js",
-      "^uniwind$": "<rootDir>/jest/uniwind.js"
+      "^uniwind$": "<rootDir>/jest/uniwind.js",
+      "^react-native-tabcn-glass$": "<rootDir>/../glass/src/index.ts"
     }
   }
 }

@@ -1,0 +1,32 @@
+react-native-tabcn-glass
+Copyright (c) 2026 tabcn contributors. MIT License (see LICENSE).
+
+This package builds on the work of others:
+
+1. expo-glass-custom-menu, by rit3zh
+   https://github.com/rit3zh/expo-glass-custom-menu
+   The Android glass engine in `android/` is a fork of its `modules/glass-menu-android`
+   (Kotlin and AGSL shaders: the Liquid Glass surface, the morph out of the trigger, the stretch
+   toward the finger, drag-to-scrub and haptics), taken at commit 0021efd. Every forked file
+   starts with a line saying so. Changes are listed in docs/designs/menu.md §6 and
+   docs/designs/glass-controls.md. It moved here from react-native-tabcn-menu so that menus and
+   controls share one native module.
+   License: MIT. The notice is kept exactly as published, in
+   `licenses/expo-glass-custom-menu-LICENSE`; its copyright line is the one from Expo's module
+   template, which the project ships with.
+
+2. PanelUI (panelui-native), https://panelui.dev, https://github.com/panel-ui/PanelUI
+   This package's API is PanelUI's Button and Switch, and everywhere glass isn't drawn it renders
+   PanelUI's own components. On iOS the glass is PanelUI's own native path (`Button native glass`,
+   `Switch native`). PanelUI is a separate, peer dependency and is not copied here.
+   License: MIT.
+
+3. @expo/ui, by Expo (650 Industries), https://docs.expo.dev/versions/latest/sdk/ui/
+   PanelUI's native paths on iOS draw with @expo/ui's SwiftUI components. @expo/ui is an
+   optional peer dependency and is not copied here.
+   License: MIT.
+
+4. AndroidLiquidGlass, by Kyant0, https://github.com/Kyant0/AndroidLiquidGlass
+   Its LiquidToggle and LiquidButton were watched as a reference for how glass controls move on
+   Android. No code is copied from it.
+   License: Apache-2.0.

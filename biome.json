@@ -76,7 +76,11 @@
       }
     },
     {
-      "includes": ["apps/seek/**", "apps/example/src/menu-demo.tsx"],
+      "includes": [
+        "apps/seek/**",
+        "apps/example/src/menu-demo.tsx",
+        "apps/example/src/glass-demo.tsx"
+      ],
       "linter": {
         "rules": {
           "correctness": {

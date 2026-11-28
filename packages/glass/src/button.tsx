@@ -1,0 +1,174 @@
+/**
+ * PanelUI's `Button`, in Liquid Glass where the platform can draw it.
+ *
+ * - iOS 26 with `@expo/ui`: Apple's own glass button, through PanelUI's native path.
+ * - Android 13+ with this package's native module: the shared glass engine draws a capsule of
+ *   glass behind the label that swells and follows the finger, sized and timed like iOS's.
+ * - Everywhere else, and after any glass failure: PanelUI's `Button`, unchanged.
+ *
+ * Glass mode follows Apple's button: a text label (or an icon when `size="icon"`), sized to its
+ * label. `className`, `fullWidth`, `loading`, `startContent` and `endContent` don't apply.
+ */
+import {
+  type ButtonProps as PanelButtonProps,
+  Button as PanelUIButton,
+} from 'panelui-native/components/button';
+import { IconColorProvider } from 'panelui-native/icons';
+import type { ViewRef } from 'panelui-native/primitives/refs';
+import { type ReactNode, type Ref, useState } from 'react';
+import { Platform, Pressable, StyleSheet, Text, type ViewProps } from 'react-native';
+import { useCSSVariable } from 'uniwind';
+import { BUTTON_METRICS, PROMINENT_TINT_OPACITY } from './metrics';
+import { nativeGlassAvailable, requireGlassView } from './native';
+import { useGlassScheme } from './scheme';
+import { swiftUIAvailable } from './swiftui';
+import { warnOnce } from './warn';
+
+export interface ButtonProps extends PanelButtonProps {
+  /**
+   * Draw the button in Liquid Glass: Apple's own on iOS 26, the matching native glass on Android
+   * 13+, PanelUI's button anywhere glass can't be drawn. `primary` and `destructive` get the tinted
+   * (prominent) glass. Unlike PanelUI's own `glass`, this doesn't need `native`.
+   */
+  glass?: boolean;
+}
+
+interface NativeGlassProps extends ViewProps {
+  items: never[];
+  colorScheme: 'light' | 'dark';
+  glass: boolean;
+  config: Record<string, unknown>;
+  triggerConfig: Record<string, unknown>;
+  onGlassUnavailable: () => void;
+  children?: ReactNode;
+}
+
+// The menu's anchor view with no rows: a resting glass capsule behind its children that swells,
+// glows and stretches under the finger. The overlay it registers with draws it from the window
+// behind, shared with every other glass surface on screen.
+const NativeGlass = requireGlassView<NativeGlassProps>('GlassMenuAndroidView');
+
+const IGNORED: (keyof PanelButtonProps)[] = [
+  'className',
+  'fullWidth',
+  'loading',
+  'startContent',
+  'endContent',
+];
+
+function iosGlass(): boolean {
+  if (Platform.OS !== 'ios') return false;
+  const major = Number.parseInt(String(Platform.Version), 10);
+  return major >= 26 && swiftUIAvailable();
+}
+
+function warnIgnored(props: PanelButtonProps) {
+  if (!__DEV__) return;
+  const used = IGNORED.filter((key) => props[key] !== undefined && props[key] !== false);
+  if (used.length > 0) {
+    warnOnce(
+      `Button glass ignores ${used.map((key) => `\`${key}\``).join(', ')}: glass follows Apple's button, which draws a label only.`,
+    );
+  }
+  if (typeof props.children !== 'string' && props.size !== 'icon') {
+    warnOnce(
+      'Button glass needs a string label, or `size="icon"` for an icon: Apple\'s button sizes itself to its text.',
+    );
+  }
+}
+
+export function Button({ glass = false, ref, ...props }: ButtonProps & { ref?: Ref<ViewRef> }) {
+  const [glassFailed, setGlassFailed] = useState(false);
+
+  if (!glass) return <PanelUIButton ref={ref} {...props} />;
+  warnIgnored(props);
+
+  if (iosGlass()) return <PanelUIButton ref={ref} {...props} native glass />;
+  if (NativeGlass && nativeGlassAvailable && !glassFailed) {
+    return <AndroidGlassButton {...props} onGlassUnavailable={() => setGlassFailed(true)} />;
+  }
+  return <PanelUIButton ref={ref} {...props} />;
+}
+
+function AndroidGlassButton({
+  children,
+  variant = 'primary',
+  size = 'md',
+  disabled,
+  onPress,
+  onGlassUnavailable,
+  accessibilityLabel,
+  accessibilityHint,
+  testID,
+  style,
+}: PanelButtonProps & { onGlassUnavailable: () => void }) {
+  const scheme = useGlassScheme();
+  const prominent = variant === 'primary' || variant === 'destructive';
+  const accent = useCSSVariable(
+    variant === 'destructive' ? '--color-destructive' : '--color-primary',
+  );
+  const foreground = useCSSVariable('--color-foreground');
+  const metrics = BUTTON_METRICS[size];
+  // On tinted glass the label is white, as on Apple's prominent button; on clear glass it is the
+  // page's own foreground, which the material leaves legible.
+  const labelColor = prominent
+    ? '#ffffff'
+    : typeof foreground === 'string'
+      ? foreground
+      : undefined;
+  const triggerConfig =
+    prominent && typeof accent === 'string'
+      ? { tintColor: accent, tintOpacity: PROMINENT_TINT_OPACITY }
+      : {};
+
+  if (!NativeGlass) return null;
+  const square = size === 'icon';
+
+  return (
+    <NativeGlass
+      items={[]}
+      colorScheme={scheme}
+      glass
+      config={{}}
+      triggerConfig={triggerConfig}
+      onGlassUnavailable={onGlassUnavailable}
+      style={[styles.host, disabled && styles.disabled, style as ViewProps['style']]}
+    >
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={accessibilityLabel}
+        accessibilityHint={accessibilityHint}
+        accessibilityState={{ disabled: !!disabled }}
+        disabled={disabled}
+        onPress={onPress}
+        testID={testID}
+        style={[
+          styles.content,
+          { height: metrics.height, minWidth: metrics.height },
+          square ? { width: metrics.height } : { paddingHorizontal: metrics.paddingX },
+        ]}
+      >
+        {typeof children === 'string' ? (
+          <Text
+            numberOfLines={1}
+            style={{
+              fontSize: metrics.fontSize,
+              fontWeight: metrics.fontWeight,
+              color: labelColor,
+            }}
+          >
+            {children}
+          </Text>
+        ) : (
+          <IconColorProvider color={labelColor ?? '#000000'}>{children}</IconColorProvider>
+        )}
+      </Pressable>
+    </NativeGlass>
+  );
+}
+
+const styles = StyleSheet.create({
+  host: { alignSelf: 'flex-start' },
+  content: { alignItems: 'center', justifyContent: 'center' },
+  disabled: { opacity: 0.5 },
+});
