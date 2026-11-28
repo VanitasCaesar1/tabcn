@@ -155,7 +155,8 @@ function GlassToggleButton({
             ui.toggleStyle('button'),
             ui.buttonStyle('glass'),
             ui.controlSize(CONTROL_SIZE[size]),
-            ...(label ? [] : [ui.labelsHidden()]),
+            // An icon toggle shows its symbol only; the label still names it to VoiceOver.
+            ...(label ? [] : [ui.labelStyle('iconOnly')]),
             ...(disabled ? [ui.disabled(true)] : []),
           ]}
         />

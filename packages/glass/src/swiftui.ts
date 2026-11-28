@@ -8,6 +8,7 @@ interface SwiftUI {
   Toggle: View;
   Picker: View;
   Text: View;
+  Slider: View;
   labelsHidden: () => unknown;
   disabled: (value: boolean) => unknown;
   toggleStyle: (style: 'automatic' | 'switch' | 'button') => unknown;
@@ -15,6 +16,7 @@ interface SwiftUI {
   controlSize: (size: 'mini' | 'small' | 'regular' | 'large' | 'extraLarge') => unknown;
   pickerStyle: (style: 'segmented') => unknown;
   tag: (value: string) => unknown;
+  labelStyle: (style: 'iconOnly' | 'titleAndIcon') => unknown;
 }
 
 let loaded: SwiftUI | null | undefined;
@@ -34,6 +36,7 @@ export function swiftUI(): SwiftUI | null {
       Toggle: ui.Toggle,
       Picker: ui.Picker,
       Text: ui.Text,
+      Slider: ui.Slider,
       labelsHidden: mods.labelsHidden,
       disabled: mods.disabled,
       toggleStyle: mods.toggleStyle,
@@ -41,6 +44,7 @@ export function swiftUI(): SwiftUI | null {
       controlSize: mods.controlSize,
       pickerStyle: mods.pickerStyle,
       tag: mods.tag,
+      labelStyle: mods.labelStyle,
     };
     loaded = ui.Button && Object.values(parts).every(Boolean) ? (parts as SwiftUI) : null;
   } catch {

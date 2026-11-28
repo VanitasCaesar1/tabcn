@@ -2,8 +2,9 @@
  * PanelUI's `Fab`, `Fab.Group` and `Fab.Action`, in Liquid Glass where the platform can draw it.
  *
  * - iOS: PanelUI's own glass button, and for a group its `native` layout (SwiftUI's menu).
- * - Android 13+: a round, tinted glass button. A group's button is the glass menu's trigger, so it
- *   morphs into the menu on press and back again; each `Fab.Action` is a row.
+ * - Android 13+: a round glass button, clear like PanelUI's iOS one, with the icon in the page's
+ *   foreground colour. A group's button is the glass menu's trigger, so it morphs into the menu on
+ *   press and back again; each `Fab.Action` is a row.
  * - Everywhere else, and without `glass`: PanelUI's `Fab`, unchanged.
  */
 import {
@@ -14,14 +15,13 @@ import {
   type FabSize,
   Fab as PanelUIFab,
 } from 'panelui-native/components/fab';
+import { IconColorProvider } from 'panelui-native/icons';
 import { Children, isValidElement, type ReactElement, type ReactNode } from 'react';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { Button, nativeGlassAvailable } from 'react-native-tabcn-glass';
+import { useCSSVariable } from 'uniwind';
 import { Menu } from './menu';
-import { useMenuScheme } from './scheme';
 
-/** iOS's accent under prominent glass, light and dark (as the glass button uses). */
-const TINT = { light: '#007AFF', dark: '#0A84FF' } as const;
 const DIAMETER: Record<FabSize, number> = { sm: 44, md: 56, lg: 64 };
 const DEFAULT_OFFSET = 16;
 
@@ -45,7 +45,8 @@ function FabRoot(props: FabProps) {
       <Button
         glass
         size="icon"
-        variant={props.variant === 'destructive' ? 'destructive' : 'primary'}
+        // Clear glass, as PanelUI's iOS FAB is; a destructive one keeps its tint.
+        variant={props.variant === 'destructive' ? 'destructive' : 'secondary'}
         disabled={props.disabled}
         onPress={props.onPress}
         accessibilityLabel={props.accessibilityLabel}
@@ -57,7 +58,7 @@ function FabRoot(props: FabProps) {
 }
 
 function FabGroup(props: FabGroupProps) {
-  const scheme = useMenuScheme();
+  const foreground = useCSSVariable('--color-foreground');
   if (Platform.OS === 'ios' && props.glass) return <PanelUIFab.Group {...props} layout="native" />;
   if (!androidGlass(props.glass)) return <PanelUIFab.Group {...props} />;
 
@@ -88,13 +89,12 @@ function FabGroup(props: FabGroupProps) {
             accessibilityLabel={accessibilityLabel ?? 'Actions'}
             style={[styles.trigger, { width: diameter, height: diameter }]}
           >
-            {icon as ReactNode}
+            <IconColorProvider color={typeof foreground === 'string' ? foreground : '#000000'}>
+              {icon as ReactNode}
+            </IconColorProvider>
           </Pressable>
         </Menu.Trigger>
-        <Menu.Content
-          align="end"
-          glass={{ trigger: true, triggerTintColor: TINT[scheme], triggerTintOpacity: 0.9 }}
-        >
+        <Menu.Content align="end" glass={{ trigger: true }}>
           {actions.map((action, index) => (
             <Menu.Item
               // biome-ignore lint/suspicious/noArrayIndexKey: actions have no ids of their own

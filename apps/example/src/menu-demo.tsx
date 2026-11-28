@@ -214,7 +214,7 @@ export function MenuDemo() {
 
         {/* A glass FAB: Apple's menu on iOS, the glass menu grown out of the button on Android. */}
         <View style={[StyleSheet.absoluteFill, { bottom: insets.bottom }]} pointerEvents="box-none">
-          <Fab.Group glass icon={<PlusIcon size={24} color="#ffffff" />} accessibilityLabel="New">
+          <Fab.Group glass icon={<PlusIcon size={24} />} accessibilityLabel="New">
             <Fab.Action
               icon={<FolderIcon size={18} />}
               systemImage="folder.badge.plus"

@@ -42,6 +42,8 @@ function load(
           Picker: (props: Record<string, unknown>) =>
             createElement(View, { ...props, testID: 'swiftui-picker' }, props.children as never),
           Text: (props: Record<string, unknown>) => createElement(Text, props),
+          Slider: (props: Record<string, unknown>) =>
+            createElement(View, { ...props, testID: 'swiftui-slider' }),
         };
       },
       { virtual: true },
@@ -56,6 +58,7 @@ function load(
         controlSize: (v: string) => `controlSize:${v}`,
         pickerStyle: (v: string) => `pickerStyle:${v}`,
         tag: (v: string) => `tag:${v}`,
+        labelStyle: (v: string) => `labelStyle:${v}`,
       }),
       { virtual: true },
     );
@@ -214,10 +217,13 @@ describe('ToggleButton', () => {
 });
 
 describe('Slider', () => {
-  it('is SwiftUI’s slider on iOS and PanelUI’s for two thumbs', async () => {
+  it('is SwiftUI’s slider on iOS with its label hidden', async () => {
     const { Slider } = load('ios', { swiftUI: true });
-    await render(<Slider glass value={5} />);
-    expect(screen.getByTestId('panel-slider').props.native).toBe(true);
+    await render(<Slider glass value={5} label="Volume" />);
+    const slider = screen.getByTestId('swiftui-slider');
+    expect(slider.props.value).toBe(5);
+    expect(slider.props.label.props.children).toBe('Volume');
+    expect(slider.props.modifiers).toEqual(['labelsHidden']);
   });
 
   it('is the native slider on Android, adjustable for assistive technology', async () => {

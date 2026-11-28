@@ -137,7 +137,14 @@ function AndroidGlassButton({
       config={{}}
       triggerConfig={triggerConfig}
       onGlassUnavailable={onGlassUnavailable}
-      style={[styles.host, disabled && styles.disabled, style as ViewProps['style']]}
+      style={[
+        styles.host,
+        // iOS's clear glass casts a soft shadow, which keeps it visible on a white page; the
+        // tinted glass doesn't need one.
+        !prominent && { borderRadius: metrics.height / 2, boxShadow: CLEAR_SHADOW },
+        disabled && styles.disabled,
+        style as ViewProps['style'],
+      ]}
     >
       <Pressable
         accessibilityRole={accessibilityRole}
@@ -179,6 +186,8 @@ function AndroidGlassButton({
     </NativeGlass>
   );
 }
+
+const CLEAR_SHADOW = '0px 2px 8px rgba(0, 0, 0, 0.12)';
 
 const styles = StyleSheet.create({
   host: { alignSelf: 'flex-start' },
