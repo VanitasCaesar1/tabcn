@@ -39,6 +39,14 @@ export default function RootLayout() {
             <Stack.Screen name="index" options={{ title: 'tabcn', headerShown: false }} />
             <Stack.Screen name="designs/[id]" options={{ title: '', headerShown: false }} />
             <Stack.Screen name="menu" options={{ title: 'Menu', headerShown: false }} />
+            <Stack.Screen
+              name="camera"
+              options={{ headerShown: false, presentation: 'fullScreenModal' }}
+            />
+            <Stack.Screen
+              name="camera-card"
+              options={{ headerShown: false, presentation: 'fullScreenModal', animation: 'fade' }}
+            />
           </Stack>
         </PanelThemeProvider>
       </ThemeProvider>

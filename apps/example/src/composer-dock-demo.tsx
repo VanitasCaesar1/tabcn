@@ -61,6 +61,7 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { type TabItem, tabcnTiming } from 'react-native-tabcn';
+import { CameraCard, type CameraCardFrame, type Shot } from 'react-native-tabcn-camera';
 import { COVERS, POSTS } from '@/scenes/photos';
 import { TrueSheet } from '@/true-sheet';
 
@@ -119,6 +120,7 @@ interface DemoState {
   pickingModel: boolean;
   drawer: boolean;
   tray: ComposerDockTrayItem[];
+  camera: { frame: CameraCardFrame; open: boolean } | null;
 }
 
 // The chat opens part-way through a conversation, so the dock sits under real content.
@@ -149,6 +151,7 @@ let state: DemoState = {
   pickingModel: false,
   drawer: false,
   tray: [],
+  camera: null,
 };
 const listeners = new Set<() => void>();
 function set(patch: Partial<DemoState>) {
@@ -225,6 +228,24 @@ function attach(photo: { key: string; source: ImageSourcePropType }, label?: str
       patch(done < 1 ? done : undefined);
       if (done >= 1) stopUpload(photo.key);
     }, 60),
+  );
+}
+
+// The Camera row opens the camera card from the composer's last measured frame. Each shot joins
+// the tray through the same fake upload as a recents photo.
+let composerFrame: CameraCardFrame | null = null;
+function openCamera() {
+  Keyboard.dismiss();
+  if (composerFrame) set({ camera: { frame: composerFrame, open: true } });
+}
+let shotCount = 0;
+function addShot(shot: Shot) {
+  // The demo engine's still is an expo-image reference, which the tray's React Native Image cannot
+  // draw, so the demo shows a bundled photo in its place. A real shot's file URI draws as it is.
+  const standIn = RECENT_PHOTOS[shotCount++ % RECENT_PHOTOS.length]?.source as ImageSourcePropType;
+  attach(
+    { key: `shot-${shot.timestamp}`, source: shot.preview ? standIn : { uri: shot.uri } },
+    'Photo',
   );
 }
 
@@ -319,7 +340,7 @@ export function ComposerDockDemoBar({ routes }: { routes: readonly string[] }) {
       onDictatePress={say('Dictate')}
       attachments={[
         [
-          { key: 'camera', label: 'Camera', icon: CameraIcon, onPress: say('Camera') },
+          { key: 'camera', label: 'Camera', icon: CameraIcon, onPress: openCamera },
           { key: 'photos', label: 'Photos', icon: PhotoIcon, onPress: say('Photos') },
           { key: 'files', label: 'Files', icon: FileIcon, onPress: say('Files') },
           { key: 'project', label: 'Project', icon: ProjectItemIcon, onPress: say('Project') },
@@ -337,6 +358,9 @@ export function ComposerDockDemoBar({ routes }: { routes: readonly string[] }) {
       ]}
       recents={recents}
       tray={tray}
+      onComposerLayout={(frame) => {
+        composerFrame = frame;
+      }}
       onRemoveTrayItem={(key) => {
         stopUpload(key);
         set({ tray: state.tray.filter((t) => t.key !== key) });
@@ -376,6 +400,33 @@ const SHEET_INSET = 6;
 // inset card of its own with the same contents.
 const NATIVE_SHEET = TrueSheet !== null;
 const SHEET_CONTENT_HEIGHT = 462;
+
+/** The camera card, drawn over the screen. The dock never imports the camera package. */
+export function CameraSheet() {
+  const { camera } = useDemo();
+  const window = useWindowDimensions();
+  const [height, setHeight] = useState(window.height);
+  // The card rests `bottomInset` above the window's bottom. Where the screen is drawn shorter than
+  // the window (Expo Go presents it inside a sheet), the layer's own height says by how much.
+  const missing = Math.max(0, window.height - height);
+  if (!camera) return null;
+  return (
+    <View
+      pointerEvents="box-none"
+      onLayout={(e) => setHeight(e.nativeEvent.layout.height)}
+      style={StyleSheet.absoluteFill}
+    >
+      <CameraCard
+        from={camera.frame}
+        open={camera.open}
+        bottomInset={6 + missing}
+        demoSource={require('../assets/camera/demo.mp4')}
+        onShot={addShot}
+        onClose={() => set({ camera: { ...camera, open: false } })}
+      />
+    </View>
+  );
+}
 
 export function ModelSheet() {
   return TrueSheet ? <NativeModelSheet sheet={TrueSheet} /> : <FallbackModelSheet />;
