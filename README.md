@@ -69,7 +69,7 @@ The docs are on the site:
 
 <a href="https://vanitascaesar1.github.io/tabcn/components/glass/"><img src="assets/readme/glass-controls.gif" width="240" alt="Glass buttons over a photo being pressed, glass filter chips, and iOS switches being dragged on"></a>
 
-**[Glass controls](https://vanitascaesar1.github.io/tabcn/components/glass/)** (`react-native-tabcn-glass`): PanelUI's `Button` and `Switch` in Liquid Glass. Apple's own on iOS 26, a native glass on Android 13+ tuned against recordings of Apple's controls, and PanelUI's controls everywhere else. It's in [`packages/glass`](packages/glass/) and not on npm yet.
+**[Glass controls](https://vanitascaesar1.github.io/tabcn/components/glass/)** (`react-native-tabcn-glass`): PanelUI's `Button` and `Switch` in Liquid Glass. Apple's own on iOS 26, a native glass on Android 13+ tuned against recordings of Apple's controls, and PanelUI's controls everywhere else. On npm as [`react-native-tabcn-glass`](https://www.npmjs.com/package/react-native-tabcn-glass); the source is in [`packages/glass`](packages/glass/).
 
 ## The 53 designs
 

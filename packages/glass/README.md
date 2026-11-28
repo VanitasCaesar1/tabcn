@@ -8,7 +8,7 @@
 | **Android 13+** in a development build | This package's native glass, measured against recordings of Apple's controls: the same sizes and colours, a capsule that swells under the finger, a switch thumb that turns into a lens over its track. |
 | **Everywhere else**                    | PanelUI's own `Button` and `Switch`, unchanged: the web, Android 12 and below, low-memory phones, and any device where the glass fails.                                                                 |
 
-> **Status:** private, not on npm yet. Checked on the iOS 26.5 simulator and the Android 16 emulator; not yet on a real Android phone. The design is in [`docs/designs/glass-controls.md`](../../docs/designs/glass-controls.md).
+> **Status:** 0.1.0 on npm. Checked on the iOS 26.5 simulator and the Android 16 emulator; not yet on a real Android phone. The design is in [`docs/designs/glass-controls.md`](../../docs/designs/glass-controls.md).
 
 ## Install
 

@@ -85,9 +85,9 @@ export default function GlassPage() {
           .
         </p>
         <aside className="rounded-[14px] bg-cell px-4 py-3 text-[13.5px] text-muted leading-relaxed">
-          <strong className="font-medium text-foreground">Not on npm yet.</strong> Checked on the
-          iOS 26.5 simulator and the Android 16 emulator; not yet on a real Android phone. The
-          source is in{' '}
+          <strong className="font-medium text-foreground">Version 0.1.0.</strong> Checked on the iOS
+          26.5 simulator and the Android 16 emulator; not yet on a real Android phone. The source is
+          in{' '}
           <ProseLink href={SOURCE}>
             <Code>packages/glass</Code>
           </ProseLink>
