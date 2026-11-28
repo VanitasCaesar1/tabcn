@@ -1,4 +1,4 @@
-// Forked from rit3zh/expo-glass-custom-menu at 0021efd (MIT). See packages/menu/NOTICE.
+// Forked from rit3zh/expo-glass-custom-menu at 0021efd (MIT). See packages/glass/NOTICE.
 package expo.modules.tabcnglass.render
 
 internal class GlassRecipe(

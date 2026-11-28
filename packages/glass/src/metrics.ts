@@ -27,3 +27,23 @@ export const BUTTON_METRICS: Record<ButtonSize, ButtonMetrics> = {
 
 /** How much of the accent the prominent glass shows. */
 export const PROMINENT_TINT_OPACITY = 0.85;
+
+/** iOS 26's switch, in points. Passed to the native view as-is. */
+export const SWITCH_METRICS = {
+  trackWidth: 64,
+  trackHeight: 28,
+  thumbWidth: 38,
+  thumbHeight: 24,
+  lensWidth: 52,
+  lensHeight: 36,
+  /** Room around the track for the lens to grow into; given back to the layout. */
+  overflow: 8,
+  magnify: 1.25,
+  travelResponse: 0.35,
+  travelDamping: 0.75,
+  pressResponse: 0.25,
+  pressDamping: 0.8,
+} as const;
+
+/** iOS's default switch tint (systemGreen), light and dark. */
+export const SWITCH_ON_COLOR = { light: '#34C759', dark: '#30D158' } as const;

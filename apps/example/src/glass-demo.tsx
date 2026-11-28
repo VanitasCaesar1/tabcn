@@ -9,7 +9,7 @@ import { BookmarkIcon, ChevronLeftIcon, HeartIcon } from 'panelui-native/icons';
 import { useEffect, useState } from 'react';
 import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Button, nativeGlassAvailable } from 'react-native-tabcn-glass';
+import { Button, nativeGlassAvailable, Switch } from 'react-native-tabcn-glass';
 import { embed, notifyParent } from '@/embed';
 import { POSTS } from '@/scenes/photos';
 
@@ -17,6 +17,9 @@ export function GlassDemo() {
   const insets = useSafeAreaInsets();
   const [presses, setPresses] = useState(0);
   const [liked, setLiked] = useState(false);
+  const [wifi, setWifi] = useState(true);
+  const [bluetooth, setBluetooth] = useState(false);
+  const [airplane, setAirplane] = useState(false);
 
   useEffect(() => {
     notifyParent({ type: 'tabcn:ready' });
@@ -67,6 +70,12 @@ export function GlassDemo() {
         </View>
 
         <View style={styles.section}>
+          <Text style={styles.heading}>Settings</Text>
+          <View style={styles.card}>
+            <SettingRow label="Wi-Fi" value={wifi} onValueChange={setWifi} />
+            <SettingRow label="Bluetooth" value={bluetooth} onValueChange={setBluetooth} />
+            <SettingRow label="Airplane mode" value={airplane} onValueChange={setAirplane} last />
+          </View>
           <Text style={styles.heading}>Without glass</Text>
           <View style={styles.row}>
             <Button variant="secondary">Details</Button>
@@ -79,6 +88,25 @@ export function GlassDemo() {
         </View>
       </ScrollView>
     </PanelUIProvider>
+  );
+}
+
+function SettingRow({
+  label,
+  value,
+  onValueChange,
+  last = false,
+}: {
+  label: string;
+  value: boolean;
+  onValueChange: (next: boolean) => void;
+  last?: boolean;
+}) {
+  return (
+    <View style={[styles.settingRow, !last && styles.settingDivider]}>
+      <Text style={styles.settingLabel}>{label}</Text>
+      <Switch glass label={label} value={value} onValueChange={onValueChange} />
+    </View>
   );
 }
 
@@ -105,4 +133,13 @@ const styles = StyleSheet.create({
   heading: { fontSize: 20, fontWeight: '700', color: '#09090b' },
   row: { flexDirection: 'row', gap: 12 },
   note: { fontSize: 14, color: '#52525b' },
+  card: { backgroundColor: '#ffffff', borderRadius: 20, paddingHorizontal: 16 },
+  settingRow: {
+    minHeight: 52,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  settingDivider: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#e4e4e7' },
+  settingLabel: { fontSize: 17, color: '#09090b' },
 });

@@ -1,9 +1,12 @@
-// Forked from rit3zh/expo-glass-custom-menu at 0021efd (MIT). See packages/menu/NOTICE.
+// Forked from rit3zh/expo-glass-custom-menu at 0021efd (MIT). See packages/glass/NOTICE.
 package expo.modules.tabcnglass
 
 import expo.modules.tabcnglass.records.GlassMenuConfigRecord
 import expo.modules.tabcnglass.records.GlassMenuItemRecord
 import expo.modules.tabcnglass.records.GlassTriggerConfigRecord
+import expo.modules.tabcnglass.toggle.GlassSwitchMetricsRecord
+import expo.modules.tabcnglass.toggle.GlassSwitchView
+import android.graphics.Color
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 
@@ -50,6 +53,25 @@ class TabcnGlassModule : Module() {
       }
       AsyncFunction("close") { view: GlassMenuAndroidView ->
         view.post { view.close() }
+      }
+    }
+    View(GlassSwitchView::class) {
+      Events("onValueChange", "onGlassUnavailable")
+
+      Prop("value") { view: GlassSwitchView, value: Boolean? ->
+        view.value = value ?: false
+      }
+      Prop("disabled") { view: GlassSwitchView, disabled: Boolean? ->
+        view.disabled = disabled ?: false
+      }
+      Prop("onColor") { view: GlassSwitchView, color: Color? ->
+        view.onColor = color?.toArgb() ?: Color.rgb(52, 199, 89)
+      }
+      Prop("colorScheme") { view: GlassSwitchView, scheme: String? ->
+        view.dark = scheme == "dark"
+      }
+      Prop("metrics") { view: GlassSwitchView, metrics: GlassSwitchMetricsRecord? ->
+        view.metrics = metrics ?: GlassSwitchMetricsRecord()
       }
     }
   }
