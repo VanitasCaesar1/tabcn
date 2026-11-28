@@ -1,0 +1,159 @@
+import { useCallback, useMemo, useState } from 'react';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import type { SharedValue } from 'react-native-reanimated';
+import Animated, {
+  useAnimatedProps,
+  useAnimatedStyle,
+  useSharedValue,
+} from 'react-native-reanimated';
+import type { CameraController } from '../controller/use-camera-controller';
+import { formatZoom, pillText, selectedStop, type ZoomStop } from '../controller/zoom';
+import type { SurfaceRenderer } from '../surface/resolve';
+import { Surface } from '../surface/surface';
+import { timing, YELLOW } from './motion';
+import { haptic, Upright } from './optional';
+import { AnimatedText, dialRange, useDialPan, ZoomDial } from './zoom-dial';
+
+const PILL = 36;
+const PILL_SELECTED = 40;
+const HOLD_MS = 300;
+
+interface PillProps {
+  stop: ZoomStop;
+  stops: ZoomStop[];
+  zoom: SharedValue<number>;
+  ratio: number;
+  rotation: SharedValue<number>;
+  onPress: () => void;
+}
+
+/** One lens. Its size, colour and text follow the live zoom on the UI thread. */
+function Pill({ stop, stops, zoom, ratio, rotation, onPress }: PillProps) {
+  const chosen = () => {
+    'worklet';
+    return selectedStop(stops, zoom.value)?.zoom === stop.zoom;
+  };
+  const style = useAnimatedStyle(() => {
+    const on = chosen();
+    return {
+      width: timing(on ? PILL_SELECTED : PILL, 150),
+      height: timing(on ? PILL_SELECTED : PILL, 150),
+      backgroundColor: on ? 'rgba(0,0,0,0.55)' : 'transparent',
+    };
+  });
+  const textProps = useAnimatedProps(() => {
+    // On the stop it reads "1×"; between stops, the live value ("1.4×"). The new architecture
+    // draws `defaultValue`, so both are set (as in the zoom dial).
+    const onStop = Math.abs(zoom.value - stop.zoom) <= stop.zoom * 0.02;
+    const text = !chosen()
+      ? stop.label
+      : onStop
+        ? pillText(stop, true)
+        : `${formatZoom(zoom.value * ratio)}×`;
+    return { text, defaultValue: text };
+  });
+  const textStyle = useAnimatedStyle(() => ({
+    color: chosen() ? YELLOW : '#fff',
+    fontSize: chosen() ? 14 : 13,
+  }));
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${stop.label} times zoom`}
+      onPress={onPress}
+      hitSlop={4}
+    >
+      <Animated.View style={[styles.pill, style]}>
+        <Upright rotation={rotation}>
+          <AnimatedText
+            testID="zoom-pill"
+            editable={false}
+            pointerEvents="none"
+            defaultValue={stop.label}
+            animatedProps={textProps}
+            style={[styles.pillText, textStyle]}
+          />
+        </Upright>
+      </Animated.View>
+    </Pressable>
+  );
+}
+
+/**
+ * The lens pills: one small circle per stop in a translucent capsule. Tap one to zoom to it in
+ * 300 ms; hold or drag along the row to open the zoom dial.
+ */
+export function ZoomControl({
+  controller,
+  material,
+}: {
+  controller: CameraController;
+  material: SurfaceRenderer;
+}) {
+  const { stops, zoom, rotation, device, actions } = controller;
+  const ratio = device?.displayRatio ?? 1;
+  const { width } = useWindowDimensions();
+  const visible = useSharedValue(0);
+  const [open, setOpen] = useState(false);
+
+  const range = dialRange(controller, width);
+  const show = useCallback(() => setOpen(true), []);
+  const hide = useCallback(() => setOpen(false), []);
+  const makePan = useDialPan(controller, visible, range, show, hide);
+  // On the row: a drag along it, or a hold, turns the wheel. Both end up in the same handlers.
+  const rowGesture = useMemo(
+    () =>
+      Gesture.Race(
+        makePan().activeOffsetX([-8, 8]).failOffsetY([-16, 16]),
+        makePan().activateAfterLongPress(HOLD_MS),
+      ),
+    [makePan],
+  );
+  const dialPan = useMemo(() => makePan().activeOffsetX([-6, 6]), [makePan]);
+  const rowStyle = useAnimatedStyle(() => ({ opacity: 1 - visible.value }));
+
+  if (stops.length === 0) return null;
+
+  return (
+    <View style={styles.root}>
+      <GestureDetector gesture={rowGesture}>
+        <Animated.View style={rowStyle}>
+          <Surface renderer={material} shape="capsule" style={styles.capsule}>
+            {stops.map((stop) => (
+              <Pill
+                key={stop.label + stop.kind}
+                stop={stop}
+                stops={stops}
+                zoom={zoom}
+                ratio={ratio}
+                rotation={rotation}
+                onPress={() => {
+                  actions.setZoomTarget(stop.zoom);
+                  haptic.select();
+                }}
+              />
+            ))}
+          </Surface>
+        </Animated.View>
+      </GestureDetector>
+      {open ? (
+        <ZoomDial
+          controller={controller}
+          material={material}
+          visible={visible}
+          width={width}
+          pan={dialPan}
+        />
+      ) : null}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { height: 44, alignItems: 'center' },
+  capsule: { height: 44, flexDirection: 'row', paddingHorizontal: 4, gap: 2 },
+  pill: { borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
+  pillText: { padding: 0, margin: 0, minWidth: 30, textAlign: 'center', fontWeight: '600' },
+});

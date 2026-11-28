@@ -27,6 +27,7 @@
     },
     "plugins": [
       "expo-router",
+      "react-native-tabcn-camera",
       [
         "expo-splash-screen",
         {

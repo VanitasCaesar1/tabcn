@@ -259,6 +259,44 @@ function Footer({ colors, bottom }: { colors: AppColors; bottom: number }) {
       <Pressable
         role="link"
         // Cast: typed routes regenerate only when Metro runs.
+        onPress={() => router.push('/camera' as Href)}
+        style={({ pressed }) => [
+          styles.row,
+          styles.rowFirst,
+          styles.rowLast,
+          { backgroundColor: pressed ? colors.field : colors.card, borderColor: colors.border },
+        ]}
+      >
+        <View style={styles.rowBody}>
+          <Text style={[styles.rowTitle, { color: colors.text }]}>Camera</Text>
+          <Text style={[styles.summary, { color: colors.muted }]}>
+            react-native-tabcn-camera: an iPhone-style viewfinder in Liquid Glass.
+          </Text>
+        </View>
+        <Glyph d={ICONS.chevron} color={colors.faint} size={16} strokeWidth={2.2} />
+      </Pressable>
+      <Pressable
+        role="link"
+        // Cast: typed routes regenerate only when Metro runs.
+        onPress={() => router.push('/camera-card' as Href)}
+        style={({ pressed }) => [
+          styles.row,
+          styles.rowFirst,
+          styles.rowLast,
+          { backgroundColor: pressed ? colors.field : colors.card, borderColor: colors.border },
+        ]}
+      >
+        <View style={styles.rowBody}>
+          <Text style={[styles.rowTitle, { color: colors.text }]}>Camera card</Text>
+          <Text style={[styles.summary, { color: colors.muted }]}>
+            the camera as a card that grows out of a chat composer.
+          </Text>
+        </View>
+        <Glyph d={ICONS.chevron} color={colors.faint} size={16} strokeWidth={2.2} />
+      </Pressable>
+      <Pressable
+        role="link"
+        // Cast: typed routes regenerate only when Metro runs.
         onPress={() => router.push('/react-navigation' as Href)}
         style={({ pressed }) => [
           styles.row,

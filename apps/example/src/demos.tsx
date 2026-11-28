@@ -98,6 +98,7 @@ import type { TabIconProps } from 'react-native-tabcn';
 import { AccountDockDemoBar } from '@/account-dock-demo';
 import { AskDockDemoBar, AskDockScreen } from '@/ask-dock-demo';
 import {
+  CameraSheet,
   ChatDrawer,
   ComposerDockDemoBar,
   ComposerDockScreen,
@@ -846,6 +847,7 @@ export const demos: Record<string, Demo> = {
       <>
         <ModelSheet />
         <ChatDrawer />
+        <CameraSheet />
       </>
     ),
     screen: ComposerDockScreen,
