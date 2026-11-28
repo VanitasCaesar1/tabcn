@@ -45,6 +45,14 @@ function load(
           Text: (props: Record<string, unknown>) => createElement(Text, props),
           Slider: (props: Record<string, unknown>) =>
             createElement(View, { ...props, testID: 'swiftui-slider' }),
+          Menu: (props: Record<string, unknown>) =>
+            createElement(View, { ...props, testID: 'swiftui-menu' }, props.children as never),
+          Section: (props: Record<string, unknown>) =>
+            createElement(View, { ...props, testID: 'swiftui-section' }, props.children as never),
+          HStack: ({ children }: { children: never }) => createElement(View, null, children),
+          Image: () => null,
+          Stepper: (props: Record<string, unknown>) =>
+            createElement(View, { ...props, testID: 'swiftui-stepper' }),
         };
       },
       { virtual: true },
@@ -62,6 +70,8 @@ function load(
         labelStyle: (v: string) => `labelStyle:${v}`,
         tint: (v: string) => `tint:${v}`,
         buttonBorderShape: (v: string) => `shape:${v}`,
+        foregroundStyle: () => 'foregroundStyle',
+        font: () => 'font',
       }),
       { virtual: true },
     );
@@ -398,5 +408,169 @@ describe('Glass, Dialog and SearchBar', () => {
     expect(field.props.cancel).toBe('never');
     expect(screen.getByTestId('native-GlassMenuAndroidView')).toBeTruthy();
     expect(warn).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('Select, Popover and NumberInput', () => {
+  const options = (Select: Glass['Select']) => (
+    <>
+      <Select.Group label="Inside">
+        <Select.Item value="indoor" label="Dining room" />
+        <Select.Item value="bar" label="At the bar" />
+      </Select.Group>
+      <Select.Group label="Outside">
+        <Select.Item value="rooftop" label="Rooftop" disabled />
+      </Select.Group>
+    </>
+  );
+
+  it('a glass select on Android is the engine’s menu, the chosen row checked', async () => {
+    const { Select } = load('android', { nativeGlass: true });
+    const onValueChange = jest.fn();
+    await render(
+      <Select glass value="bar" onValueChange={onValueChange}>
+        {options(Select)}
+      </Select>,
+    );
+    const native = screen.getByTestId('native-GlassMenuAndroidView');
+    expect(native.props.items).toEqual([
+      { id: 'heading:0', title: 'Inside', heading: true },
+      { id: 'option:indoor', title: 'Dining room', checked: false, disabled: undefined },
+      { id: 'option:bar', title: 'At the bar', checked: true, disabled: undefined },
+      { id: 'separator:1', title: '', separator: true },
+      { id: 'heading:1', title: 'Outside', heading: true },
+      { id: 'option:rooftop', title: 'Rooftop', checked: false, disabled: true },
+    ]);
+    expect(screen.getByText('At the bar')).toBeTruthy();
+    await act(() => native.props.onItemSelect({ nativeEvent: { id: 'option:indoor' } }));
+    await act(() => native.props.onItemSelect({ nativeEvent: { id: 'heading:0' } }));
+    expect(onValueChange).toHaveBeenCalledTimes(1);
+    expect(onValueChange).toHaveBeenCalledWith('indoor');
+  });
+
+  it('on iOS it is Apple’s glass menu, a toggle per option under its heading', async () => {
+    const { Select } = load('ios', { swiftUI: true });
+    const onValueChange = jest.fn();
+    await render(
+      <Select glass value="indoor" onValueChange={onValueChange}>
+        {options(Select)}
+      </Select>,
+    );
+    const menu = screen.getByTestId('swiftui-menu');
+    expect(menu.props.modifiers).toEqual(expect.arrayContaining(['buttonStyle:glass']));
+    const sections = screen.getAllByTestId('swiftui-section');
+    expect(sections.map((section) => section.props.title)).toEqual(['Inside', 'Outside']);
+    const toggles = screen.getAllByTestId('swiftui-toggle');
+    expect(toggles.map((toggle) => [toggle.props.label, toggle.props.isOn])).toEqual([
+      ['Dining room', true],
+      ['At the bar', false],
+      ['Rooftop', false],
+    ]);
+    expect(toggles[2]?.props.modifiers).toEqual(['disabled:true']);
+    await act(() => toggles[1]?.props.onIsOnChange(true));
+    expect(onValueChange).toHaveBeenCalledWith('bar');
+  });
+
+  it('keeps PanelUI’s select for searchable lists and where glass can’t draw', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const { Select } = load('android', { nativeGlass: true });
+    await render(
+      <Select glass searchable value="bar" onValueChange={() => {}}>
+        {options(Select)}
+      </Select>,
+    );
+    expect(screen.getByTestId('panel-select')).toBeTruthy();
+    expect(warn).toHaveBeenCalledTimes(1);
+    const web = load('web', {});
+    await render(
+      <web.Select glass value="bar" onValueChange={() => {}}>
+        {options(web.Select)}
+      </web.Select>,
+    );
+    expect(screen.getByTestId('panel-select')).toBeTruthy();
+  });
+
+  it('a glass popover is Apple’s popover on iOS, with PanelUI’s content inset for glass', async () => {
+    const { Popover } = load('ios', { swiftUI: true });
+    await render(
+      <Popover glass>
+        <Popover.Content width={240}>
+          <Popover.Title>Hours</Popover.Title>
+        </Popover.Content>
+      </Popover>,
+    );
+    expect(screen.getByTestId('panel-popover').props.native).toBe(true);
+    expect(screen.getByTestId('panel-popover-content').props.className).toContain('px-5 py-4');
+  });
+
+  it('on Android the popover’s surface is the engine’s glass, with iOS’s arrow', async () => {
+    const { Popover } = load('android', { nativeGlass: true });
+    await render(
+      <Popover glass>
+        <Popover.Content>
+          <Popover.Arrow />
+          <Popover.Title>Hours</Popover.Title>
+        </Popover.Content>
+      </Popover>,
+    );
+    const content = screen.getByTestId('panel-popover-content');
+    expect(content.props.unstyled).toBe(true);
+    expect(content.props.offset).toBeCloseTo(13.7, 1);
+    expect(screen.getByTestId('native-GlassMenuAndroidView').props.cornerRadius).toBe(32);
+    // The content's own arrow, not the caller's second one.
+    expect(screen.getAllByTestId('panel-popover-arrow')).toHaveLength(1);
+  });
+
+  it('a glass number input is Apple’s stepper on iOS', async () => {
+    const { NumberInput } = load('ios', { swiftUI: true });
+    const onValueChange = jest.fn();
+    await render(
+      <NumberInput glass label="Guests" min={1} max={12} value={2} onValueChange={onValueChange} />,
+    );
+    const stepper = screen.getByTestId('swiftui-stepper');
+    expect(stepper.props).toMatchObject({ value: 2, min: 1, max: 12, step: 1 });
+    expect(screen.getByText('Guests')).toBeTruthy();
+    expect(screen.getByText('2', { includeHiddenElements: true })).toBeTruthy();
+    await act(() => stepper.props.onValueChange(3));
+    expect(onValueChange).toHaveBeenCalledWith(3);
+  });
+
+  it('on Android it is the drawn stepper: steps, stops at its bounds, repeats when held', async () => {
+    jest.useFakeTimers();
+    try {
+      const { NumberInput } = load('android', { nativeGlass: true });
+      const onValueChange = jest.fn();
+      await render(
+        <NumberInput
+          glass
+          label="Guests"
+          min={0}
+          max={5}
+          defaultValue={4}
+          onValueChange={onValueChange}
+        />,
+      );
+      const stepper = screen.getByRole('adjustable');
+      expect(stepper.props.accessibilityValue).toMatchObject({ now: 4, min: 0, max: 5 });
+      await act(() =>
+        stepper.props.onAccessibilityAction({ nativeEvent: { actionName: 'increment' } }),
+      );
+      expect(onValueChange).toHaveBeenLastCalledWith(5);
+      // At the maximum another step does nothing.
+      await act(() =>
+        stepper.props.onAccessibilityAction({ nativeEvent: { actionName: 'increment' } }),
+      );
+      expect(onValueChange).toHaveBeenCalledTimes(1);
+      expect(screen.getByText('5', { includeHiddenElements: true })).toBeTruthy();
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it('settles typed values onto the step and inside the bounds', () => {
+    const { settle } = require('../number-input') as typeof import('../number-input');
+    expect(settle(0.30000000000000004, 0, 1, 0.1)).toBe(0.3);
+    expect(settle(7, 1, 5, 1)).toBe(5);
+    expect(settle(2.6, -Infinity, Infinity, 1)).toBe(3);
   });
 });

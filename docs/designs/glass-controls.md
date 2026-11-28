@@ -476,6 +476,26 @@ unmounts. Lined up by the dim, the panel stays within about 5% of Apple's at eve
 within a frame on Android. Each opening remounts the panel, because on iOS Apple's material never
 comes back once it has faded, so reopening mid-fade would otherwise show an empty panel.
 
+## Phase 3: Select, Popover and NumberInput (29 Nov 2026)
+
+Approved by the founder from the "what's next" list (Toast declined). Each takes PanelUI's props plus `glass`.
+
+- **`Select`**: iOS 26's pop-up button. On iOS a glass `Menu` (`@expo/ui`) whose label is the chosen option and ⌃⌄, holding one `Section` per `Select.Group` and a `Toggle` per option: inside a menu a toggle is drawn as a picker's row (Apple's checkmark leading, every row indented alike), and unlike an inline `Picker` it keeps the section headings and honours `disabled`. Toggles are remounted on every pick, so a press on the checked row can't leave it unchecked natively. On Android the engine's anchor view with rows (`checked`, `heading`, `separator`), as `react-native-tabcn-menu` draws, so the capsule swells and morphs into the menu. Options are read from the written `Select.Item`/`Select.Group` children; `searchable` keeps PanelUI's select.
+- **`Popover`**: on iOS PanelUI's `native` path, which is Apple's popover (glass on iOS 26, anchored on a phone, its own arrow). On Android PanelUI's positioned panel with `unstyled` and the engine's glass as its `background`, plus iOS's arrow drawn as PanelUI's arrow scaled 1.5× in the glass's settled colour (the engine only rounds rectangles). Content is inset 20 points at the sides and 16 above and below on both platforms: PanelUI's 8 put the text against the 32-point corner (founder, 29 Nov).
+- **`NumberInput`**: Apple's stepper. A settings row: the label leading, the value and the − | + trailing. iOS draws `@expo/ui`'s `Stepper`; Android and everywhere else draw it in React Native (two halves of a grey capsule, the signs drawn as bars, adjustable for TalkBack). No text field: `editable` and the field props are unused.
+
+Measured on the iOS 26.5 simulator (light and dark, 3×):
+
+|                | iOS 26.5                                                                                                                         | Android build                                               |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| Pop-up capsule | 134 × 34 pt, text inset 12, chevron 8 × 12 pt, 14 pt from the end                                                                | 34 pt high, 12 pt inset, Lucide ⌃⌄ at 19 pt (same ink size) |
+| Popover        | 240 pt wide (asked width), corner 32, 243 over a white card, 30 over a dark one                                                  | corner 32, tint `#F2F2F2` 0.8 / `#1C1C1E` 0.7               |
+| Popover arrow  | 12 pt tall, ~26 pt at the panel, tip 1 pt short of the trigger                                                                   | 18 pt square turned 45°, offset 13.7                        |
+| Stepper        | 93 × 32 pt capsule; fill (120,120,128) at 0.12 light, (118,118,128) at 0.18 dark; 1 pt divider; signs 12 pt with a 1.7 pt stroke | the same values                                             |
+| Stepper hold   | +1 on touch; none more before ~1 s; then 3 more by 1.8 s; to +10 within 4 s                                                      | 1 s delay, then 350 ms quickening 50 ms a step to 100 ms    |
+
+Known differences: Android doesn't dim the page's tint colours while a popover is open (iOS greys the accent); the Android arrow is a flat colour, not glass, so over a busy photo it can differ from the frosted panel by a few levels.
+
 ## Non-Functional Requirements
 
 -   **Performance:** Goal 3's numbers, measured with `dumpsys gfxinfo` on the emulator during

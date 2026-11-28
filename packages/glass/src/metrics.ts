@@ -101,3 +101,16 @@ export const SEGMENTED_METRICS = {
   pressResponse: 0.25,
   pressDamping: 0.8,
 } as const;
+
+/** iOS 26's stepper, in points (measured on iOS 26.5). */
+export const STEPPER_METRICS = {
+  width: 93,
+  height: 32,
+  /** The − and + are bars this long and this thick. */
+  glyph: 12,
+  stroke: 1.7,
+  /** The hairline between the halves. */
+  divider: 20,
+  /** A half at its bound dims its sign to this. */
+  offOpacity: 0.3,
+} as const;

@@ -126,7 +126,10 @@
       "^panelui-native/primitives/portal$": "<rootDir>/jest/panelui-portal.js",
       "^panelui-native/primitives/scrim$": "<rootDir>/jest/panelui-scrim.js",
       "^react-native-reanimated$": "<rootDir>/jest/reanimated.js",
-      "^react-native-safe-area-context$": "<rootDir>/jest/safe-area.js"
+      "^react-native-safe-area-context$": "<rootDir>/jest/safe-area.js",
+      "^panelui-native/components/select$": "<rootDir>/jest/panelui-select.js",
+      "^panelui-native/components/popover$": "<rootDir>/jest/panelui-popover.js",
+      "^panelui-native/components/number-input$": "<rootDir>/jest/panelui-number-input.js"
     }
   }
 }

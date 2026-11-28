@@ -15,7 +15,7 @@ interface SwiftUI {
   toggleStyle: (style: 'automatic' | 'switch' | 'button') => unknown;
   buttonStyle: (style: 'glass' | 'glassProminent') => unknown;
   controlSize: (size: 'mini' | 'small' | 'regular' | 'large' | 'extraLarge') => unknown;
-  pickerStyle: (style: 'segmented') => unknown;
+  pickerStyle: (style: 'segmented' | 'menu' | 'inline') => unknown;
   tag: (value: string) => unknown;
   labelStyle: (style: 'iconOnly' | 'titleAndIcon') => unknown;
   tint: (color: string) => unknown;
@@ -68,4 +68,45 @@ export function swiftUIAvailable(): boolean {
 export function iosGlass(): boolean {
   if (Platform.OS !== 'ios') return false;
   return Number.parseInt(String(Platform.Version), 10) >= 26 && swiftUIAvailable();
+}
+
+interface SwiftUIExtras {
+  Menu: View;
+  Section: View;
+  HStack: View;
+  Image: View;
+  Stepper: View;
+  foregroundStyle: (style: { type: 'hierarchical'; style: 'primary' | 'secondary' }) => unknown;
+  font: (params: { size?: number; weight?: 'regular' | 'medium' | 'semibold' }) => unknown;
+}
+
+let extras: SwiftUIExtras | null | undefined;
+
+/**
+ * The SwiftUI parts Select and NumberInput add on top of `swiftUI()`, loaded on their own so an
+ * `@expo/ui` without one of them costs those two controls only.
+ */
+export function swiftUIExtras(): SwiftUIExtras | null {
+  if (extras !== undefined) return extras;
+  if (!swiftUI()) {
+    extras = null;
+    return extras;
+  }
+  try {
+    const ui = require('@expo/ui/swift-ui') as Partial<SwiftUIExtras>;
+    const mods = require('@expo/ui/swift-ui/modifiers') as Partial<SwiftUIExtras>;
+    const parts = {
+      Menu: ui.Menu,
+      Section: ui.Section,
+      HStack: ui.HStack,
+      Image: ui.Image,
+      Stepper: ui.Stepper,
+      foregroundStyle: mods.foregroundStyle,
+      font: mods.font,
+    };
+    extras = Object.values(parts).every(Boolean) ? (parts as SwiftUIExtras) : null;
+  } catch {
+    extras = null;
+  }
+  return extras;
 }

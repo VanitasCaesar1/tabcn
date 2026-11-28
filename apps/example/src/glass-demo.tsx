@@ -13,8 +13,11 @@ import {
   Button,
   Dialog,
   Glass,
+  NumberInput,
   nativeGlassAvailable,
+  Popover,
   SearchBar,
+  Select,
   Slider,
   Switch,
   Tabs,
@@ -60,6 +63,8 @@ export function GlassDemo() {
   const [saved, setSaved] = useState(false);
   const [query, setQuery] = useState('');
   const [confirming, setConfirming] = useState(false);
+  const [seating, setSeating] = useState<string | undefined>('indoor');
+  const [guests, setGuests] = useState(2);
 
   useEffect(() => {
     notifyParent({ type: 'tabcn:ready' });
@@ -229,6 +234,54 @@ export function GlassDemo() {
               </ToggleButton>
             </View>
           </View>
+          <Text style={[styles.heading, { color: colors.text }]}>Booking</Text>
+          <View style={[styles.card, { backgroundColor: colors.card }]}>
+            <View
+              style={[
+                styles.settingRow,
+                styles.settingDivider,
+                { borderBottomColor: colors.separator },
+              ]}
+            >
+              <Text style={[styles.settingLabel, { color: colors.text }]}>Seating</Text>
+              <Select glass value={seating} onValueChange={setSeating} placeholder="Choose">
+                <Select.Group label="Inside">
+                  <Select.Item value="indoor" label="Dining room" />
+                  <Select.Item value="bar" label="At the bar" />
+                </Select.Group>
+                <Select.Group label="Outside">
+                  <Select.Item value="terrace" label="Terrace" />
+                  <Select.Item value="rooftop" label="Rooftop" disabled />
+                </Select.Group>
+              </Select>
+            </View>
+            <View style={[styles.stepperRow, { borderBottomColor: colors.separator }]}>
+              <NumberInput
+                glass
+                label="Guests"
+                min={1}
+                max={12}
+                value={guests}
+                onValueChange={setGuests}
+              />
+            </View>
+            <View style={styles.settingRow}>
+              <Text style={[styles.settingLabel, { color: colors.text }]}>Opening hours</Text>
+              <Popover glass>
+                <Popover.Trigger>
+                  <Button glass variant="secondary" size="sm">
+                    Today
+                  </Button>
+                </Popover.Trigger>
+                <Popover.Content placement="bottom" align="end" width={264}>
+                  <Popover.Title>Open until 23:00</Popover.Title>
+                  <Popover.Description>
+                    Kitchen closes at 22:00. Brunch on weekends from 9:00.
+                  </Popover.Description>
+                </Popover.Content>
+              </Popover>
+            </View>
+          </View>
           <Dialog open={confirming} onOpenChange={setConfirming}>
             <Dialog.Trigger>
               <Button glass variant="destructive">
@@ -326,6 +379,11 @@ const styles = StyleSheet.create({
   settingDivider: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#e4e4e7' },
   settingLabel: { fontSize: 17, color: '#09090b' },
   controls: { paddingVertical: 16, gap: 12 },
+  stepperRow: {
+    minHeight: 52,
+    justifyContent: 'center',
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
   panelText: { fontSize: 15, color: '#52525b' },
   sliderRow: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 8 },
   value: { fontSize: 17, color: '#52525b', fontVariant: ['tabular-nums'] },
