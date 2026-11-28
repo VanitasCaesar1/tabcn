@@ -18,6 +18,11 @@ export interface PreviewGesturesProps {
   onSwipeMode: (dir: 1 | -1) => void;
   onSwipeUp: () => void;
   onSwipeDown?: () => void;
+  /**
+   * A band this tall along the bottom where taps and holds don't focus: the zoom pills sit there,
+   * and a tap on a pill must not also move the focus.
+   */
+  ignoreBottom?: number;
   /** Replaces the tap-to-focus: the tray is open and a tap closes it. */
   onTap?: () => void;
   children: ReactNode;
@@ -36,10 +41,16 @@ export function PreviewGestures({
   onSwipeUp,
   onSwipeDown,
   onTap,
+  ignoreBottom = 0,
   children,
 }: PreviewGesturesProps) {
   const { zoom, exposure, device, focusTarget } = controller;
   const exposureUntil = useSharedValue(0);
+  const height = useSharedValue(0);
+  const band = useSharedValue(ignoreBottom);
+  useEffect(() => {
+    band.value = ignoreBottom;
+  }, [band, ignoreBottom]);
   const pinchStart = useSharedValue(1);
   const panMode = useSharedValue(0);
   const exposureStart = useSharedValue(0);
@@ -127,6 +138,7 @@ export function PreviewGestures({
       .minDuration(LOCK_MS)
       .onStart((e) => {
         'worklet';
+        if (e.y > height.value - band.value) return;
         runOnJS(lock)({ x: e.x, y: e.y });
         runOnJS(haptic.medium)();
       });
@@ -135,7 +147,7 @@ export function PreviewGestures({
       .maxDistance(10)
       .onEnd((e, success) => {
         'worklet';
-        if (success) runOnJS(focus)({ x: e.x, y: e.y });
+        if (success && e.y <= height.value - band.value) runOnJS(focus)({ x: e.x, y: e.y });
       });
 
     return Gesture.Simultaneous(pinch, Gesture.Race(pan, hold, tap));
@@ -156,11 +168,19 @@ export function PreviewGestures({
     swipeMode,
     swipeUp,
     swipeDown,
+    height,
+    band,
   ]);
 
   return (
     <GestureDetector gesture={gesture}>
-      <View collapsable={false} style={styles.fill}>
+      <View
+        collapsable={false}
+        style={styles.fill}
+        onLayout={(e) => {
+          height.value = e.nativeEvent.layout.height;
+        }}
+      >
         {children}
         <FocusReticle controller={controller} exposureUntil={exposureUntil} />
       </View>

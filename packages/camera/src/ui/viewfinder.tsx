@@ -199,6 +199,8 @@ function Screen(props: ViewfinderProps) {
         onSwipeUp={openTray}
         onSwipeDown={trayOpen ? closeTray : undefined}
         onTap={trayOpen ? closeTray : undefined}
+        // The zoom pills: 35 pt above the preview's bottom, about 44 pt tall.
+        ignoreBottom={trayOpen ? 0 : 64}
       >
         <PreviewStage
           controller={ui}

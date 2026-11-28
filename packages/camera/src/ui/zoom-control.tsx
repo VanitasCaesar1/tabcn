@@ -28,12 +28,14 @@ interface PillProps {
 
 /** One lens. Its size, colour and text follow the live zoom on the UI thread. */
 function Pill({ stop, stops, zoom, ratio, rotation, onPress }: PillProps) {
-  const chosen = () => {
+  // Each worklet reads `zoom.value` itself: Reanimated re-runs a style only for shared values in
+  // its own closure, not ones read inside a helper it calls.
+  const chosen = (z: number) => {
     'worklet';
-    return selectedStop(stops, zoom.value)?.zoom === stop.zoom;
+    return selectedStop(stops, z)?.zoom === stop.zoom;
   };
   const circle = useAnimatedStyle(() => {
-    const on = chosen();
+    const on = chosen(zoom.value);
     return {
       opacity: timing(on ? 1 : 0, 150),
       transform: [{ scale: timing(on ? 1 : 0.8, 150) }],
@@ -43,7 +45,7 @@ function Pill({ stop, stops, zoom, ratio, rotation, onPress }: PillProps) {
     // On the stop it reads "1×"; between stops, the live value ("1.4×"). The new architecture
     // draws `defaultValue`, so both are set (as in the zoom dial).
     const onStop = Math.abs(zoom.value - stop.zoom) <= stop.zoom * 0.02;
-    const text = !chosen()
+    const text = !chosen(zoom.value)
       ? stop.label
       : onStop
         ? pillText(stop, true)
@@ -51,7 +53,7 @@ function Pill({ stop, stops, zoom, ratio, rotation, onPress }: PillProps) {
     return { text, defaultValue: text };
   });
   const textStyle = useAnimatedStyle(() => ({
-    color: chosen() ? YELLOW : '#fff',
+    color: chosen(zoom.value) ? YELLOW : '#fff',
   }));
 
   return (

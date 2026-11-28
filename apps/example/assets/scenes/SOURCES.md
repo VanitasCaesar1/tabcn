@@ -66,4 +66,4 @@ shown at (2x), turned black and white, and saved as WebP.
 | `post-9.webp`       | 1029      | freddie marriage             | https://unsplash.com/photos/utwYoEu9SU8 | Unsplash License |
 | `post-10.webp`      | 659       | Alexander Dimitrov           | https://unsplash.com/photos/KGy1GFeKBu4 | Unsplash License |
 
-`../camera/demo.mp4` (1080x1920, 8 s, no audio) is derived from `post-1.webp`, `post-3.webp`, `post-5.webp` and `post-6.webp`: a slow pan and zoom across each with crossfades, for the camera's demo engine. Same Unsplash License as the photos.
+`../camera/demo.mp4` (720x1280, 10 s loop, no audio) is derived from `post-5.webp`: one slow, slightly unsteady pan across it, so the camera's demo engine looks like a live view. Same Unsplash License as the photos.
