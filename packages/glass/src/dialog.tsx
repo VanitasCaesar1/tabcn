@@ -9,7 +9,7 @@
  * - `Dialog.Actions` holding `Dialog.Action`s: grey 48pt capsules, side by side for two and stacked
  *   for more, inset 16pt, red text for `destructive`;
  * - it grows in from about 110% while the dim fades in (on iOS without fading the panel, since
- *   Apple's material never renders if it starts transparent).
+ *   Apple's material never renders if it starts transparent), and fades out in about 300ms.
  *
  * The glass panel is drawn in this package's own overlay on both platforms. Apple's material never
  * rendered inside PanelUI's dialog, which fades and zooms in from nothing, and PanelUI's dim is much
@@ -45,7 +45,6 @@ import {
 } from 'react-native';
 import Animated, {
   Easing,
-  FadeOut,
   useAnimatedStyle,
   useSharedValue,
   withTiming,
@@ -108,6 +107,9 @@ const PANEL_MATERIAL = {
   // still showed through the light panel. Dark was already right.
   tintOpacity: { light: 0.9, dark: 0.75 },
 };
+
+const EXIT_MS = 300;
+const DIM_EXIT_MS = 300;
 
 interface OpenState {
   open: boolean;
@@ -262,16 +264,38 @@ function GlassAlert({
   const insets = useSafeAreaInsets();
   const scale = useSharedValue(1.1);
   const fade = useSharedValue(0);
+  // The whole overlay, panel and dim together, on the way out.
+  const leave = useSharedValue(1);
+  // The dim leaves ahead of the panel: on iOS 26.5 it is 63% gone when the panel is 39% gone.
+  const dimLeave = useSharedValue(1);
   const ios = Platform.OS === 'ios';
+  // Still drawn while it fades out after `open` turns false. The portal unmounts its content at
+  // once, so a layout `exiting` animation never gets to play.
+  const [shown, setShown] = useState(state.open);
+  // A fresh panel per opening: on iOS, Apple's material never comes back once it has faded, so
+  // reopening mid-fade would otherwise show an empty panel.
+  const [opening, setOpening] = useState(0);
 
   useEffect(() => {
-    if (!state.open) return;
-    scale.value = 1.1;
-    fade.value = 0;
-    const timing = { duration: 220, easing: Easing.out(Easing.cubic) };
-    scale.value = withTiming(1, timing);
-    fade.value = withTiming(1, timing);
-  }, [state.open, scale, fade]);
+    if (state.open) {
+      setShown(true);
+      setOpening((count) => count + 1);
+      scale.value = 1.1;
+      fade.value = 0;
+      leave.value = 1;
+      dimLeave.value = 1;
+      const timing = { duration: 220, easing: Easing.out(Easing.cubic) };
+      scale.value = withTiming(1, timing);
+      fade.value = withTiming(1, timing);
+      return;
+    }
+    // Apple's alert leaves by fading, panel and dim together, without changing size: barely moving
+    // for the first frames, half gone at about 130ms, done by about 300ms (iOS 26.5, 30 fps).
+    leave.value = withTiming(0, { duration: EXIT_MS, easing: Easing.out(Easing.quad) });
+    dimLeave.value = withTiming(0, { duration: DIM_EXIT_MS, easing: Easing.out(Easing.quad) });
+    const timer = setTimeout(() => setShown(false), EXIT_MS);
+    return () => clearTimeout(timer);
+  }, [state.open, scale, fade, leave, dimLeave]);
 
   // Back closes it on Android, as every Android dialog does.
   useEffect(() => {
@@ -283,21 +307,22 @@ function GlassAlert({
     return () => subscription.remove();
   }, [state.open, state]);
 
-  const dimStyle = useAnimatedStyle(() => ({ opacity: fade.value }));
-  // iOS: scale only, since Apple's material never renders if it starts transparent.
-  const panelStyle = useAnimatedStyle(() =>
-    ios
-      ? { transform: [{ scale: scale.value }] }
-      : { opacity: fade.value, transform: [{ scale: scale.value }] },
-  );
+  const dimStyle = useAnimatedStyle(() => ({ opacity: fade.value * dimLeave.value }));
+  // In: scale only on iOS, since Apple's material never renders if it starts transparent; scale and
+  // fade on Android. Out: a fade on both (`leave`).
+  const panelStyle = useAnimatedStyle(() => ({
+    opacity: (ios ? 1 : fade.value) * leave.value,
+    transform: [{ scale: scale.value }],
+  }));
 
-  if (!state.open) return null;
+  if (!shown) return null;
   return (
     <ModalPortal>
       <OpenContext value={state}>
         <GlassPanelContext value>
           <Animated.View
-            exiting={FadeOut.duration(150)}
+            // While it fades out it no longer takes touches.
+            pointerEvents={state.open ? 'auto' : 'none'}
             style={[styles.overlay, { paddingTop: insets.top, paddingBottom: insets.bottom }]}
           >
             <Animated.View
@@ -309,7 +334,11 @@ function GlassAlert({
               style={StyleSheet.absoluteFill}
               onPress={dismissible ? () => state.setOpen(false) : undefined}
             />
-            <Animated.View accessibilityViewIsModal style={[styles.frame, panelStyle]}>
+            <Animated.View
+              key={opening}
+              accessibilityViewIsModal
+              style={[styles.frame, panelStyle]}
+            >
               <GlassSurface
                 radius={ALERT.radius}
                 material={PANEL_MATERIAL}

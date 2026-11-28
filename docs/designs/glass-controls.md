@@ -462,6 +462,20 @@ with two and three buttons, ours with three and a long message, a glass card ove
 -   **Not checked:** dynamic type, VoiceOver/TalkBack inside the glass dialog, the dialog's exit
     motion against Apple's.
 
+## Dialog exit, matched to Apple's (29 Nov 2026)
+
+Apple's alert closing (tapping a button), recorded at 30 fps on iOS 26.5 and measured per frame
+(share of the panel still visible, and the dim's brightness): it fades without changing size, after
+a one-frame pause, 94 → 93 → 83 → 61 → 49 → 29 → 11 → 7 → 4 → 3 %, with the dim clearing on about the
+same curve. That is an ease-out over about 300 ms for both.
+
+Ours didn't animate at all at first: PanelUI's portal unmounts its content at once, so a Reanimated
+`exiting` animation never played (it measured as a 4-frame cut). The glass dialog now keeps itself
+mounted while `open` is false, fades the panel and the dim with `Easing.out(quad)` over 300 ms, then
+unmounts. Lined up by the dim, the panel stays within about 5% of Apple's at every frame on iOS, and
+within a frame on Android. Each opening remounts the panel, because on iOS Apple's material never
+comes back once it has faded, so reopening mid-fade would otherwise show an empty panel.
+
 ## Non-Functional Requirements
 
 -   **Performance:** Goal 3's numbers, measured with `dumpsys gfxinfo` on the emulator during

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import * as React from 'react';
 import { createElement } from 'react';
 import * as ReactNative from 'react-native';
@@ -365,6 +365,27 @@ describe('Glass, Dialog and SearchBar', () => {
     expect(screen.getByTestId('panel-glass').props.radius).toBe(35);
     await fireEvent.press(screen.getByText('Keep it'));
     expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  it('a glass dialog stays drawn while it fades out, then unmounts', async () => {
+    jest.useFakeTimers();
+    try {
+      const { Dialog } = load('android', { nativeGlass: true });
+      const tree = (open: boolean) => (
+        <Dialog open={open}>
+          <Dialog.Content glass>
+            <Dialog.Title>Leaving</Dialog.Title>
+          </Dialog.Content>
+        </Dialog>
+      );
+      const view = await render(tree(true));
+      await view.rerender(tree(false));
+      expect(screen.getByText('Leaving')).toBeTruthy();
+      await act(() => jest.advanceTimersByTime(300));
+      expect(screen.queryByText('Leaving')).toBeNull();
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
   it('a glass search bar is a pill field alone, in a glass capsule', async () => {
