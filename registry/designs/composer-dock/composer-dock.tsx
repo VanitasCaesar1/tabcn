@@ -58,7 +58,9 @@ import Animated, {
 import { TabBarRoot, type TabItem, useTabBar } from 'react-native-tabcn';
 import { TabScrub } from 'react-native-tabcn/gestures';
 import { Composer } from './composer-dock-composer';
+import { PhotoIcon } from './composer-dock-icons';
 import { MenuRow, type Pointer, Popover } from './composer-dock-menu';
+import { RecentsStrip, useScreenReader } from './composer-dock-recents';
 import { DockTab, ScrubLabel } from './composer-dock-tabs';
 import {
   ATTACH_CARD_WIDTH,
@@ -67,6 +69,8 @@ import {
   type ComposerDockColors,
   type ComposerDockLabels,
   type ComposerDockMenu,
+  type ComposerDockRecents,
+  type ComposerDockTrayItem,
   defaultColors,
   defaultLabels,
   type Frame,
@@ -86,6 +90,9 @@ export type {
   ComposerDockLabels,
   ComposerDockMenu,
   ComposerDockMenuItem,
+  ComposerDockRecentPhoto,
+  ComposerDockRecents,
+  ComposerDockTrayItem,
 } from './composer-dock-theme';
 
 export interface ComposerDockProps {
@@ -106,6 +113,25 @@ export interface ComposerDockProps {
   onDictatePress?: () => void;
   /** The + button's menu, in groups split by a gap. Leave out to hide the + button. */
   attachments?: readonly (readonly ComposerDockAttachment[])[];
+  /**
+   * Hold + for a strip of recent photos: slide along it and lift on one to choose it. The app
+   * supplies the photos (the design never reads the library). Leave out for no hold.
+   */
+  recents?: ComposerDockRecents;
+  /**
+   * What is attached, shown as thumbnails at the top of the composer's card. A non-empty tray
+   * opens the card; Send waits while any item uploads (`progress` below 1) or has `failed`.
+   */
+  tray?: readonly ComposerDockTrayItem[];
+  /** Runs when a tray item's × is pressed. */
+  onRemoveTrayItem?: (key: string) => void;
+  /** Runs when a tray item is pressed (retry a failed upload, or open a preview). */
+  onTrayItemPress?: (key: string) => void;
+  /**
+   * Reports the composer's frame in window coordinates each time + opens its menu, so an app can
+   * grow its own screen (a camera card) out of the composer when a menu row is chosen.
+   */
+  onComposerLayout?: (frame: Frame) => void;
   /** Hold menus, keyed by the tab's route name. A tab without one has no hold menu. */
   menus?: Readonly<Record<string, ComposerDockMenu>>;
   /** The tab under the finger while scrubbing, then `null` when the finger lifts. */
@@ -135,6 +161,11 @@ export function ComposerDock({
   onVoicePress,
   onDictatePress,
   attachments,
+  recents,
+  tray,
+  onRemoveTrayItem,
+  onTrayItemPress,
+  onComposerLayout,
   menus,
   onScrubTab,
   scrub = true,
@@ -163,6 +194,13 @@ export function ComposerDock({
   const dockRef = useRef<ComponentRef<typeof View>>(null);
   const [origin, setOrigin] = useState({ x: 0, y: 0 });
   const [lifts, setLifts] = useState(0);
+  // The recents strip: where the composer and + were when it opened, kept while it closes.
+  const plusRef = useRef<ComponentRef<typeof View>>(null);
+  const [strip, setStrip] = useState<{ composer: Frame; originX: number } | null>(null);
+  const [shownStrip, setShownStrip] = useState(strip);
+  if (strip && strip !== shownStrip) setShownStrip(strip);
+  const [stripLifts, setStripLifts] = useState(0);
+  const screenReader = useScreenReader();
 
   // Holding a tab opens its menu, and the same finger can then slide onto a row and lift to
   // choose it. One pan on the row starts after the long-press delay and follows that finger
@@ -236,6 +274,62 @@ export function ComposerDock({
   };
   const openRef = useRef(openMenu);
   openRef.current = openMenu;
+
+  const openStrip = () =>
+    measure(dockRef, (dock) => {
+      setOrigin(overlayOrigin(dock));
+      measure(composerRef, (composer) => {
+        const show = (originX: number) => {
+          if (haptics) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+          setStrip({ composer, originX });
+        };
+        if (plusRef.current) plusRef.current.measureInWindow((x, _y, width) => show(x + width / 2));
+        else show(composer.x + 30);
+      });
+    });
+  const openStripRef = useRef(openStrip);
+  openStripRef.current = openStrip;
+  // Holding + opens the strip, and the same finger slides along it (see `holdGesture`).
+  const plusHold = useMemo(() => {
+    const lift = () => setStripLifts((n) => n + 1);
+    return Gesture.Pan()
+      .activateAfterLongPress(LONG_PRESS_MS)
+      .failOffsetX([-8, 8])
+      .failOffsetY([-8, 8])
+      .onStart(() => {
+        'worklet';
+        pointer.value = null;
+        runOnJS(openStripRef.current)();
+      })
+      .onUpdate((e) => {
+        'worklet';
+        pointer.value = { x: e.absoluteX, y: e.absoluteY };
+      })
+      .onEnd(() => {
+        'worklet';
+        runOnJS(lift)();
+      });
+  }, [pointer]);
+  // A screen reader can't hold and slide: the attachment menu gets a row that opens the strip.
+  const menuGroups =
+    screenReader && recents && attachments
+      ? attachments.map((group, g) =>
+          g === 0
+            ? [
+                {
+                  key: 'recents',
+                  label: labels.recentPhotos,
+                  icon: PhotoIcon,
+                  onPress: () => {
+                    pointer.value = null;
+                    openStripRef.current();
+                  },
+                },
+                ...group,
+              ]
+            : group,
+        )
+      : attachments;
   // The last menu shown, kept while its card fades out after it closes.
   const [shownHeld, setShownHeld] = useState(held);
   if (held && held !== shownHeld) setShownHeld(held);
@@ -308,10 +402,18 @@ export function ComposerDock({
                 ? () =>
                     measure(dockRef, (dock) => {
                       setOrigin(overlayOrigin(dock));
-                      measure(composerRef, (frame) => setAttach(frame));
+                      measure(composerRef, (frame) => {
+                        onComposerLayout?.(frame);
+                        setAttach(frame);
+                      });
                     })
                 : undefined
             }
+            plusRef={plusRef}
+            plusGesture={recents && attachments ? plusHold : undefined}
+            tray={tray ?? []}
+            onRemoveTrayItem={onRemoveTrayItem}
+            onTrayItemPress={onTrayItemPress}
             dimmed={scrubbing !== null}
             glass={glass}
           />
@@ -409,6 +511,22 @@ export function ComposerDock({
         }
       </Popover>
 
+      {recents && shownStrip ? (
+        <RecentsStrip
+          open={strip !== null}
+          onClose={() => setStrip(null)}
+          recents={recents}
+          composer={shownStrip.composer}
+          originX={shownStrip.originX}
+          origin={origin}
+          pointer={pointer}
+          lifts={stripLifts}
+          haptics={haptics}
+          colors={colors}
+          labels={labels}
+        />
+      ) : null}
+
       <Popover
         open={attach !== null}
         onClose={() => setAttach(null)}
@@ -426,7 +544,7 @@ export function ComposerDock({
         labels={labels}
       >
         {(close) =>
-          attachments?.map((group, g) => (
+          menuGroups?.map((group, g) => (
             <View key={group.map((a) => a.key).join()} style={g > 0 ? styles.groupGap : null}>
               {group.map((a) => (
                 <MenuRow

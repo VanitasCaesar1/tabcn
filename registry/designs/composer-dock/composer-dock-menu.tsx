@@ -54,7 +54,7 @@ const AnimatedBlurView = Animated.createAnimatedComponent(BlurView);
  * The blur that clears over a growing menu takes the screen's tone: dark on a dark
  * `background`, light otherwise.
  */
-function blurTint(background: string): 'light' | 'dark' {
+export function blurTint(background: string): 'light' | 'dark' {
   const value = processColor(background);
   if (typeof value !== 'number') return 'light';
   const r = (value >>> 16) & 255;

@@ -3,7 +3,7 @@
  * Part of the Composer Dock design (composer-dock.tsx). Built on tabcn: https://github.com/VanitasCaesar1/tabcn
  */
 import type { ComponentRef, ReactNode, RefObject } from 'react';
-import type { View } from 'react-native';
+import type { ImageSourcePropType, View } from 'react-native';
 import { Easing, FadeIn, FadeOut, LinearTransition, ReduceMotion } from 'react-native-reanimated';
 import { tabcnTiming } from 'react-native-tabcn';
 
@@ -46,6 +46,10 @@ export const defaultColors = {
   label: '#1f1e1d',
   /** Its text. */
   labelText: '#ffffff',
+  /** The upload ring over a tray thumbnail, and the retry glyph. */
+  trayRing: '#ffffff',
+  /** The recents strip's "Photos" badge (its text is white). */
+  stripBadge: 'rgba(32, 31, 30, 0.88)',
 };
 
 export type ComposerDockColors = typeof defaultColors;
@@ -71,6 +75,15 @@ export const defaultLabels = {
   closeMenu: 'Close menu',
   /** A menu row marked unread, given its label. */
   unread: (label: string) => `${label}, unread`,
+  /** The attachment menu's row that opens the recents strip, and the strip, for screen readers. */
+  recentPhotos: 'Recent photos',
+  /** A tray item without a name, and the × beside it, given the name. */
+  attachment: 'Attachment',
+  removeAttachment: (name: string) => `Remove ${name}`,
+  /** A tray item that failed to upload, given its name. */
+  retryUpload: (name: string) => `Retry ${name}`,
+  /** A tray item while it uploads. */
+  uploading: 'Uploading',
 };
 
 /** What Composer Dock's buttons and menus are called, for translation. */
@@ -112,6 +125,33 @@ export interface ComposerDockAttachment {
   onPress: () => void;
 }
 
+export interface ComposerDockRecentPhoto {
+  key: string;
+  source: ImageSourcePropType;
+  accessibilityLabel?: string;
+}
+
+export interface ComposerDockRecents {
+  /** The photos to show, newest first. The design never reads the photo library itself. */
+  items: readonly ComposerDockRecentPhoto[];
+  /** The badge's text. Default 'Photos'. */
+  label?: string;
+  /** Runs with the photo lifted on, as the strip closes. */
+  onChoose: (item: ComposerDockRecentPhoto) => void;
+}
+
+export interface ComposerDockTrayItem {
+  key: string;
+  /** An image to show. A file without a preview shows `icon` and `name` instead. */
+  source?: ImageSourcePropType;
+  icon?: ComposerDockIcon;
+  name?: string;
+  /** 0 to 1 while uploading, then leave out. Draws a ring over the thumbnail. */
+  progress?: number;
+  /** Shows a retry glyph instead of the ring. */
+  failed?: boolean;
+}
+
 export interface Frame {
   x: number;
   y: number;
@@ -134,6 +174,11 @@ export const LONG_PRESS_MS = 500;
 export const TAB_WIDTH = 80;
 export const HOLD_CARD_WIDTH = 296;
 export const ATTACH_CARD_WIDTH = 168;
+/** The recents strip: its height (each thumbnail is a square this big), and its gap above the composer. */
+export const STRIP_HEIGHT = 96;
+export const STRIP_GAP = 12;
+/** A tray thumbnail's side, and its corner. */
+export const TRAY_THUMB = 72;
 
 export const fade = { ...tabcnTiming, reduceMotion: ReduceMotion.System };
 export const glide = LinearTransition.duration(240)

@@ -5,7 +5,12 @@
 // that floats over it. Sending a message adds it to the chat with a short reply.
 
 import type { TrueSheet as TrueSheetType } from '@lodev09/react-native-true-sheet';
-import { ComposerDock, type ComposerDockMenu } from '@registry/composer-dock/composer-dock';
+import {
+  ComposerDock,
+  type ComposerDockMenu,
+  type ComposerDockRecents,
+  type ComposerDockTrayItem,
+} from '@registry/composer-dock/composer-dock';
 import {
   ArtifactItemIcon,
   ArtifactsIcon,
@@ -29,6 +34,7 @@ import { router } from 'expo-router';
 import { type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import {
   Alert,
+  type ImageSourcePropType,
   Keyboard,
   Modal,
   Pressable,
@@ -54,6 +60,7 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { type TabItem, tabcnTiming } from 'react-native-tabcn';
+import { COVERS, POSTS } from '@/scenes/photos';
 import { TrueSheet } from '@/true-sheet';
 
 export const COMPOSER_BACKGROUND = '#f8f8f6';
@@ -108,6 +115,7 @@ interface DemoState {
   effort: number;
   pickingModel: boolean;
   drawer: boolean;
+  tray: ComposerDockTrayItem[];
 }
 
 // The chat opens part-way through a conversation, so the dock sits under real content.
@@ -137,6 +145,7 @@ let state: DemoState = {
   effort: RECOMMENDED,
   pickingModel: false,
   drawer: false,
+  tray: [],
 };
 const listeners = new Set<() => void>();
 function set(patch: Partial<DemoState>) {
@@ -172,12 +181,38 @@ function send(text: string) {
   }, 700);
 }
 
+// Bundled photos stand in for the library, which a real app reads with expo-media-library.
+const RECENT_PHOTOS = [...POSTS.slice(0, 6), ...COVERS.slice(0, 6)].map((source, i) => ({
+  key: `photo-${i + 1}`,
+  source,
+  accessibilityLabel: `Photo ${i + 1}`,
+}));
+
+// A fake upload: the item's ring fills over about 1.5 s, then the ring goes.
+function attach(photo: { key: string; source: ImageSourcePropType }, label?: string) {
+  if (state.tray.some((t) => t.key === photo.key)) return;
+  const name = label ?? RECENT_PHOTOS.find((p) => p.key === photo.key)?.accessibilityLabel;
+  const patch = (progress: number | undefined) =>
+    set({
+      tray: state.tray.map((t) => (t.key === photo.key ? { ...t, progress } : t)),
+    });
+  set({ tray: [...state.tray, { key: photo.key, source: photo.source, name, progress: 0 }] });
+  const began = Date.now();
+  const timer = setInterval(() => {
+    if (!state.tray.some((t) => t.key === photo.key)) return clearInterval(timer);
+    const done = Math.min(1, (Date.now() - began) / 1500);
+    patch(done < 1 ? done : undefined);
+    if (done >= 1) clearInterval(timer);
+  }, 60);
+}
+
 const say = (what: string) => () => Alert.alert(what, 'The row ran its callback.');
 
 // ---- The dock, as the demo passes it to `tabBar()`. ----
 
 export function ComposerDockDemoBar({ routes }: { routes: readonly string[] }) {
-  const { model } = useDemo();
+  const { model, tray } = useDemo();
+  const recents: ComposerDockRecents = { items: RECENT_PHOTOS, onChoose: attach };
   const menus: Record<string, ComposerDockMenu> = {
     [routes[1] ?? 't2']: {
       items: [
@@ -278,6 +313,9 @@ export function ComposerDockDemoBar({ routes }: { routes: readonly string[] }) {
           { key: 'more', label: 'More', icon: MoreIcon, onPress: say('More') },
         ],
       ]}
+      recents={recents}
+      tray={tray}
+      onRemoveTrayItem={(key) => set({ tray: state.tray.filter((t) => t.key !== key) })}
       menus={menus}
       onScrubTab={(tab: TabItem | null) => set({ scrubbing: tab?.label ?? null })}
     />

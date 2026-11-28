@@ -210,7 +210,9 @@ export const DEMO_ACTIONS: Record<string, DemoStep[]> = {
     { pan: [350, 793, -149, 0, 900] },
     { wait: 1000 },
   ],
-  // Hold Projects for its recent items, then open the attachment menu.
+  // Hold Projects for its recent items, then open the attachment menu. Hold + for the strip of
+  // recent photos (lifting without moving leaves it open), tap the third photo, which lands in the
+  // composer's tray and uploads, then remove it with its ×.
   'composer-dock': [
     { longPress: 'Projects' },
     { wait: 1800 },
@@ -220,6 +222,12 @@ export const DEMO_ACTIONS: Record<string, DemoStep[]> = {
     { wait: 1800 },
     { tap: 'Close menu' },
     { wait: 1000 },
+    { longPress: 'Add files and more' },
+    { wait: 1500 },
+    { tap: 'Photo 3' },
+    { wait: 2200 },
+    { tap: 'Remove Photo 3' },
+    { wait: 1200 },
   ],
 };
 
