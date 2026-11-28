@@ -485,6 +485,13 @@ export const catalog: DesignEntry[] = [
     layout: 'docked-bar',
     summary:
       'Flat light bar of outlined icons; the active tab sits in a grey pill with a solid icon. Press and slide: the pill stretches like liquid after the finger, icons fill as it passes, and a dark label names the tab under it.',
+    id: 'track-dock',
+    ref: 0,
+    title: 'Track Dock',
+    kind: 'bar',
+    layout: 'floating-pill',
+    summary:
+      'A glass tab bar with its own now-playing pill: a back button and three icon tabs above the artwork, title, artist, play and next. Swipe the pill to change track; the text slides, the pill swells, and the accent follows the track.',
     status: 'ready',
   },
   {

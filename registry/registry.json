@@ -988,6 +988,52 @@
       ]
     },
     {
+      "name": "track-dock",
+      "type": "registry:item",
+      "title": "Track Dock",
+      "description": "A glass tab bar with its own now-playing pill: a back button and three icon tabs above artwork, title, artist, play and next. Swipe the pill to change track; the text slides, the pill swells, the accent colour follows the track.",
+      "dependencies": [
+        "react-native-tabcn",
+        "expo-blur",
+        "expo-glass-effect",
+        "expo-haptics",
+        "react-native-gesture-handler",
+        "react-native-svg"
+      ],
+      "files": [
+        {
+          "path": "registry/designs/track-dock/track-dock.tsx",
+          "type": "registry:file",
+          "target": "components/tabcn/track-dock.tsx"
+        },
+        {
+          "path": "registry/designs/track-dock/track-dock-glass.tsx",
+          "type": "registry:file",
+          "target": "components/tabcn/track-dock-glass.tsx"
+        },
+        {
+          "path": "registry/designs/track-dock/track-dock-pill.tsx",
+          "type": "registry:file",
+          "target": "components/tabcn/track-dock-pill.tsx"
+        },
+        {
+          "path": "registry/designs/track-dock/track-dock-text.tsx",
+          "type": "registry:file",
+          "target": "components/tabcn/track-dock-text.tsx"
+        },
+        {
+          "path": "registry/designs/track-dock/track-dock-tabs.tsx",
+          "type": "registry:file",
+          "target": "components/tabcn/track-dock-tabs.tsx"
+        },
+        {
+          "path": "registry/designs/track-dock/track-dock-icons.tsx",
+          "type": "registry:file",
+          "target": "components/tabcn/track-dock-icons.tsx"
+        }
+      ]
+    },
+    {
       "name": "mini-player",
       "type": "registry:item",
       "title": "Mini Player",

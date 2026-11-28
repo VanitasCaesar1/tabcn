@@ -87,6 +87,7 @@ import {
 } from '@registry/tinted-icons/tinted-icons';
 import * as TopNotchIcons from '@registry/top-notch/icons';
 import { TopNotch as TopNotchDesign } from '@registry/top-notch/top-notch';
+import * as TrackDockIcons from '@registry/track-dock/track-dock-icons';
 import type { Href } from 'expo-router';
 import {
   type ComponentType,
@@ -135,6 +136,7 @@ import { themed, useDemoColors } from '@/panel-theme';
 import type { PreviewSettings } from '@/preview-settings';
 import { ReplyStackDemo } from '@/reply-stack-demo';
 import { ReplyStackScreen } from '@/reply-stack-screens';
+import { TrackDockDemo } from '@/track-dock-demo';
 
 // Each scene's screen colour (scenes/palette.ts), written out: the site's build reads each
 // demo's `background:` line as text, and it resolves a name only to a hex literal declared here.
@@ -978,6 +980,17 @@ export const demos: Record<string, Demo> = {
       { label: 'Containers', icon: StretchTabsIcons.ContainersIcon },
       { label: 'Basics', icon: StretchTabsIcons.BasicsIcon },
       { label: 'Motion', icon: StretchTabsIcons.MotionIcon },
+  'track-dock': {
+    // A music app: swipe the now-playing pill to change track (the text slides, the pill
+    // swells, the accent follows the cover). Library is the filled tab, as in the clip.
+    render: () => <TrackDockDemo />,
+    background: MUSIC_DARK,
+    initialTab: 1,
+    barHeight: 128,
+    tabs: [
+      { label: 'Home', icon: TrackDockIcons.HomeIcon },
+      { label: 'Library', icon: TrackDockIcons.LibraryIcon },
+      { label: 'Search', icon: TrackDockIcons.SearchIcon },
     ],
   },
   'live-tabs': {

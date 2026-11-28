@@ -17,6 +17,10 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import {
+  createGestureController,
+  getByGestureTestId,
+} from 'react-native-gesture-handler/jest-utils';
 import Animated, { type SharedValue } from 'react-native-reanimated';
 
 import {
@@ -1352,5 +1356,194 @@ describe('stretch-tabs', () => {
     );
     await fireEvent.press(screen.getAllByRole('tab')[2] as never);
     expect(press).toHaveBeenCalledWith(2);
+// Track Dock -----------------------------------------------------------------------------
+
+describe('track-dock', () => {
+  interface Track {
+    id: string;
+    artwork: number;
+    title: string;
+    artist: string;
+    accent: string;
+  }
+  const { TrackDock } = require('../../../../registry/designs/track-dock/track-dock') as {
+    TrackDock: ComponentType<{
+      track?: Track;
+      previous?: Track;
+      next?: Track;
+      playing?: boolean;
+      onPlayPause?: () => void;
+      onNext?: () => void;
+      onPrevious?: () => void;
+      onTitlePress?: () => void;
+      onArtistPress?: () => void;
+      onBack?: () => void;
+      haptics?: boolean;
+    }>;
+  };
+  const make = (id: string, title: string, artist: string): Track => ({
+    id,
+    artwork: 1,
+    title,
+    artist,
+    accent: '#ffb98c',
+  });
+  const now = make('b', 'Paper Planes', 'Juniper Fields');
+  const before = make('a', 'Slow Tide', 'Harbor Lights');
+  const after = make('c', 'Night Bus', 'The Quiet Hours');
+
+  const bar = (props: Record<string, unknown>) => {
+    const { state } = makeState(3, 1, []);
+    return (
+      <GestureHandlerRootView>
+        <TabBarStateProvider value={state}>
+          <TrackDock haptics={false} {...props} />
+        </TabBarStateProvider>
+      </GestureHandlerRootView>
+    );
+  };
+
+  /** A finger that drags the pill by `dx` points and lets go at `vx` points a second. */
+  const swipe = async (dx: number, vx = 0) => {
+    const pan = createGestureController(getByGestureTestId('track-dock-swipe'));
+    await act(async () => {
+      pan.begin();
+      pan.activate();
+      pan.update({ translationX: dx });
+      pan.end({ translationX: dx, velocityX: vx });
+    });
+  };
+
+  it('draws the tabs, the pill and its buttons, and presses through to the handlers', async () => {
+    const onPlayPause = jest.fn();
+    const onNext = jest.fn();
+    const onTitlePress = jest.fn();
+    const onArtistPress = jest.fn();
+    const onBack = jest.fn();
+    await render(
+      bar({
+        track: now,
+        previous: before,
+        next: after,
+        onPlayPause,
+        onNext,
+        onPrevious: jest.fn(),
+        onTitlePress,
+        onArtistPress,
+        onBack,
+      }),
+    );
+    expect(screen.getAllByRole('tab')).toHaveLength(3);
+    await fireEvent.press(screen.getByRole('button', { name: 'Play' }));
+    expect(onPlayPause).toHaveBeenCalledTimes(1);
+    await fireEvent.press(screen.getByRole('button', { name: 'Next track' }));
+    expect(onNext).toHaveBeenCalledTimes(1);
+    await fireEvent.press(screen.getByRole('button', { name: 'Paper Planes' }));
+    expect(onTitlePress).toHaveBeenCalledTimes(1);
+    await fireEvent.press(screen.getByRole('button', { name: 'Juniper Fields' }));
+    expect(onArtistPress).toHaveBeenCalledTimes(1);
+    await fireEvent.press(screen.getByRole('button', { name: 'Back' }));
+    expect(onBack).toHaveBeenCalledTimes(1);
+  });
+
+  it('reads Pause while playing, and hides the neighbouring tracks from screen readers', async () => {
+    await render(
+      bar({
+        track: now,
+        previous: before,
+        next: after,
+        playing: true,
+        onTitlePress: () => {},
+        onNext: () => {},
+      }),
+    );
+    expect(screen.getByRole('button', { name: 'Pause' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Play' })).toBeNull();
+    // The incoming and outgoing titles are drawn, but not readable (and not pressable).
+    expect(screen.queryByRole('button', { name: 'Night Bus' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Slow Tide' })).toBeNull();
+  });
+
+  it('draws only the tabs without a track, and a back button only with onBack', async () => {
+    const view = await render(bar({}));
+    expect(screen.getAllByRole('tab')).toHaveLength(3);
+    expect(screen.queryByRole('button', { name: 'Play' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Back' })).toBeNull();
+    await view.rerender(bar({ track: now, onBack: () => {} }));
+    expect(screen.getByRole('button', { name: 'Back' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Play' })).toBeTruthy();
+  });
+
+  it('makes the title and artist buttons only when they have something to open', async () => {
+    await render(bar({ track: now, next: after }));
+    expect(screen.queryByRole('button', { name: 'Paper Planes' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Juniper Fields' })).toBeNull();
+    expect(screen.getByText('Paper Planes')).toBeTruthy();
+  });
+
+  it('asks for the next track on a swipe past the threshold, and the previous the other way', async () => {
+    const onNext = jest.fn();
+    const onPrevious = jest.fn();
+    await render(bar({ track: now, previous: before, next: after, onNext, onPrevious }));
+    // Toward the start (left): the next track.
+    await swipe(-260);
+    expect(onNext).toHaveBeenCalledTimes(1);
+    expect(onPrevious).not.toHaveBeenCalled();
+    // Toward the end (right): the previous track.
+    await swipe(260);
+    expect(onPrevious).toHaveBeenCalledTimes(1);
+    expect(onNext).toHaveBeenCalledTimes(1);
+  });
+
+  it('commits a short, fast flick, and springs back from a short, slow drag', async () => {
+    const onNext = jest.fn();
+    await render(bar({ track: now, previous: before, next: after, onNext, onPrevious: jest.fn() }));
+    await swipe(-30, -1400);
+    expect(onNext).toHaveBeenCalledTimes(1);
+    await swipe(-30, -100);
+    expect(onNext).toHaveBeenCalledTimes(1);
+    // A fast flick the other way than the drag is not a commit.
+    await swipe(-30, 1400);
+    expect(onNext).toHaveBeenCalledTimes(1);
+  });
+
+  it('rubber-bands at an edge: no previous track, no call', async () => {
+    const onNext = jest.fn();
+    const onPrevious = jest.fn();
+    await render(bar({ track: now, next: after, onNext, onPrevious }));
+    await swipe(300, 1400);
+    expect(onPrevious).not.toHaveBeenCalled();
+    expect(onNext).not.toHaveBeenCalled();
+  });
+
+  it('offers Next track and Previous track as screen reader actions', async () => {
+    const onNext = jest.fn();
+    const onPrevious = jest.fn();
+    await render(bar({ track: now, previous: before, next: after, onNext, onPrevious }));
+    const play = screen.getByRole('button', { name: 'Play' });
+    expect(play.props.accessibilityActions).toEqual([
+      { name: 'next', label: 'Next track' },
+      { name: 'previous', label: 'Previous track' },
+    ]);
+    await fireEvent(play, 'accessibilityAction', { nativeEvent: { actionName: 'next' } });
+    expect(onNext).toHaveBeenCalledTimes(1);
+    await fireEvent(play, 'accessibilityAction', { nativeEvent: { actionName: 'previous' } });
+    expect(onPrevious).toHaveBeenCalledTimes(1);
+  });
+
+  it('offers only the actions that have a track to go to', async () => {
+    await render(bar({ track: now, next: after, onNext: () => {}, onPrevious: () => {} }));
+    expect(screen.getByRole('button', { name: 'Play' }).props.accessibilityActions).toEqual([
+      { name: 'next', label: 'Next track' },
+    ]);
+  });
+
+  it('shows the new track when the app passes it in after a swipe', async () => {
+    const onNext = jest.fn();
+    const view = await render(bar({ track: now, previous: before, next: after, onNext }));
+    await swipe(-260);
+    await view.rerender(bar({ track: after, previous: now, next: before, onNext }));
+    expect(screen.getByText('Night Bus')).toBeTruthy();
+    expect(screen.getAllByRole('tab')).toHaveLength(3);
   });
 });
