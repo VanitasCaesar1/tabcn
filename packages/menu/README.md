@@ -8,7 +8,7 @@ One menu, written with [PanelUI](https://panelui.dev)'s parts, drawn three ways:
 | **Glass**  | Android 13+: a Liquid Glass menu that grows out of its trigger, stretches toward your finger, and lets you drag across rows and lift to choose. A fork of [rit3zh/expo-glass-custom-menu](https://github.com/rit3zh/expo-glass-custom-menu). |
 | **Panel**  | Everywhere else: PanelUI's own menu, unchanged. That covers older Android, low-memory phones, web, and any device where the glass fails.                                                                                                     |
 
-> **Status:** 0.1.0 on npm. Checked on iOS and the web; the Android glass menu builds in CI but hasn't been tried on a phone yet. The design is in [`docs/designs/menu.md`](../../docs/designs/menu.md).
+> **Status:** 0.1.0 on npm. Checked on the iOS simulator, the Android 16 emulator and the web; not yet on a real Android phone. Results are in the design doc's "Device results". The design is in [`docs/designs/menu.md`](../../docs/designs/menu.md).
 
 **[See it on the site →](https://vanitascaesar1.github.io/tabcn/components/menu/)** A recording on an iPhone and the demo running live in the page. The demo's source is [`apps/example/src/menu-demo.tsx`](../../apps/example/src/menu-demo.tsx).
 
