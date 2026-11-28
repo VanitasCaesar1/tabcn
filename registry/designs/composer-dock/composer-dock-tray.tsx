@@ -4,6 +4,7 @@
  * (composer-dock.tsx). Built on tabcn: https://github.com/VanitasCaesar1/tabcn
  */
 import { GlassView } from 'expo-glass-effect';
+import { type ComponentRef, useRef } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { Easing, useReducedMotion, withTiming } from 'react-native-reanimated';
 import Svg, { Circle } from 'react-native-svg';
@@ -16,6 +17,7 @@ import {
   GLASS_STYLE,
   glide,
   TRAY_THUMB,
+  trayPending,
 } from './composer-dock-theme';
 
 const RING = 30;
@@ -48,8 +50,19 @@ export function Tray({
   onPress?: (key: string) => void;
 }) {
   const instant = useReducedMotion();
+  // A new item scrolls into view when the row is wider than the card.
+  const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
+  const count = useRef(items.length);
+  const grew = useRef(false);
+  grew.current = items.length > count.current;
+  count.current = items.length;
   return (
     <ScrollView
+      ref={scroller}
+      onContentSizeChange={() => {
+        if (grew.current) scroller.current?.scrollToEnd({ animated: !instant });
+        grew.current = false;
+      }}
       horizontal
       showsHorizontalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
@@ -94,13 +107,13 @@ function Thumb({
   onPress?: (key: string) => void;
 }) {
   const name = item.name ?? labels.attachment;
-  const uploading = item.progress !== undefined && item.progress < 1 && !item.failed;
+  const uploading = trayPending(item) && !item.failed;
   const Icon = item.icon;
   return (
     <View style={styles.thumbBox}>
       <Pressable
         role="button"
-        accessibilityLabel={item.failed ? labels.retryUpload(name) : name}
+        accessibilityLabel={item.failed && onPress ? labels.retryUpload(name) : name}
         accessibilityValue={uploading ? { text: labels.uploading } : undefined}
         disabled={!onPress}
         onPress={() => onPress?.(item.key)}
@@ -137,8 +150,9 @@ function Thumb({
         role="button"
         accessibilityLabel={labels.removeAttachment(name)}
         onPress={() => onRemove?.(item.key)}
-        // 22 pt wide: the slop brings the touch target to 44 pt.
-        hitSlop={11}
+        // 22 pt wide: the slop brings the touch target to 44 pt. The row clips what pokes out,
+        // so the slop above and to the right stops at its padding.
+        hitSlop={{ top: 8, right: 8, bottom: 14, left: 14 }}
         // Glass alone goes clear over a photo, so a solid dark disc sits under it.
         style={[styles.remove, { backgroundColor: colors.label }]}
       >
@@ -158,7 +172,7 @@ function Thumb({
 /** A ring that fills clockwise from the top. A hint of arc shows at 0, so it never looks empty. */
 function Ring({ progress, color }: { progress: number; color: string }) {
   const length = 2 * Math.PI * RING_RADIUS;
-  const share = Math.min(1, Math.max(0.1, progress));
+  const share = Number.isFinite(progress) ? Math.min(1, Math.max(0.1, progress)) : 0.1;
   return (
     <Svg width={RING} height={RING} viewBox={`0 0 ${RING} ${RING}`}>
       <Circle

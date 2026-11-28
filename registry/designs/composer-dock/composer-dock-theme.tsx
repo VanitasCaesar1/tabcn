@@ -192,3 +192,8 @@ export type ViewRef = RefObject<ComponentRef<typeof View> | null>;
 export function measure(ref: ViewRef, then: (frame: Frame) => void) {
   ref.current?.measureInWindow((x, y, width, height) => then({ x, y, width, height }));
 }
+
+/** Whether an item still blocks Send: uploading (a `progress` that isn't a finished number) or failed. */
+export function trayPending(item: ComposerDockTrayItem) {
+  return Boolean(item.failed) || (item.progress !== undefined && !(item.progress >= 1));
+}

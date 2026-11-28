@@ -38,13 +38,13 @@ interface ComposerDockRecents {
 }
 ```
 
--   **Hold +** (`LONG_PRESS_MS`, 500 ms, the same as the tab hold menus) opens the strip. A tap still opens the attachment menu. A hold with no `recents` does nothing new.
+-   **Hold +** (`LONG_PRESS_MS`, 500 ms, the same as the tab hold menus, anywhere in the button's touch target) opens the strip. A hold that drifts too far for the slide gesture still opens it, with no finger to slide. A tap still opens the attachment menu. A hold with no `recents` does nothing new.
 -   **The strip:** a capsule the composer's width, `COMPOSER_GAP` above it, of square thumbnails with no gaps. It grows out of the + with the hold menus' grow-and-blur, and the blur behind it is the existing `Popover` blur.
 -   **Slide to choose** reuses the hold menus' pointer (`Pointer` in `composer-dock-menu.tsx`):
     -   the thumbnail under the finger lifts slightly, with a selection haptic each time it changes;
     -   near either end, the strip scrolls toward the finger, faster the closer it gets (an edge auto-scroll on the UI thread);
     -   lifting on a photo calls `onChoose`, then the strip closes;
-    -   lifting outside the strip, or moving more than 44 pt below it, cancels;
+    -   lifting outside the strip, or moving more than 44 pt below it, cancels. A photo is only picked while the finger is over the strip (the 44 pt of slack below it holds a finger that has been on the strip, so a thumb resting on the + is not over photo 0). A cancelled touch (a system alert, the app going away) closes the strip without choosing;
     -   lifting without moving leaves the strip open, so a second tap can choose (as the hold menus do).
 -   **Where the photos come from is the app's job.** The design takes image sources (a `require()` or `{ uri }`). The demo uses bundled images. A real app reads `expo-media-library` (`getAssetsAsync({ first: 24, sortBy: 'creationTime' })`). This keeps `expo-media-library` and its permission prompt out of the design's dependencies. It also sidesteps Expo Go on Android, which can't get full photo-library access.
 -   **Screen readers** don't get the hold. With VoiceOver or TalkBack on, the attachment menu gains a "Recent photos" row that opens the same strip, which can be swiped through and double-tapped. The strip's role is `list`.
@@ -74,7 +74,7 @@ onTrayItemPress?: (key: string) => void; // retry, or open a preview
     -   A new item scales in from 0.9 with a fade.
     -   A removed item collapses its width, so the others slide over.
     -   With reduce motion, both happen instantly.
--   **Send** is disabled while any item has `progress` below 1 or is `failed`. The `onSend` signature stays `(text: string) => void`. The app owns the tray's items, so it already knows what to send with the text.
+-   **Send** is disabled while any item has `progress` below 1 or is `failed`. The `onSend` signature stays `(text: string) => void`. The app owns the tray's items, so it already knows what to send with the text. `onSend` can receive `''` when the tray has items and the field is empty, so an app must not treat an empty string as nothing to send. The dock does not clear the tray: the app removes the items it sent.
 -   The tray is not the same as the existing `attachments` prop (the + menu's rows). The names stay apart, so 0.2 code keeps compiling.
 
 ### 3. Camera, later

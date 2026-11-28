@@ -44,12 +44,11 @@ import { type ComponentRef, useMemo, useRef, useState } from 'react';
 import { I18nManager, StyleSheet, View } from 'react-native';
 // 'react-native-tabcn/gestures' needs react-native-gesture-handler (an optional peer of tabcn). Importing it
 // here names it as this design's own dependency, so `shadcn add` installs it.
-import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import { GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   Extrapolation,
   interpolate,
   KeyboardState,
-  runOnJS,
   useAnimatedKeyboard,
   useAnimatedReaction,
   useAnimatedStyle,
@@ -61,7 +60,7 @@ import { Composer } from './composer-dock-composer';
 import { PhotoIcon } from './composer-dock-icons';
 import { MenuRow, type Pointer, Popover } from './composer-dock-menu';
 import { RecentsStrip, useScreenReader } from './composer-dock-recents';
-import { DockTab, ScrubLabel } from './composer-dock-tabs';
+import { DockTab, holdPan, ScrubLabel } from './composer-dock-tabs';
 import {
   ATTACH_CARD_WIDTH,
   COMPOSER_GAP,
@@ -76,7 +75,6 @@ import {
   type Frame,
   HOLD_CARD_WIDTH,
   KEYBOARD_GAP,
-  LONG_PRESS_MS,
   measure,
   SIDE,
   TAB_ROW,
@@ -231,24 +229,13 @@ export function ComposerDock({
       );
     };
     // The last position stays until the menu closes: the row under it is the one the lift
-    // chooses.
-    const lift = () => setLifts((n) => n + 1);
-    return Gesture.Pan()
-      .activateAfterLongPress(LONG_PRESS_MS)
-      .failOffsetX([-8, 8])
-      .failOffsetY([-8, 8])
-      .onStart((e) => {
-        'worklet';
-        runOnJS(holdAt)(e.x);
-      })
-      .onUpdate((e) => {
-        'worklet';
-        pointer.value = { x: e.absoluteX, y: e.absoluteY };
-      })
-      .onEnd(() => {
-        'worklet';
-        runOnJS(lift)();
-      });
+    // chooses. A cancelled gesture closes the menu without choosing.
+    return holdPan(
+      pointer,
+      holdAt,
+      () => setLifts((n) => n + 1),
+      () => setHeld(null),
+    );
   }, [icons, pointer]);
 
   // The menus are positioned against the bar's padding box, which starts `insets.left` before
@@ -275,7 +262,12 @@ export function ComposerDock({
   const openRef = useRef(openMenu);
   openRef.current = openMenu;
 
-  const openStrip = () =>
+  // The hold on + and the button's own long press can both ask; open once.
+  const stripOpenedAt = useRef(0);
+  const openStrip = () => {
+    const now = Date.now();
+    if (now - stripOpenedAt.current < 700) return;
+    stripOpenedAt.current = now;
     measure(dockRef, (dock) => {
       setOrigin(overlayOrigin(dock));
       measure(composerRef, (composer) => {
@@ -287,29 +279,21 @@ export function ComposerDock({
         else show(composer.x + 30);
       });
     });
+  };
   const openStripRef = useRef(openStrip);
   openStripRef.current = openStrip;
   // Holding + opens the strip, and the same finger slides along it (see `holdGesture`).
-  const plusHold = useMemo(() => {
-    const lift = () => setStripLifts((n) => n + 1);
-    return Gesture.Pan()
-      .activateAfterLongPress(LONG_PRESS_MS)
-      .failOffsetX([-8, 8])
-      .failOffsetY([-8, 8])
-      .onStart(() => {
-        'worklet';
-        pointer.value = null;
-        runOnJS(openStripRef.current)();
-      })
-      .onUpdate((e) => {
-        'worklet';
-        pointer.value = { x: e.absoluteX, y: e.absoluteY };
-      })
-      .onEnd(() => {
-        'worklet';
-        runOnJS(lift)();
-      });
-  }, [pointer]);
+  const plusHold = useMemo(
+    // The ref is read on the JS side, where it is current: a worklet would capture a stale one.
+    () =>
+      holdPan(
+        pointer,
+        () => openStripRef.current(),
+        () => setStripLifts((n) => n + 1),
+        () => setStrip(null),
+      ),
+    [pointer],
+  );
   // A screen reader can't hold and slide: the attachment menu gets a row that opens the strip.
   const menuGroups =
     screenReader && recents && attachments
@@ -411,6 +395,7 @@ export function ComposerDock({
             }
             plusRef={plusRef}
             plusGesture={recents && attachments ? plusHold : undefined}
+            onPlusHold={() => openStripRef.current()}
             tray={tray ?? []}
             onRemoveTrayItem={onRemoveTrayItem}
             onTrayItemPress={onTrayItemPress}

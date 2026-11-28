@@ -9,7 +9,7 @@ import { Fragment, type ReactNode, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { GestureDetector, type GestureType } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
-import Svg, { Path, Rect } from 'react-native-svg';
+import { ArrowUpGlyph, GaugeGlyph, MicGlyph, PlusGlyph, WaveGlyph } from './composer-dock-icons';
 import {
   appear,
   COMPOSER_GAP,
@@ -21,6 +21,7 @@ import {
   GLASS_STYLE,
   glide,
   LONG_PRESS_MS,
+  trayPending,
   type ViewRef,
 } from './composer-dock-theme';
 import { Tray } from './composer-dock-tray';
@@ -38,6 +39,7 @@ export function Composer({
   onAttachPress,
   plusRef,
   plusGesture,
+  onPlusHold,
   tray,
   onRemoveTrayItem,
   onTrayItemPress,
@@ -58,6 +60,8 @@ export function Composer({
   plusRef: ViewRef;
   /** The hold on + that opens the recents strip; leave out for no hold. */
   plusGesture?: GestureType;
+  /** A hold on + the gesture didn't take (it drifted): opens the strip all the same. */
+  onPlusHold?: () => void;
   tray: readonly ComposerDockTrayItem[];
   onRemoveTrayItem?: (key: string) => void;
   onTrayItemPress?: (key: string) => void;
@@ -70,7 +74,7 @@ export function Composer({
   const open = focused || tray.length > 0;
   const hasText = text.trim().length > 0;
   const canSend = hasText || tray.length > 0;
-  const blocked = tray.some((t) => t.failed || (t.progress !== undefined && t.progress < 1));
+  const blocked = tray.some(trayPending);
 
   const dim = useSharedValue(dimmed ? 1 : 0);
   useEffect(() => {
@@ -88,7 +92,7 @@ export function Composer({
     <CircleButton
       label={labels.addFiles}
       onPress={onAttachPress}
-      onLongPress={plusGesture ? () => {} : undefined}
+      onLongPress={plusGesture ? onPlusHold : undefined}
       glass={glass}
       tint={colors.glassTint}
     >
@@ -96,7 +100,9 @@ export function Composer({
     </CircleButton>
   );
   const plusBox = (
-    <View ref={plusRef} collapsable={false}>
+    // Padded out by the button's slop (and pulled back by the margin), so the hold gesture
+    // starts anywhere the button's touch target does.
+    <View ref={plusRef} collapsable={false} style={styles.plusBox}>
       {plusButton}
     </View>
   );
@@ -293,56 +299,6 @@ function CircleButton({
   );
 }
 
-const stroke = {
-  fill: 'none',
-  strokeWidth: 1.8,
-  strokeLinecap: 'round',
-  strokeLinejoin: 'round',
-} as const;
-
-export function PlusGlyph({ color, size = 20 }: { color: string; size?: number }) {
-  return (
-    <Svg width={size} height={size} viewBox="0 0 24 24">
-      <Path d="M12 5v14M5 12h14" stroke={color} {...stroke} />
-    </Svg>
-  );
-}
-
-function MicGlyph({ color }: { color: string }) {
-  return (
-    <Svg width={18} height={18} viewBox="0 0 24 24">
-      <Rect x={9} y={3} width={6} height={11} rx={3} stroke={color} {...stroke} />
-      <Path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" stroke={color} {...stroke} />
-    </Svg>
-  );
-}
-
-function WaveGlyph({ color }: { color: string }) {
-  return (
-    <Svg width={18} height={18} viewBox="0 0 24 24">
-      <Path d="M4 10.5v3M8 7v10M12 4v16M16 8v8M20 10.5v3" stroke={color} {...stroke} />
-    </Svg>
-  );
-}
-
-function ArrowUpGlyph({ color }: { color: string }) {
-  return (
-    <Svg width={18} height={18} viewBox="0 0 24 24">
-      <Path d="M12 19V5M6 11l6-6 6 6" stroke={color} {...stroke} strokeWidth={2.1} />
-    </Svg>
-  );
-}
-
-/** A small dial: the model's effort, beside its name in the chip. */
-function GaugeGlyph({ color }: { color: string }) {
-  return (
-    <Svg width={13} height={13} viewBox="0 0 24 24">
-      <Path d="M19.8 16.5A9 9 0 1 0 4.2 16.5" stroke={color} {...stroke} strokeWidth={2} />
-      <Path d="m12 13 3.5-4" stroke={color} {...stroke} strokeWidth={2} />
-    </Svg>
-  );
-}
-
 const styles = StyleSheet.create({
   composer: {
     marginHorizontal: 18,
@@ -361,6 +317,7 @@ const styles = StyleSheet.create({
     paddingTop: 4,
     paddingBottom: 6,
   },
+  plusBox: { padding: 5, margin: -5 },
   firstRow: { flexDirection: 'row', alignItems: 'center' },
   fieldBox: { flex: 1 },
   field: {

@@ -54,7 +54,7 @@ const STEP = STRIP_HEIGHT + SEAM;
 const EDGE = 56;
 /** Points a second at the very end. */
 const MAX_SPEED = 720;
-/** How far above the strip, and below the composer, a finger still counts as on it. */
+/** How far above the strip, and below it once the finger has been on it, a finger still counts as on it. */
 const REACH_ABOVE = 40;
 const REACH_BELOW = 44;
 
@@ -64,16 +64,21 @@ interface Box {
   left: number;
   width: number;
   top: number;
+  /** The strip's own bottom edge. */
   bottom: number;
   count: number;
 }
 
 /** The photo under `point`, or -1. Runs on the UI thread as the finger moves, and on lift. */
-function photoAt(point: Pointer | null, box: Box, scroll: number): number {
+function photoAt(point: Pointer | null, box: Box, scroll: number, entered: boolean): number {
   'worklet';
   if (!point || !box.open) return -1;
   if (point.x < box.left || point.x > box.left + box.width) return -1;
-  if (point.y < box.top - REACH_ABOVE || point.y > box.bottom) return -1;
+  // The slack below the strip only holds a finger that has been on it: one resting on the +
+  // (a few points under the strip) is not over photo 0.
+  if (point.y < box.top - REACH_ABOVE || point.y > box.bottom + (entered ? REACH_BELOW : 0)) {
+    return -1;
+  }
   const index = Math.floor((point.x - box.left + scroll) / STEP);
   return index >= 0 && index < box.count ? index : -1;
 }
@@ -163,7 +168,7 @@ export function RecentsStrip({
     left: composer.x,
     width: composer.width,
     top: bottom - STRIP_HEIGHT,
-    bottom: composer.y + composer.height + REACH_BELOW,
+    bottom,
     count: items.length,
   };
   const boxValue = useSharedValue(box);
@@ -180,13 +185,19 @@ export function RecentsStrip({
   });
   const start = useSharedValue<Pointer | null>(null);
   const moved = useSharedValue(false);
+  const entered = useSharedValue(false);
   useAnimatedReaction(
     () => pointer.value,
     (p) => {
       if (!p) {
         start.value = null;
         moved.value = false;
+        entered.value = false;
         return;
+      }
+      const b = boxValue.value;
+      if (b.open && p.x >= b.left && p.x <= b.left + b.width && p.y >= b.top && p.y <= b.bottom) {
+        entered.value = true;
       }
       const from = start.value ?? p;
       start.value = from;
@@ -196,7 +207,7 @@ export function RecentsStrip({
   const [hover, setHover] = useState(-1);
   const [sliding, setSliding] = useState(false);
   useAnimatedReaction(
-    () => (moved.value ? photoAt(pointer.value, boxValue.value, scrollX.value) : -1),
+    () => (moved.value ? photoAt(pointer.value, boxValue.value, scrollX.value, entered.value) : -1),
     (next, previous) => {
       if (next !== previous) runOnJS(setHover)(next);
     },
@@ -211,7 +222,9 @@ export function RecentsStrip({
   const follow = useFrameCallback((frame) => {
     const p = pointer.value;
     if (!p || !moved.value || !boxValue.value.open) return;
-    const { left, width, count } = boxValue.value;
+    const { left, width, count, top, bottom } = boxValue.value;
+    // Only while the finger is along the strip, not out in the screen.
+    if (p.y < top - REACH_ABOVE || p.y > bottom + REACH_BELOW) return;
     const into = p.x - left;
     const push =
       into < EDGE
@@ -229,9 +242,13 @@ export function RecentsStrip({
   }, false);
   useEffect(() => {
     follow.setActive(open);
-    if (open) scrollX.value = 0;
-    else setHover(-1);
-  }, [open, follow, scrollX]);
+    if (!open) setHover(-1);
+  }, [open, follow]);
+  // The offset resets when the list unmounts. Reopening during the close animation keeps the
+  // mounted list at its offset, so the tracked value must keep it too.
+  useEffect(() => {
+    if (!mounted) scrollX.value = 0;
+  }, [mounted, scrollX]);
 
   // A selection tick for each photo the finger slides onto.
   const lastHover = useRef(-1);
@@ -248,7 +265,7 @@ export function RecentsStrip({
     if (lifts === seenLifts.current) return;
     seenLifts.current = lifts;
     if (!open || !moved.get()) return;
-    const index = photoAt(pointer.get(), boxValue.get(), scrollX.get());
+    const index = photoAt(pointer.get(), boxValue.get(), scrollX.get(), entered.get());
     const item = latest.current.items[index];
     if (item) choose(item);
     else latest.current.onClose();
