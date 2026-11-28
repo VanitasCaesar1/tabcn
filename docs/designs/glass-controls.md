@@ -313,7 +313,9 @@ What changed from the plan while building, and what was measured:
       scroll view delaying touches, not the glass; Android doesn't copy it.
 -   **Published:** `react-native-tabcn-glass` 0.1.0 by hand on 29 Nov 2026, before the menu's
     release that depends on it. Its trusted publisher still has to be added on npmjs.com.
--   **Not done yet:** clipping glass to scrolling ancestors, backdrop recording limited to the
+-   **Clipping:** a resting glass surface is cut to every ancestor that clips (scroll views always),
+    checked each frame from `getGlobalVisibleRect`. Checked with a horizontal row of glass chips.
+-   **Not done yet:** backdrop recording limited to the
     surfaces, the other button sizes measured, dark mode compared, `parity.py` (the comparison so far
     is a frame-aligned side-by-side script), the showcase, and a real phone.
 
