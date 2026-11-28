@@ -478,6 +478,16 @@ export const catalog: DesignEntry[] = [
     status: 'ready',
   },
   {
+    id: 'stretch-tabs',
+    ref: 0,
+    title: 'Stretch Tabs',
+    kind: 'bar',
+    layout: 'docked-bar',
+    summary:
+      'Flat light bar of outlined icons; the active tab sits in a grey pill with a solid icon. Press and slide: the pill stretches like liquid after the finger, icons fill as it passes, and a dark label names the tab under it.',
+    status: 'ready',
+  },
+  {
     id: 'mini-player',
     ref: 0,
     title: 'Mini Player',
