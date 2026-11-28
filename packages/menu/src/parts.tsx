@@ -95,8 +95,16 @@ export type ContextMenuContentProps = PanelContextMenuContentProps;
 export const MenuTrigger = tagged<MenuTriggerProps>('trigger', 'Menu.Trigger', (props) => (
   <PanelMenu.Trigger {...props} />
 ));
+/**
+ * Floor for PanelUI's menu panel. PanelUI sizes a dropdown to its content with no floor, and on
+ * Android a row of a flexible label and a fixed icon then collapses to the icon: the panel came up
+ * a thumb wide with its words broken mid-syllable. Its own context menu uses a 280pt floor; a
+ * dropdown sits beside its trigger, so this one is a little narrower. A caller's `minWidth` wins.
+ */
+const PANEL_MIN_WIDTH = 240;
+
 export const MenuContent = tagged<MenuContentProps>('content', 'Menu.Content', (props) => (
-  <PanelMenu.Content {...forPanel(props)} />
+  <PanelMenu.Content minWidth={PANEL_MIN_WIDTH} {...forPanel(props)} />
 ));
 export const MenuItem = tagged<MenuItemProps>('item', 'Menu.Item', (props) => (
   <PanelMenu.Item {...forPanel(props)} />

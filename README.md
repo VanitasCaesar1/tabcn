@@ -67,6 +67,10 @@ The docs are on the site:
 
 **[Menu](https://vanitascaesar1.github.io/tabcn/components/menu/)** (`react-native-tabcn-menu`): one menu written with [PanelUI](https://panelui.dev)'s parts, drawn by Apple's menu on iOS, a Liquid Glass menu on Android 13+, and PanelUI's menu everywhere else. On npm as [`react-native-tabcn-menu`](https://www.npmjs.com/package/react-native-tabcn-menu); the source is in [`packages/menu`](packages/menu/).
 
+<a href="https://vanitascaesar1.github.io/tabcn/components/glass/"><img src="assets/readme/glass-controls.gif" width="240" alt="Glass buttons over a photo being pressed, glass filter chips, and iOS switches being dragged on"></a>
+
+**[Glass controls](https://vanitascaesar1.github.io/tabcn/components/glass/)** (`react-native-tabcn-glass`): PanelUI's `Button` and `Switch` in Liquid Glass. Apple's own on iOS 26, a native glass on Android 13+ tuned against recordings of Apple's controls, and PanelUI's controls everywhere else. On npm as [`react-native-tabcn-glass`](https://www.npmjs.com/package/react-native-tabcn-glass); the source is in [`packages/glass`](packages/glass/).
+
 ## The 53 designs
 
 Every design animates: tap to see the active tab move. Click one to open its page, with the install command and a QR code for Expo Go.

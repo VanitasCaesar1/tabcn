@@ -142,6 +142,13 @@ The fork is pinned to rit3zh's commit `0021efd`, copied into `packages/menu/andr
 - **`onOpenChange` is not fired on iOS** (decided 28 Nov 2026, §4). The first design read it from the rows' `onAppear` and `onDisappear`, but SwiftUI builds the rows once, on the first open, and calls `onAppear` only then; it never calls `onDisappear`, and an `onTapGesture` on the menu never fires. That reported one open and no close. Reporting a close when a row is chosen, or remounting the rows after one, made it worse. `@expo/ui`'s own `MenuView` documents the same limit. Not firing at all is predictable; a half-working report is not.
 - Not checked: iOS 18 and 16.4, a disabled trigger, `ContextMenu` with a `Preview` that has children, a short press on a `ContextMenu` trigger.
 
+**Android 16 emulator (API 36, arm64, host GPU), debug build, 29 Nov 2026** (the example app's menu demo):
+
+- Works: the glass renderer is chosen; the menu grows out of its trigger with the backdrop refracted and blurred behind it; `Menu.Label` heading, radio rows with a checkmark, separator, checkbox; dragging across the rows moves the highlight and lifting picks the row under the finger; a tap outside closes it. A menu with a `Sub` falls back to Panel, as §5 says, and its submenu opens inline. `ContextMenu` uses Panel.
+- Frame times over three open, drag and pick cycles: 402 frames, 2.7% janky, median 17 ms, 90th percentile 27 ms. An emulator on a loaded Mac, so a rough guide only.
+- Fixed on the way: PanelUI's dropdown panel came up about 86 dp wide with its words broken mid-syllable. PanelUI sizes a dropdown to its content with no floor (its context menu has a 280 pt one), and on Android a row of a flexible label and a fixed icon collapses to the icon. `Menu.Content` now passes `minWidth={240}` unless the caller sets one.
+- Not checked: a real phone (a Pixel, a Samsung, a Mali or MediaTek GPU), Android 13 to 15, a low-RAM device, dark mode, TalkBack, Back while open, a scrolling list behind the menu.
+
 ## Deferred
 
 | Item                                                                    | Trigger                                                                                 |

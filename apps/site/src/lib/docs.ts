@@ -92,6 +92,13 @@ export const docs: readonly DocPage[] = [
     description:
       'One menu written with PanelUI’s parts: Apple’s menu on iOS, a Liquid Glass menu on Android 13+, and PanelUI’s everywhere else.',
   },
+  {
+    href: '/components/glass/',
+    group: 'Components',
+    title: 'Glass controls',
+    description:
+      'PanelUI’s Button and Switch in Liquid Glass: Apple’s own on iOS 26, a matching native glass on Android 13+, PanelUI’s everywhere else.',
+  },
 ];
 
 export const DOC_GROUPS: readonly DocGroup[] = ['Getting started', 'Guides', 'Components'];

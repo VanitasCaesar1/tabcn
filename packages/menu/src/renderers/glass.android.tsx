@@ -1,8 +1,8 @@
 /**
  * The glass renderer: a fork of rit3zh/expo-glass-custom-menu's native Liquid Glass menu
- * (`packages/menu/android`, MIT, see NOTICE), drawing its own native rows from the model.
+ * (in `react-native-tabcn-glass`'s `android/`, MIT, see its NOTICE), drawing its own native rows
+ * from the model.
  */
-import { requireNativeView, requireOptionalNativeModule } from 'expo';
 import {
   Children,
   type ComponentType,
@@ -15,21 +15,14 @@ import {
   useRef,
 } from 'react';
 import { StyleSheet, View, type ViewProps } from 'react-native';
+import { nativeGlassAvailable, requireGlassView } from 'react-native-tabcn-glass';
 import { type GlassItem, toGlassItems } from '../glass-items';
 import type { MenuGlassOptions } from '../parts';
 import { useMenuScheme } from '../scheme';
 import type { RenderMenuProps } from './types';
 
-/** Must match `GlassCapability.ApiVersion` in the Kotlin module. */
-export const GLASS_API_VERSION = 1;
-const MODULE = 'TabcnGlassMenu';
 /** Must match `IconHostId` in `GlassMenuAndroidView.kt`. */
 const ICON_HOST_ID = 'tabcn-menu-icons';
-
-interface GlassModule {
-  supportsGlass: boolean;
-  apiVersion: number;
-}
 
 interface GlassHandle {
   open: (x?: number, y?: number, width?: number, height?: number) => Promise<void>;
@@ -49,17 +42,12 @@ interface NativeGlassProps extends ViewProps {
   children?: ReactNode;
 }
 
-// `requireOptionalNativeModule` returns null in Expo Go and wherever the module isn't linked.
-// The view is looked up only when the module exists: `requireNativeView` would otherwise hand
-// back a component that renders nothing instead of failing.
-const module = requireOptionalNativeModule<GlassModule>(MODULE);
-const available = module?.supportsGlass === true && module.apiVersion === GLASS_API_VERSION;
-const NativeGlass: ComponentType<NativeGlassProps> | null = available
-  ? requireNativeView<NativeGlassProps>(MODULE)
-  : null;
+// The shared module in react-native-tabcn-glass. Null wherever it isn't linked or can't draw.
+const NativeGlass: ComponentType<NativeGlassProps> | null =
+  requireGlassView<NativeGlassProps>('GlassMenuAndroidView');
 
 export function glassAvailable(): boolean {
-  return available;
+  return nativeGlassAvailable;
 }
 
 function configs(glass: MenuGlassOptions | undefined) {

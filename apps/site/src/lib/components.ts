@@ -18,3 +18,14 @@ export const menuMedia = {
   poster: media('menu.jpg'),
   preview: hasPreview ? asset('/preview/?embed=1&design=menu') : null,
 };
+
+/** react-native-tabcn-glass's demo: iPhone and Android recordings and the live web build. */
+export const glassMedia = {
+  title: 'Glass controls',
+  ios: { video: media('glass-controls.mp4'), poster: media('glass-controls.jpg') },
+  android: {
+    video: media('glass-controls-android.mp4'),
+    poster: media('glass-controls-android.jpg'),
+  },
+  preview: hasPreview ? asset('/preview/?embed=1&design=glass') : null,
+};
