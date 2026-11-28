@@ -21,7 +21,7 @@ import kotlin.math.roundToInt
 /** Sizes in dp from `src/metrics.ts`, measured from iOS 26's slider. */
 internal class GlassSliderMetricsRecord : Record {
   @Field val trackHeight: Float = 6f
-  @Field val thumbWidth: Float = 38f
+  @Field val thumbWidth: Float = 37f
   @Field val thumbHeight: Float = 24f
   @Field val lensWidth: Float = 52f
   @Field val lensHeight: Float = 36f
@@ -74,6 +74,9 @@ class GlassSliderView(context: Context, appContext: AppContext) : ExpoView(conte
   private val press = GlassSpring(0.002f, 0.02f)
   private val lean = GlassSpring(0.002f, 0.02f)
   private var shown = 0f
+  // Where the thumb is drawn: it trails `shown` on a quick spring while dragged, as iOS's does.
+  private val thumbAt = GlassSpring(0.0005f, 0.005f)
+  private var placed = false
   private var dragging = false
   private var lastX = 0f
   private var lastTime = 0L
@@ -167,13 +170,23 @@ class GlassSliderView(context: Context, appContext: AppContext) : ExpoView(conte
     lastFrame = now
     press.advance(seconds)
     lean.advance(seconds)
+    val target = fraction(shown)
+    if (!placed || !dragging && press.value < 0.01f) {
+      thumbAt.reset(target)
+      placed = true
+    } else {
+      thumbAt.target(target, ThumbFollow)
+    }
+    thumbAt.advance(seconds)
 
     val centerY = height / 2f
     val half = px(metrics.trackHeight) / 2f
     track.set(trackLeft - px(metrics.thumbWidth) / 2f, centerY - half, trackRight + px(metrics.thumbWidth) / 2f, centerY + half)
-    val thumbX = trackLeft + fraction(shown) * (trackRight - trackLeft)
+    val thumbX = trackLeft + thumbAt.value * (trackRight - trackLeft)
+    // The fill ends at the thumb, so it runs on inside the lens, magnified, as on iOS.
     fill.set(track.left, track.top, thumbX, track.bottom)
-    trackPaint.color = if (dark) Color.argb(82, 120, 120, 128) else Color.argb(51, 120, 120, 128)
+    // Measured on iOS 26.5: #E6E6E6 over white, #323234 over the dark card.
+    trackPaint.color = if (dark) Color.argb(61, 120, 120, 128) else Color.argb(46, 120, 120, 128)
     fillPaint.color = fillColor
 
     val grow = press.value.coerceIn(0f, 1.2f)
@@ -199,7 +212,7 @@ class GlassSliderView(context: Context, appContext: AppContext) : ExpoView(conte
       GlassCapability.markBroken(error)
       onGlassUnavailable(emptyMap())
     }
-    if (!press.isSettled || !lean.isSettled) postInvalidateOnAnimation()
+    if (!press.isSettled || !lean.isSettled || !thumbAt.isSettled) postInvalidateOnAnimation()
   }
 
   private fun drawTrack(canvas: Canvas) {
@@ -210,6 +223,7 @@ class GlassSliderView(context: Context, appContext: AppContext) : ExpoView(conte
 
   private companion object {
     val LeanFollow = GlassSpringSpec(0.7f, 0.12f)
+    val ThumbFollow = GlassSpringSpec(0.85f, 0.12f)
     val LeanBack = GlassSpringSpec(0.55f, 0.35f)
   }
 }

@@ -47,7 +47,9 @@ internal class GlassLens(private val density: Float, private val name: String) {
     glass: Boolean,
     drawTrack: (Canvas) -> Unit,
     drawThumbContent: ((Canvas, Float) -> Unit)? = null,
+    thumbColor: Int = Color.WHITE,
   ) {
+    thumbPaint.color = thumbColor
     val lensAmount = if (glass) amount.coerceIn(0f, 1f) else 0f
     if (lensAmount <= 0.01f || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
       drawTrack(canvas)
@@ -105,7 +107,12 @@ internal class GlassLens(private val density: Float, private val name: String) {
       px(3f),
       Color.argb(((if (dark) 90 else 45) * lensAmount).toInt(), 0, 0, 0),
     )
+    // The shadow only falls outside the lens: drawn under the translucent lens it greys the inside,
+    // which iOS's doesn't.
+    val shadowSave = canvas.save()
+    canvas.clipOutPath(hole)
     canvas.drawRoundRect(thumb, radius, radius, shadowPaint)
+    canvas.restoreToCount(shadowSave)
 
     val lens = shader ?: RuntimeShader(GlassSwitchLensShader).also { shader = it }
     lens.setFloatUniform("center", thumb.centerX(), thumb.centerY())

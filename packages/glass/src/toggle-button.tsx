@@ -19,7 +19,7 @@ import {
 } from 'panelui-native/components/toggle-button';
 import { createContext, type ReactNode, use, useCallback, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Button } from './button';
+import { GlassButton } from './button';
 import { nativeGlassAvailable } from './native';
 import { iosGlass, swiftUI } from './swiftui';
 
@@ -168,10 +168,10 @@ function GlassToggleButton({
   // same path, through Apple's glass button.)
   if (nativeGlassAvailable || (ui && iosGlass())) {
     return (
-      <Button
-        glass
+      <GlassButton
         variant={selected ? 'primary' : 'secondary'}
-        size={iconOnly ? 'icon' : size}
+        // An icon toggle is a capsule at the regular control size, as iOS's is, not a circle.
+        size={size}
         disabled={disabled}
         onPress={flip}
         accessibilityRole="togglebutton"
@@ -179,7 +179,7 @@ function GlassToggleButton({
         accessibilityLabel={accessibilityLabel}
       >
         {children as ReactNode}
-      </Button>
+      </GlassButton>
     );
   }
 

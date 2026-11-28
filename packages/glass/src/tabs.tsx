@@ -192,7 +192,8 @@ function AndroidSegmented({
   const { height, overflow } = SEGMENTED_METRICS;
   return (
     // A tab list to assistive technology, one tab per segment.
-    <View accessibilityRole="tablist" style={{ height: Math.max(height, 44) }}>
+    // Laid out at iOS's 32pt; the native view's overflow keeps the touch area larger.
+    <View accessibilityRole="tablist" style={{ height }}>
       <NativeSegmented
         segments={labels}
         selectedIndex={index}

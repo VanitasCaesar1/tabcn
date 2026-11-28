@@ -24,12 +24,12 @@ import kotlin.math.abs
 /** Sizes in dp from `src/metrics.ts`, measured from iOS 26's segmented control. */
 internal class GlassSegmentedMetricsRecord : Record {
   @Field val height: Float = 32f
-  @Field val inset: Float = 2f
-  @Field val fontSize: Float = 14f
+  @Field val inset: Float = 3f
+  @Field val fontSize: Float = 13f
   /** How much taller than the track the lens grows. */
   @Field val lensGrow: Float = 8f
   @Field val overflow: Float = 12f
-  @Field val magnify: Float = 1.2f
+  @Field val magnify: Float = 1.1f
   @Field val travelResponse: Float = 0.32f
   @Field val travelDamping: Float = 0.8f
   @Field val pressResponse: Float = 0.25f
@@ -93,6 +93,7 @@ class GlassSegmentedView(context: Context, appContext: AppContext) : ExpoView(co
   private var dragging = false
   private var onPill = false
   private var downX = 0f
+  private var dragCenter = 0f
   private var pending: Int? = null
   private var lastFrame = 0L
 
@@ -105,6 +106,10 @@ class GlassSegmentedView(context: Context, appContext: AppContext) : ExpoView(co
     textAlign = Paint.Align.CENTER
   }
   private val lens = GlassLens(density, "GlassSegmented")
+
+  private companion object {
+    val DragFollow = GlassSpringSpec(0.85f, 0.12f)
+  }
 
   private val revert = Runnable {
     val wanted = pending ?: return@Runnable
@@ -153,12 +158,15 @@ class GlassSegmentedView(context: Context, appContext: AppContext) : ExpoView(co
       MotionEvent.ACTION_MOVE -> {
         if (!dragging && onPill && abs(event.x - downX) > touchSlop) dragging = true
         if (dragging) {
+          // The lens trails the finger on a quick spring, as iOS's does, rather than sitting under it.
           val center = (event.x - track.left - px(metrics.inset)) / segmentWidth - 0.5f
-          position.reset(center.coerceIn(0f, (count - 1).toFloat()))
+          dragCenter = center.coerceIn(0f, (count - 1).toFloat())
+          position.target(dragCenter, DragFollow)
         }
       }
       MotionEvent.ACTION_UP -> {
-        val next = if (dragging) Math.round(position.value) else indexAt(event.x)
+        // Settle where the finger is, not where the trailing lens has got to.
+        val next = if (dragging) Math.round(dragCenter) else indexAt(event.x)
         dragging = false
         press.target(0f, pressSpec)
         position.target(next.toFloat(), travelSpec)
@@ -217,6 +225,8 @@ class GlassSegmentedView(context: Context, appContext: AppContext) : ExpoView(co
         glass = !GlassCapability.broken,
         drawTrack = ::drawTrack,
         drawThumbContent = ::drawSelectedLabel,
+        // iOS's selected pill is white in light mode and mid-grey (#69696F) in dark.
+        thumbColor = if (dark) Color.rgb(105, 105, 111) else Color.WHITE,
       )
     } catch (error: Throwable) {
       GlassCapability.markBroken(error)

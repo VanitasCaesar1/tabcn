@@ -98,7 +98,7 @@ describe('Button', () => {
     const native = screen.getByTestId('native-GlassMenuAndroidView');
     expect(native.props.glass).toBe(true);
     expect(native.props.items).toEqual([]);
-    expect(native.props.triggerConfig.tintColor).toBe('#007AFF');
+    expect(native.props.triggerConfig.tintColor).toBe('#0088FF');
     await fireEvent.press(screen.getByRole('button'));
     expect(onPress).toHaveBeenCalledTimes(1);
   });

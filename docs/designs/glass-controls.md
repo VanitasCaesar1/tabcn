@@ -373,6 +373,29 @@ Decisions:
 -   **Not checked:** dark mode, a real phone, a `Fab.Group` near the top of the screen, and the context
     menu inside a scroll view.
 
+## Second set: matched against iOS (29 Nov 2026)
+
+Recorded on the iOS 26.5 simulator and the Android 16 emulator with the same scripted gestures, in
+light and dark, and compared at 3 px per point, frame-aligned:
+
+|                 | iOS 26.5, light                 | iOS 26.5, dark                          | Android now                                           |
+| --------------- | ------------------------------- | --------------------------------------- | ----------------------------------------------------- |
+| Segmented track | `#EEEEEF`, 32 pt                | `#313136`                               | same                                                  |
+| Segmented pill  | white, inset about 3 pt         | `#69696F`                               | same                                                  |
+| Segmented label | about 13 pt                     | white                                   | 13 pt medium                                          |
+| Slider track    | 6 pt, `#E6E6E6`                 | `#323234`                               | same                                                  |
+| Slider fill     | `#0088FF`                       | `#0091FF`                               | same (iOS 26's systemBlue)                            |
+| Slider thumb    | about 37 × 24, white            | white                                   | same                                                  |
+| Toggle button   | 34 pt; icon toggle is a capsule | clear glass `#1A1A1C`, faint light edge | same; dark clear glass tinted black at 45%, no shadow |
+
+Motion: on both the slider and the segmented control the lens trails the finger on a quick spring,
+and the slider's fill ends at the lens, so it shows through magnified. The lens's shadow falls only
+outside it. Toggle buttons swell and dim under the finger and turn blue on release.
+
+Layout heights follow SwiftUI (slider 31 pt, segmented 32 pt); the native views' overflow keeps the
+touch area larger. iOS 26 moved systemBlue to `#0088FF` / `#0091FF` and systemRed to `#FF383C` /
+`#FF4245`; the tinted glass uses those.
+
 ## Non-Functional Requirements
 
 -   **Performance:** Goal 3's numbers, measured with `dumpsys gfxinfo` on the emulator during

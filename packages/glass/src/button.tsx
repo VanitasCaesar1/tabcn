@@ -78,10 +78,17 @@ function warnIgnored(props: PanelButtonProps) {
 }
 
 export function Button({ glass = false, ref, ...props }: ButtonProps & { ref?: Ref<ViewRef> }) {
-  const [glassFailed, setGlassFailed] = useState(false);
-
   if (!glass) return <PanelUIButton ref={ref} {...props} />;
   warnIgnored(props);
+  return <GlassButton ref={ref} {...props} />;
+}
+
+/**
+ * The glass button without the glass-mode warnings, for this package's own controls. An icon toggle
+ * button is an icon at a regular control size, which `Button` would warn about.
+ */
+export function GlassButton({ ref, ...props }: PanelButtonProps & { ref?: Ref<ViewRef> }) {
+  const [glassFailed, setGlassFailed] = useState(false);
 
   if (iosGlass()) return <PanelUIButton ref={ref} {...props} native glass />;
   if (NativeGlass && nativeGlassAvailable && !glassFailed) {
@@ -123,7 +130,10 @@ function AndroidGlassButton({
         jelly: BUTTON_JELLY,
         shine: BUTTON_SHINE,
       }
-    : { jelly: BUTTON_JELLY, shine: BUTTON_SHINE };
+    : scheme === 'dark'
+      ? // iOS's clear glass in dark mode is near-black with a faint light edge, not grey.
+        { tintColor: '#000000', tintOpacity: 0.45, jelly: BUTTON_JELLY, shine: BUTTON_SHINE }
+      : { jelly: BUTTON_JELLY, shine: BUTTON_SHINE };
 
   if (!NativeGlass) return null;
   const square = size === 'icon';
@@ -141,7 +151,9 @@ function AndroidGlassButton({
         styles.host,
         // iOS's clear glass casts a soft shadow, which keeps it visible on a white page; the
         // tinted glass doesn't need one.
-        !prominent && { borderRadius: metrics.height / 2, boxShadow: CLEAR_SHADOW },
+        // (In dark mode iOS shows no shadow; the glass's light edge does that job.)
+        !prominent &&
+          scheme === 'light' && { borderRadius: metrics.height / 2, boxShadow: CLEAR_SHADOW },
         disabled && styles.disabled,
         style as ViewProps['style'],
       ]}

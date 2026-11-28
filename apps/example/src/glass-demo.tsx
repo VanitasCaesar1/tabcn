@@ -7,7 +7,7 @@ import { router } from 'expo-router';
 import { PanelUIProvider } from 'panelui-native';
 import { BookmarkIcon, ChevronLeftIcon, HeartIcon } from 'panelui-native/icons';
 import { useEffect, useState } from 'react';
-import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, ScrollView, StyleSheet, Text, useColorScheme, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   Button,
@@ -21,10 +21,30 @@ import {
 import { embed, notifyParent } from '@/embed';
 import { POSTS } from '@/scenes/photos';
 
+/** iOS's grouped-list colours, so the comparison with Apple's controls is like for like. */
+const PALETTES = {
+  light: {
+    page: '#F2F2F7',
+    card: '#FFFFFF',
+    text: '#000000',
+    secondary: 'rgba(60, 60, 67, 0.6)',
+    separator: 'rgba(60, 60, 67, 0.29)',
+  },
+  dark: {
+    page: '#000000',
+    card: '#1C1C1E',
+    text: '#FFFFFF',
+    secondary: 'rgba(235, 235, 245, 0.6)',
+    separator: 'rgba(84, 84, 88, 0.65)',
+  },
+} as const;
+type Palette = (typeof PALETTES)[keyof typeof PALETTES];
+
 const FILTERS = ['All', 'Brunch', 'Dinner', 'Rooftop', 'Late night', 'Outdoor', 'Vegetarian'];
 
 export function GlassDemo() {
   const insets = useSafeAreaInsets();
+  const colors = PALETTES[useColorScheme() === 'dark' ? 'dark' : 'light'];
   const [presses, setPresses] = useState(0);
   const [liked, setLiked] = useState(false);
   const [active, setActive] = useState('All');
@@ -42,7 +62,10 @@ export function GlassDemo() {
 
   return (
     <PanelUIProvider background={false}>
-      <ScrollView style={styles.page} contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}>
+      <ScrollView
+        style={[styles.page, { backgroundColor: colors.page }]}
+        contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}
+      >
         <View style={styles.hero}>
           <Image source={POSTS[2]} style={StyleSheet.absoluteFill} resizeMode="cover" />
           <View style={[styles.topBar, { top: insets.top + 8 }]}>
@@ -104,14 +127,25 @@ export function GlassDemo() {
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.heading}>Settings</Text>
-          <View style={styles.card}>
-            <SettingRow label="Wi-Fi" value={wifi} onValueChange={setWifi} />
-            <SettingRow label="Bluetooth" value={bluetooth} onValueChange={setBluetooth} />
-            <SettingRow label="Airplane mode" value={airplane} onValueChange={setAirplane} last />
+          <Text style={[styles.heading, { color: colors.text }]}>Settings</Text>
+          <View style={[styles.card, { backgroundColor: colors.card }]}>
+            <SettingRow colors={colors} label="Wi-Fi" value={wifi} onValueChange={setWifi} />
+            <SettingRow
+              colors={colors}
+              label="Bluetooth"
+              value={bluetooth}
+              onValueChange={setBluetooth}
+            />
+            <SettingRow
+              colors={colors}
+              label="Airplane mode"
+              value={airplane}
+              onValueChange={setAirplane}
+              last
+            />
           </View>
-          <Text style={styles.heading}>More controls</Text>
-          <View style={[styles.card, styles.controls]}>
+          <Text style={[styles.heading, { color: colors.text }]}>More controls</Text>
+          <View style={[styles.card, styles.controls, { backgroundColor: colors.card }]}>
             <Tabs glass variant="segmented" value={view} onValueChange={setView} defaultValue="map">
               <Tabs.List>
                 <Tabs.Trigger value="map">Map</Tabs.Trigger>
@@ -119,18 +153,26 @@ export function GlassDemo() {
                 <Tabs.Trigger value="satellite">Satellite</Tabs.Trigger>
               </Tabs.List>
               <Tabs.Content value="map">
-                <Text style={styles.panelText}>Streets and places.</Text>
+                <Text style={[styles.panelText, { color: colors.secondary }]}>
+                  Streets and places.
+                </Text>
               </Tabs.Content>
               <Tabs.Content value="transit">
-                <Text style={styles.panelText}>Lines, stops and times.</Text>
+                <Text style={[styles.panelText, { color: colors.secondary }]}>
+                  Lines, stops and times.
+                </Text>
               </Tabs.Content>
               <Tabs.Content value="satellite">
-                <Text style={styles.panelText}>Imagery from above.</Text>
+                <Text style={[styles.panelText, { color: colors.secondary }]}>
+                  Imagery from above.
+                </Text>
               </Tabs.Content>
             </Tabs>
             <View style={styles.sliderRow}>
-              <Text style={styles.settingLabel}>Brightness</Text>
-              <Text style={styles.value}>{Math.round(brightness)}%</Text>
+              <Text style={[styles.settingLabel, { color: colors.text }]}>Brightness</Text>
+              <Text style={[styles.value, { color: colors.secondary }]}>
+                {Math.round(brightness)}%
+              </Text>
             </View>
             <Slider
               glass
@@ -164,12 +206,12 @@ export function GlassDemo() {
               </ToggleButton>
             </View>
           </View>
-          <Text style={styles.heading}>Without glass</Text>
+          <Text style={[styles.heading, { color: colors.text }]}>Without glass</Text>
           <View style={styles.row}>
             <Button variant="secondary">Details</Button>
             <Button variant="primary">Book a table</Button>
           </View>
-          <Text style={styles.note}>
+          <Text style={[styles.note, { color: colors.secondary }]}>
             {nativeGlassAvailable ? 'Drawn by the Android glass engine.' : 'Glass by the platform.'}{' '}
             Pressed {presses} {presses === 1 ? 'time' : 'times'}.
           </Text>
@@ -180,19 +222,26 @@ export function GlassDemo() {
 }
 
 function SettingRow({
+  colors,
   label,
   value,
   onValueChange,
   last = false,
 }: {
+  colors: Palette;
   label: string;
   value: boolean;
   onValueChange: (next: boolean) => void;
   last?: boolean;
 }) {
   return (
-    <View style={[styles.settingRow, !last && styles.settingDivider]}>
-      <Text style={styles.settingLabel}>{label}</Text>
+    <View
+      style={[
+        styles.settingRow,
+        !last && [styles.settingDivider, { borderBottomColor: colors.separator }],
+      ]}
+    >
+      <Text style={[styles.settingLabel, { color: colors.text }]}>{label}</Text>
       <Switch glass label={label} value={value} onValueChange={onValueChange} />
     </View>
   );

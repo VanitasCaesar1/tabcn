@@ -46,8 +46,9 @@ interface NativeSliderProps extends ViewProps {
 
 const NativeSlider = requireGlassView<NativeSliderProps>('GlassSliderView');
 
-/** The height the slider takes in layout: a 44pt touch row, as iOS's. */
-const ROW_HEIGHT = 44;
+/** The height the slider takes in layout, as SwiftUI's (31pt); the native view's overflow keeps
+ * the touch area larger than that. */
+const ROW_HEIGHT = 31;
 
 export function Slider({ glass = false, ...props }: SliderProps) {
   const [glassFailed, setGlassFailed] = useState(false);
