@@ -1,14 +1,29 @@
 // The parts of Reanimated this package uses, without its native runtime. Shared values are stable
-// across renders, as Reanimated's are.
-const { useRef } = require('react');
-const { View } = require('react-native');
+// across renders, as Reanimated's are; animations land at once and report that they finished.
+const { useCallback, useRef } = require('react');
+const { ScrollView, View } = require('react-native');
+
+const land = (value, _config, done) => {
+  done?.(true);
+  return value;
+};
 
 module.exports = {
   __esModule: true,
-  default: { View },
+  default: { View, ScrollView },
   useSharedValue: (value) => useRef({ value }).current,
   useAnimatedStyle: (fn) => fn(),
-  withSpring: (value) => value,
-  withTiming: (value) => value,
+  withSpring: land,
+  withTiming: land,
+  cancelAnimation: () => {},
+  interpolate: (_value, _input, output) => output[0],
+  Extrapolation: { CLAMP: 'clamp' },
+  FadeIn: { duration: () => undefined },
+  runOnJS: (fn) => fn,
+  scrollTo: () => {},
+  useAnimatedRef: () => useCallback(() => {}, []),
+  useAnimatedScrollHandler: () => () => {},
+  useComposedEventHandler: () => () => {},
+  useReducedMotion: () => false,
   Easing: { out: (f) => f, inOut: (f) => f, cubic: (t) => t, quad: (t) => t },
 };

@@ -10,6 +10,7 @@ import { useEffect, useState } from 'react';
 import { Image, ScrollView, StyleSheet, Text, useColorScheme, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
+  BottomSheet,
   Button,
   Dialog,
   Glass,
@@ -45,6 +46,19 @@ const PALETTES = {
   },
 } as const;
 type Palette = (typeof PALETTES)[keyof typeof PALETTES];
+
+const DISHES = [
+  ['Shakshuka', 'Eggs baked in tomato and pepper, feta, sourdough', '14'],
+  ['Ricotta pancakes', 'Honeycomb butter, berries', '13'],
+  ['Mushrooms on toast', 'Garlic, thyme, crème fraîche', '12'],
+  ['Smoked salmon bagel', 'Cream cheese, capers, dill', '13'],
+  ['Granola', 'Yoghurt, poached rhubarb', '9'],
+  ['Halloumi burger', 'Harissa mayo, pickled onion, fries', '16'],
+  ['Caesar salad', 'Grilled chicken, anchovy, parmesan', '15'],
+  ['Fish tacos', 'Lime slaw, chipotle, coriander', '16'],
+  ['Chocolate tart', 'Sea salt, crème fraîche', '8'],
+  ['Affogato', 'Vanilla ice cream, espresso', '6'],
+] as const;
 
 const FILTERS = ['All', 'Brunch', 'Dinner', 'Rooftop', 'Late night', 'Outdoor', 'Vegetarian'];
 
@@ -281,6 +295,66 @@ export function GlassDemo() {
                 </Popover.Content>
               </Popover>
             </View>
+            <View
+              style={[
+                styles.settingRow,
+                styles.settingTopDivider,
+                { borderTopColor: colors.separator },
+              ]}
+            >
+              <Text style={[styles.settingLabel, { color: colors.text }]}>Menu</Text>
+              <BottomSheet glass>
+                <BottomSheet.Trigger>
+                  <Button glass variant="secondary" size="sm">
+                    View
+                  </Button>
+                </BottomSheet.Trigger>
+                <BottomSheet.Content size="full">
+                  <BottomSheet.Header
+                    title="Today's menu"
+                    description="Brunch until 15:00, then lunch"
+                  />
+                  <BottomSheet.Body>
+                    {DISHES.map(([name, detail, price]) => (
+                      <View
+                        key={name}
+                        style={[styles.dish, { borderBottomColor: colors.separator }]}
+                      >
+                        <View style={styles.dishText}>
+                          <Text style={[styles.settingLabel, { color: colors.text }]}>{name}</Text>
+                          <Text style={[styles.panelText, { color: colors.secondary }]}>
+                            {detail}
+                          </Text>
+                        </View>
+                        <Text style={[styles.value, { color: colors.text }]}>£{price}</Text>
+                      </View>
+                    ))}
+                  </BottomSheet.Body>
+                </BottomSheet.Content>
+              </BottomSheet>
+            </View>
+            <View
+              style={[
+                styles.settingRow,
+                styles.settingTopDivider,
+                { borderTopColor: colors.separator },
+              ]}
+            >
+              <Text style={[styles.settingLabel, { color: colors.text }]}>House rules</Text>
+              <BottomSheet glass>
+                <BottomSheet.Trigger>
+                  <Button glass variant="secondary" size="sm">
+                    Read
+                  </Button>
+                </BottomSheet.Trigger>
+                <BottomSheet.Content>
+                  <BottomSheet.Header
+                    title="House rules"
+                    description="We keep your table for 15 minutes. Dogs are welcome on the terrace. Tables of 7 or more get a set menu."
+                  />
+                </BottomSheet.Content>
+              </BottomSheet>
+            </View>
           </View>
           <Dialog open={confirming} onOpenChange={setConfirming}>
             <Dialog.Trigger>
@@ -376,6 +450,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
   },
+  settingTopDivider: { borderTopWidth: StyleSheet.hairlineWidth },
+  dish: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingVertical: 12,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
+  dishText: { flex: 1, gap: 2 },
   settingDivider: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#e4e4e7' },
   settingLabel: { fontSize: 17, color: '#09090b' },
   controls: { paddingVertical: 16, gap: 12 },

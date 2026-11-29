@@ -185,6 +185,21 @@ function AndroidGlassButton({
   const prominent = variant === 'primary' || variant === 'destructive';
   const foreground = useCSSVariable('--color-foreground');
   const metrics = BUTTON_METRICS[size];
+  // Sized to its label, as Apple's button is (SwiftUI's `matchContents`): measured once, then held
+  // at that width so it doesn't stretch in a column and still follows a row's `alignItems`.
+  // Until then, and whenever the caller sizes it, `flex-start` keeps it from stretching.
+  const flat = StyleSheet.flatten(style as ViewProps['style']) ?? {};
+  const callerSized =
+    flat.width !== undefined ||
+    flat.flex !== undefined ||
+    flat.flexGrow !== undefined ||
+    flat.alignSelf !== undefined;
+  const label = typeof children === 'string' ? children : null;
+  const [measured, setMeasured] = useState<{ label: string | null; size: string; width: number }>();
+  const width =
+    !callerSized && measured?.label === label && measured.size === size
+      ? measured.width
+      : undefined;
   // On tinted glass the label is white, as on Apple's prominent button; on clear glass it is the
   // page's own foreground, which the material leaves legible.
   const labelColor = prominent
@@ -218,7 +233,7 @@ function AndroidGlassButton({
       triggerConfig={triggerConfig}
       onGlassUnavailable={onGlassUnavailable}
       style={[
-        styles.host,
+        width === undefined ? styles.host : { width, height: metrics.height },
         // iOS's clear glass casts a soft shadow, which keeps it visible on a white page; the
         // tinted glass doesn't need one.
         // (In dark mode iOS shows no shadow; the glass's light edge does that job.)
@@ -236,6 +251,13 @@ function AndroidGlassButton({
         disabled={disabled}
         onPress={onPress}
         testID={testID}
+        onLayout={
+          callerSized || width !== undefined
+            ? undefined
+            : (event) => {
+                setMeasured({ label, size, width: event.nativeEvent.layout.width });
+              }
+        }
         // iOS draws the glass smaller than its touch target; the slop gives back 44pt.
         hitSlop={{ top: slop, bottom: slop, left: square ? slop : 0, right: square ? slop : 0 }}
         style={[

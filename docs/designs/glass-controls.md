@@ -498,6 +498,39 @@ Checked on the Android 16 emulator the same day: the glass menu draws the headin
 
 Known differences: Android opens the menu where it fits below the capsule, iOS chose above in the demo; Android doesn't dim the page's tint colours while a popover is open (iOS greys the accent); the Android arrow is a flat colour, not glass, so over a busy photo it can differ from the frosted panel by a few levels.
 
+## Phase 4: BottomSheet (29 Nov 2026)
+
+Asked for by the founder ("glass sheet on android"). `BottomSheet` takes PanelUI's props plus `glass` on the root; `Trigger`, `Content`, `Header`, `Body` and `Footer` keep PanelUI's names.
+
+- **iOS 26**: PanelUI's `native` path, which presents Apple's sheet (`@expo/ui`) with the system's detents, drag, dim and grabber. `nativeBackground` is dropped with a warning, since it paints over the glass.
+- **Android 13+**: a sheet of this package's own, in a `ModalPortal`, laid out as iOS's. The drag, the hand-off to a scrolling `BottomSheet.Body` (the list keeps the drag until it is back at its top, and is held still while the sheet has it) and the flick projection are PanelUI's styled sheet (MIT), adapted. PanelUI's styled sheet itself can't be reused: its 50% black dim is fixed, and Apple's is 20%.
+  - Below full height it floats 8 pt in from the sides and the bottom with 52 pt corners, in the engine's glass. With the three-button bar (bottom inset over 32 dp) it floats above the bar, so the buttons stay reachable.
+  - At full height it docks under the status bar with 38 pt corners and turns opaque, as iOS's does. It is still the engine's glass, fully tinted: the engine draws every glass view in an overlay above the app's own views, so a plain view didn't cover the glass buttons on the page behind (seen on the emulator).
+  - It rises from just below its own measured height, not from the bottom of the screen, and the dim follows the sheet as it is dragged.
+  - Back closes it when `dismissible`. A close button is drawn only for `showClose`, since iOS's sheet has none. `blur` and `className` don't apply.
+  - One height per sheet: the first of the root's `snapPoints`, or `Content`'s `size`. Dragging between detents is iOS-only.
+
+Measured on the iOS 26.5 simulator (iPhone 17 Pro, 3×, light and dark) and matched on the Android 16 emulator:
+
+|                       | iOS 26.5                                                                               | Android build                                                   |
+| --------------------- | -------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| Floating sheet        | 8 pt from the sides and the bottom, corners ~52 pt                                     | the same                                                        |
+| Docked (full) sheet   | top at the safe area (62 pt), top corners ~38 pt, opaque                               | top at the safe area, 38 pt corners, opaque                     |
+| Floating glass, light | 233 over the dimmed page (242 → 194)                                                   | 233–234 (tint `#EBEBED` at 0.71: the engine samples undimmed)   |
+| Floating glass, dark  | 30 over the dimmed black page                                                          | 30–31 (tint `#1E1E20` at 0.81)                                  |
+| Docked surface        | 255 light, `#1C1C1E` dark                                                              | the same                                                        |
+| Dim                   | black 0.2 light (white card → 204), 0.48 dark (`#1C1C1E` → 15)                         | the same readings                                               |
+| Grabber               | 36 × 5 pt, 5 pt from the top; 198 on white, 97 on `#1C1C1E`                            | 36 × 5 dp; 194 on white, 95 dark                                |
+| Motion                | in: critically damped, half way in 0.1 s, settled ~0.37 s (ω ≈ 16.8/s); out ω ≈ 18.5/s | Reanimated springs of 490 ms and 445 ms, which solve to those ω |
+
+The emulator's screen recorder drops frames under load, so the Android motion wasn't measured frame by frame. The durations come from Reanimated's own stiffness search (energy 6e-9 at 1.5 × `duration`), solved for iOS's ω.
+
+Also checked on the emulator: a drag up in the menu scrolls the list while the sheet stays put, a drag down from the top dismisses it, and Back closes only the sheet.
+
+Found and fixed alongside: the Android glass `Button` was held at `alignSelf: 'flex-start'` so it wouldn't stretch in a column, which pinned it to the top of a centred row (the demo's View and Read sat 10 dp high). It now measures its label once and holds that width, as SwiftUI's `matchContents` host does, so a row's `alignItems` applies. A caller who sizes it (`width`, `flex`, `flexGrow`, `alignSelf`) is left alone.
+
+Known differences: the docked Android sheet rounds its bottom corners at 38 dp where iOS follows the screen's (~63 pt), since the engine rounds all four corners alike; on a phone the display's own corners hide this. The app behind doesn't scale back at full height, which an Expo-hosted iOS sheet didn't do either.
+
 ## Non-Functional Requirements
 
 -   **Performance:** Goal 3's numbers, measured with `dumpsys gfxinfo` on the emulator during

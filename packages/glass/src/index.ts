@@ -1,3 +1,4 @@
+export { BottomSheet, type BottomSheetProps } from './bottom-sheet';
 export { Button, type ButtonProps } from './button';
 export { Dialog, type DialogActionProps, type DialogContentProps } from './dialog';
 export { Glass, type GlassProps } from './glass';

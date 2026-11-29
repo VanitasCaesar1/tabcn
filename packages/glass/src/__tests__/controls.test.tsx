@@ -582,3 +582,80 @@ describe('Select, Popover and NumberInput', () => {
     expect(settle(2.6, -Infinity, Infinity, 1)).toBe(3);
   });
 });
+
+describe('BottomSheet', () => {
+  const sheet = (BottomSheet: Glass['BottomSheet'], content: Record<string, unknown> = {}) => (
+    <BottomSheet glass>
+      <BottomSheet.Trigger>
+        <ReactNative.Pressable accessibilityRole="button">
+          <Text>Open</Text>
+        </ReactNative.Pressable>
+      </BottomSheet.Trigger>
+      <BottomSheet.Content {...content}>
+        <BottomSheet.Header title="Menu" />
+        <BottomSheet.Body>
+          <Text>Shakshuka</Text>
+        </BottomSheet.Body>
+      </BottomSheet.Content>
+    </BottomSheet>
+  );
+
+  it('is Apple’s sheet on iOS 26, its material left alone', async () => {
+    const { BottomSheet } = load('ios', { swiftUI: true });
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    await render(
+      <BottomSheet glass nativeBackground>
+        <BottomSheet.Content />
+      </BottomSheet>,
+    );
+    const root = screen.getByTestId('panel-sheet');
+    expect(root.props.native).toBe(true);
+    expect(root.props.nativeBackground).toBeUndefined();
+    expect(warn).toHaveBeenCalled();
+    warn.mockRestore();
+  });
+
+  it('on Android it opens a floating glass sheet with a grabber, and Back closes it', async () => {
+    const { BottomSheet } = load('android', { nativeGlass: true });
+    const listeners: (() => boolean)[] = [];
+    const back = jest
+      .spyOn(ReactNative.BackHandler, 'addEventListener')
+      .mockImplementation((_event, handler) => {
+        listeners.push(handler as () => boolean);
+        return { remove: () => listeners.splice(listeners.indexOf(handler as never), 1) };
+      });
+    await render(sheet(BottomSheet));
+    expect(screen.queryByText('Shakshuka')).toBeNull();
+    await fireEvent.press(screen.getByRole('button'));
+    const glass = screen.getByTestId('native-GlassMenuAndroidView');
+    // Partial height: floats 8pt in, corners concentric with the screen's.
+    expect(glass.props.cornerRadius).toBe(52);
+    expect(screen.getByText('Shakshuka')).toBeTruthy();
+    expect(screen.queryByTestId('panel-sheet-body')).toBeNull();
+    await act(async () => {
+      listeners.at(-1)?.();
+    });
+    expect(screen.queryByText('Shakshuka')).toBeNull();
+    back.mockRestore();
+  });
+
+  it('at full height the Android sheet docks, opaque as iOS’s is, with smaller corners', async () => {
+    const { BottomSheet } = load('android', { nativeGlass: true });
+    await render(sheet(BottomSheet, { size: 'full', showClose: true }));
+    await fireEvent.press(screen.getByRole('button'));
+    // Still the engine's glass, fully tinted, so it covers glass controls on the page behind.
+    const glass = screen.getByTestId('native-GlassMenuAndroidView');
+    expect(glass.props.cornerRadius).toBe(38);
+    expect(glass.props.triggerConfig).toMatchObject({ tintColor: '#FFFFFF', tintOpacity: 1 });
+    // A close button only when asked for, as iOS's sheet draws none.
+    await fireEvent.press(screen.getByLabelText('Close'));
+    expect(screen.queryByText('Shakshuka')).toBeNull();
+  });
+
+  it('is PanelUI’s sheet without glass and where glass can’t draw', async () => {
+    const { BottomSheet } = load('android', {});
+    await render(sheet(BottomSheet));
+    expect(screen.getByTestId('panel-sheet').props.native).toBeUndefined();
+    expect(screen.getByTestId('panel-sheet-body')).toBeTruthy();
+  });
+});

@@ -1,6 +1,6 @@
 # react-native-tabcn-glass
 
-[PanelUI](https://panelui.dev)'s `Button`, `Switch`, `ToggleButton`, `Slider`, segmented `Tabs`, `Dialog`, `SearchBar`, `Select`, `Popover` and `NumberInput` in Liquid Glass, looking and moving as close to iOS as Android allows.
+[PanelUI](https://panelui.dev)'s `Button`, `Switch`, `ToggleButton`, `Slider`, segmented `Tabs`, `Dialog`, `SearchBar`, `Select`, `Popover`, `NumberInput` and `BottomSheet` in Liquid Glass, looking and moving as close to iOS as Android allows.
 
 | Where                                  | What draws it                                                                                                                                                                                           |
 | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -67,6 +67,16 @@ import { Button, Switch } from 'react-native-tabcn-glass';
 </Popover>
 
 <NumberInput glass label="Guests" min={1} max={12} value={guests} onValueChange={setGuests} />
+
+<BottomSheet glass>
+  <BottomSheet.Trigger>
+    <Button glass variant="secondary" size="sm">View</Button>
+  </BottomSheet.Trigger>
+  <BottomSheet.Content size="full">
+    <BottomSheet.Header title="Today's menu" />
+    <BottomSheet.Body>{dishes}</BottomSheet.Body>
+  </BottomSheet.Content>
+</BottomSheet>
 ```
 
 Without `glass` they are PanelUI's controls, prop for prop. On Android the switch, the slider and the segmented control share iOS 26's lens: the white thumb or pill turns into clear glass that magnifies what's under it while you drag.
@@ -85,6 +95,7 @@ Glass follows Apple's controls, so it takes their limits on every platform:
 - **Select:** iOS 26's pop-up button: a glass capsule with the chosen option and ⌃⌄ that opens Apple's menu (the engine's glass menu on Android), the chosen option checked, `Select.Group` labels as headings. Write the `Select.Item`s out; `searchable` keeps PanelUI's select, and the sheet, overlay and class props don't apply.
 - **Popover:** Apple's popover on iOS 26 (give `Popover.Content` a `width`), the engine's glass with iOS's arrow on Android. The arrow is always drawn, as on iOS; `Popover.Arrow` adds nothing. `presentation="bottom-sheet"` stays PanelUI's.
 - **NumberInput:** Apple's stepper in a settings row: `label` leading, the value and − | + trailing. Holding a half repeats, as iOS's does. There's no text field: `editable`, `placeholder`, `variant` and `size` don't apply.
+- **BottomSheet:** Apple's sheet on iOS 26. On Android a glass sheet laid out as iOS's: it floats 8 points in at partial heights and docks, opaque, at full height, with iOS's dim, grabber and spring; `BottomSheet.Body` scrolls and hands the drag to the sheet at its top. One height per sheet on Android (the first snap point or `size`); a close button only with `showClose`. `blur` and `className` don't apply.
 - **Tabs:** only with `variant="segmented"`. The control replaces `Tabs.List` and the selected `Tabs.Content` shows below it; triggers need text labels, and swiping between panels and `keepMounted` don't apply.
 
 ## Credits

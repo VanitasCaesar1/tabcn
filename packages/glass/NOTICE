@@ -18,7 +18,9 @@ This package builds on the work of others:
 2. PanelUI (panelui-native), https://panelui.dev, https://github.com/panel-ui/PanelUI
    This package's API is PanelUI's Button and Switch, and everywhere glass isn't drawn it renders
    PanelUI's own components. On iOS the glass is PanelUI's own native path (`Button native glass`,
-   `Switch native`). PanelUI is a separate, peer dependency and is not copied here.
+   `Switch native`). PanelUI is a separate, peer dependency and is otherwise not copied here: the
+   Android glass `BottomSheet` (`src/bottom-sheet.tsx`) adapts the drag, the flick projection and
+   the hand-off to a scrolling body from PanelUI's styled bottom sheet.
    License: MIT.
 
 3. @expo/ui, by Expo (650 Industries), https://docs.expo.dev/versions/latest/sdk/ui/
