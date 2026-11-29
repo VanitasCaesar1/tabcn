@@ -26,7 +26,8 @@ function load(
     jest.doMock('react-native', () => ReactNative);
     jest.doMock('expo', () => ({
       requireOptionalNativeModule: () =>
-        options.nativeGlass ? { supportsGlass: true, apiVersion: 3 } : null,
+        // Must equal GLASS_API_VERSION in src/native.ts, or every native-glass test silently falls back.
+        options.nativeGlass ? { supportsGlass: true, apiVersion: 4 } : null,
       requireNativeView: (_module: string, name: string) => (props: Record<string, unknown>) =>
         createElement(View, { ...props, testID: `native-${name}` }, props.children as never),
     }));
@@ -658,7 +659,7 @@ describe('BottomSheet', () => {
     const { BottomSheet } = load('android', { nativeGlass: true });
     await render(sheet(BottomSheet, { size: 'full', showClose: true }));
     await fireEvent.press(screen.getByRole('button'));
-    // Still the engine's glass, fully tinted, so it covers glass controls on the page behind.
+    // Still the engine's glass, fully tinted: it blends from the floating material as it docks.
     const glass = screen.getByTestId('native-GlassMenuAndroidView');
     expect(glass.props.cornerRadius).toBe(38);
     expect(glass.props.triggerConfig).toMatchObject({ tintColor: '#FFFFFF', tintOpacity: 1 });
@@ -683,10 +684,7 @@ describe('BottomSheet', () => {
       const { BottomSheet } = load('android', { nativeGlass: true, trueSheet: true });
       await render(sheet(BottomSheet));
       await fireEvent.press(screen.getByRole('button'));
-      // The dim first, then the sheet's glass a frame later, then presented.
-      await act(async () => {
-        await new Promise((resolve) => setTimeout(resolve, 50));
-      });
+      await act(async () => {});
       const trueSheet = screen.getByTestId('true-sheet');
       expect(trueSheet.props).toMatchObject({
         detents: ['auto'],
@@ -695,10 +693,10 @@ describe('BottomSheet', () => {
         dimmed: true,
         dimOpacity: 0,
       });
+      // The sheet's floating glass is the only glass view; the dim is a plain view under it.
       const glass = screen.getAllByTestId('native-GlassMenuAndroidView');
-      // The dim (square, solid black) attaches before the sheet's floating glass.
-      expect(glass.map((view) => view.props.cornerRadius)).toEqual([0, 52]);
-      expect(glass[0]?.props.triggerConfig).toMatchObject({ tintColor: '#000000', tintOpacity: 1 });
+      expect(glass.map((view) => view.props.cornerRadius)).toEqual([52]);
+      expect(screen.getByTestId('tabcn-glass-dim')).toBeTruthy();
       expect(screen.getByText('Shakshuka')).toBeTruthy();
       expect((globalThis as { __trueSheetCalls?: string[] }).__trueSheetCalls).toEqual(['present']);
     });

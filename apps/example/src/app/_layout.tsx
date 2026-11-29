@@ -40,6 +40,10 @@ export default function RootLayout() {
             <Stack.Screen name="designs/[id]" options={{ title: '', headerShown: false }} />
             <Stack.Screen name="menu" options={{ title: 'Menu', headerShown: false }} />
             <Stack.Screen name="glass" options={{ title: 'Glass', headerShown: false }} />
+            <Stack.Screen
+              name="glass-stress"
+              options={{ title: 'Glass stress', headerShown: false }}
+            />
           </Stack>
         </PanelThemeProvider>
       </ThemeProvider>

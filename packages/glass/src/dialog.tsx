@@ -11,9 +11,10 @@
  * - it grows in from about 110% while the dim fades in (on iOS without fading the panel, since
  *   Apple's material never renders if it starts transparent), and fades out in about 300ms.
  *
- * The glass panel is drawn in this package's own overlay on both platforms. Apple's material never
- * rendered inside PanelUI's dialog, which fades and zooms in from nothing, and PanelUI's dim is much
- * darker than Apple's. The open state and the trigger stay PanelUI's.
+ * The glass panel and its dim are drawn in a portal of this package's own on both platforms, not
+ * inside PanelUI's dialog: Apple's material never rendered there (PanelUI's dialog fades and zooms
+ * in from nothing), and PanelUI's dim is much darker than Apple's. The open state and the trigger
+ * stay PanelUI's.
  */
 import {
   type DialogProps,
@@ -326,7 +327,7 @@ function GlassAlert({
             pointerEvents={state.open ? 'auto' : 'none'}
             style={[styles.overlay, { paddingTop: insets.top, paddingBottom: insets.bottom }]}
           >
-            {/* Drawn by the glass engine on Android, so the page's glass buttons dim with the rest. */}
+            {/* Under the panel; glass drawn in the page dims with everything else. */}
             <GlassDim style={dimStyle} />
             <Pressable
               accessibilityLabel="Close dialog"

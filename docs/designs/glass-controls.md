@@ -71,6 +71,7 @@ to make them match iOS.
     same way. The touch target is at least 48 dp on Android and 44 pt on iOS.
 6.  **One engine per window.** Buttons, switches and menus share one overlay, so the window behind
     them is recorded once per frame, not once per control.
+    _Superseded for resting surfaces (29 Nov 2026): each glass view now draws its own glass in the page; see [android-glass-in-page.md](./android-glass-in-page.md)._
 
 ## Non-Goals
 
@@ -156,6 +157,8 @@ question is settled by that rule:
                             (menu triggers, menus, buttons)
 ```
 
+_Superseded for resting surfaces (29 Nov 2026): each glass view now draws its own glass in the page; see [android-glass-in-page.md](./android-glass-in-page.md)._
+
 `resolve()` is the menu's `resolveRenderer` generalised: it returns `system`, `glass` or `panel`
 and a reason. It reads the same inputs: `Platform.OS`, iOS version, whether `@expo/ui` loaded,
 the native module's `supportsGlass` and `apiVersion`, the process-wide "glass broke" flag, and
@@ -179,6 +182,7 @@ The menu's engine moves to `packages/glass/android` with its history (git mv), r
 3.  **Recording only what is needed.** The backdrop is recorded with the canvas clipped to the union
     of the visible surfaces' capture rects, so a screen with three small buttons rasterises three
     small regions, not the window.
+    _Superseded for resting surfaces (29 Nov 2026): each glass view now draws its own glass in the page; see [android-glass-in-page.md](./android-glass-in-page.md)._
 
 ### Glass `Button`
 
@@ -495,6 +499,7 @@ Measured on the iOS 26.5 simulator (light and dark, 3×):
 | Stepper hold   | +1 on touch; none more before ~1 s; then 3 more by 1.8 s; to +10 within 4 s                                                      | 1 s delay, then 350 ms quickening 50 ms a step to 100 ms    |
 
 Checked on the Android 16 emulator the same day: the glass menu draws the headings, the checkmark and the dimmed row as iOS's does, and picking moves the check; the popover reads 241–244 over a white card and 29 over a dark one; the stepper's dark fill reads (44, 44, 48) against iOS's (44, 44, 47); holds of 0.8, 1.3 and 1.8 s end on 2, 3 and 5 from 1, as on iOS. The popover's content sits inside the glass view: as a sibling the engine's overlay drew the glass over it.
+_Superseded for resting surfaces (29 Nov 2026): each glass view now draws its own glass in the page; see [android-glass-in-page.md](./android-glass-in-page.md)._
 
 Known differences: Android opens the menu where it fits below the capsule, iOS chose above in the demo; Android doesn't dim the page's tint colours while a popover is open (iOS greys the accent); the Android arrow is a flat colour, not glass, so over a busy photo it can differ from the frosted panel by a few levels.
 
@@ -550,6 +555,7 @@ What changed:
 - **The dim is glass** (`GlassDim` in `src/sheet-style.tsx`): a full-screen engine surface tinted solid black, faded by its opacity (0.2 light, 0.48 dark). It is mounted a frame before the sheet's glass, and the overlay draws glass in the order it attaches, so it lands between the page's glass and the sheet. Used by both Android sheets and the glass Dialog. Off Android it is a plain black view.
   - With the dim in the overlay the sheet's glass samples the page undimmed, so the floating tint moved to `#E0E0E2` at 0.71 (light) to read 233 again; dark is unchanged at `#1E1E20` 0.81.
 - **`BottomSheet.Header`** drops PanelUI's end padding (`pe-0`) inside a glass sheet that draws no close button.
+  - _Superseded (29 Nov 2026): the dim is now a plain view and glass is drawn in the page; the floating tint moved to `#E8E8EA` / `#1A1A1C` at 0.71 / 0.81 to read 233 / 30 over the dim. See [android-glass-in-page.md](./android-glass-in-page.md)._
 
 Checked on the Android 16 emulator (Pixel, 3-button navigation), with TrueSheet linked:
 

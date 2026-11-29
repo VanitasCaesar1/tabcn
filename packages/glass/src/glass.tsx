@@ -48,9 +48,8 @@ interface NativeGlassProps extends ViewProps {
   children?: ReactNode;
 }
 
-// The menu's anchor view with no rows: a resting glass surface behind its children, drawn by the
-// shared overlay from the screen behind. The children live inside it so the overlay can draw them
-// over the glass.
+// The menu's anchor view with no rows: a resting glass surface behind its children. It draws its
+// glass in the page, from what the window draws before it, then its children over the glass.
 const NativeGlass = requireGlassView<NativeGlassProps>('GlassMenuAndroidView');
 // The same view under Reanimated, for a corner radius that follows a gesture frame by frame.
 const AnimatedNativeGlass = NativeGlass

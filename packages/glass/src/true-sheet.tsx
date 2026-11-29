@@ -7,9 +7,9 @@
  *   and opaque at the top one, its own grabber and dim.
  * - Android: Material's bottom sheet carries this package's glass. TrueSheet's surface, grabber and
  *   dim are turned off; the glass inside floats 8dp in at partial detents and docks, opaque, near
- *   the top one, as iOS's does. The dim is a glass surface of its own: the engine draws every
- *   glass view in one overlay above the app, so a native dim would leave the page's glass controls
- *   bright above it. It is mounted before the sheet's glass, so the overlay draws it between them.
+ *   the top one, as iOS's does. The dim is a plain view in a `ModalPortal`; TrueSheet adds its
+ *   layout to the window after the portal host, so the sheet draws over the dim, and glass drawn in
+ *   the page dims with everything else.
  *
  * TrueSheet is an optional peer dependency. Without it (Expo Go, or an app that doesn't install it)
  * `bottom-sheet.tsx` keeps its own sheets.
@@ -214,19 +214,15 @@ function AndroidTrueSheet({
     () => detentsFor(snapPoints, content.size, available),
     [snapPoints, content.size, available],
   );
-  // Mounted in order: the dim, then the sheet's glass a frame later, then presented. The overlay
-  // draws glass views in the order they attach, so the dim lands between the page and the sheet.
-  const [stage, setStage] = useState<'off' | 'dim' | 'sheet'>('off');
+  // The dim and the sheet's content mount when it opens and stay until TrueSheet reports it has
+  // dismissed, so the dim fades out with the sheet instead of disappearing when `open` turns false.
+  const [mounted, setMounted] = useState(false);
   useEffect(() => {
-    if (open && stage === 'off') setStage('dim');
-    if (open && stage === 'dim') {
-      const frame = requestAnimationFrame(() => setStage('sheet'));
-      return () => cancelAnimationFrame(frame);
-    }
-  }, [open, stage]);
-  const { ref, onDidDismiss } = usePresentation(open, stage === 'sheet', (next) => {
+    if (open) setMounted(true);
+  }, [open]);
+  const { ref, onDidDismiss } = usePresentation(open, mounted, (next) => {
     setOpen(next);
-    if (!next) setStage('off');
+    if (!next) setMounted(false);
   });
   // Where the sheet's top is, on the UI thread, and how far up it rests at its first detent.
   const top = useSharedValue(screen);
@@ -300,7 +296,7 @@ function AndroidTrueSheet({
 
   return (
     <>
-      {stage !== 'off' ? (
+      {mounted ? (
         <ModalPortal>
           <GlassDim style={dimStyle} />
         </ModalPortal>
@@ -326,7 +322,7 @@ function AndroidTrueSheet({
         onPositionChange={onPositionChange}
         scrollableRef={bodyRef as TrueSheetProps['scrollableRef']}
       >
-        {stage === 'sheet' ? (
+        {mounted ? (
           <GestureHandlerRootView
             onLayout={onLayout}
             // Its default `flex: 1` would collapse inside an `auto` sheet, which sizes to its content.

@@ -177,6 +177,9 @@ internal class GlassMenuSession(
     jelly.deformMenu(out, if (opensFromRight) -1f else 1f, if (opensAbove) -1f else 1f, density, anchor.config.jelly)
   }
 
+  /** The first frames on opening and the last on closing, while the menu is still the trigger's shape. */
+  val handoff get() = motion.frame.contentProgress <= HandoffProgress
+
   fun draw(canvas: Canvas, backdrop: RenderNode, limits: Rect) {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
     val frame = motion.frame
@@ -200,7 +203,8 @@ internal class GlassMenuSession(
     state.config = anchor.config
     state.trigger = anchor.triggerConfig
     applyLight(frame.contentProgress)
-    val renderer = anchor.renderer(density)
+    // Never the trigger's renderer: its glass node is drawn in the page (android-glass-in-page.md).
+    val renderer = overlay.sessionRenderer()
     renderer.prepare(state)
     renderer.drawGlass(canvas, backdrop, state, limits)
 
@@ -424,6 +428,7 @@ internal class GlassMenuSession(
   }
 
   private companion object {
+    const val HandoffProgress = .02f
     const val CornerRadius = 34f
     const val PlateInset = 8f
     const val ScrubSlack = 24f

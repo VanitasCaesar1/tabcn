@@ -5,6 +5,6 @@ const { View } = require('react-native');
 module.exports = {
   nativeGlassAvailable: false,
   requireGlassView: () => null,
-  GLASS_API_VERSION: 3,
+  GLASS_API_VERSION: 4,
   Button: (props) => createElement(View, { testID: 'GlassButton', ...props }),
 };

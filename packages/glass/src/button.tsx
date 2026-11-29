@@ -50,8 +50,8 @@ interface NativeGlassProps extends ViewProps {
 }
 
 // The menu's anchor view with no rows: a resting glass capsule behind its children that swells,
-// glows and stretches under the finger. The overlay it registers with draws it from the window
-// behind, shared with every other glass surface on screen.
+// glows and stretches under the finger. It draws its glass in the page, from what the window draws
+// before it (docs/designs/android-glass-in-page.md).
 const NativeGlass = requireGlassView<NativeGlassProps>('GlassMenuAndroidView');
 
 const IGNORED: (keyof PanelButtonProps)[] = [

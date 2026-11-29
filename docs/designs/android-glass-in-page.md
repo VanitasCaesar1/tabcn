@@ -201,8 +201,15 @@ recordBehind(group, target, canvas):        // canvas is in group's coordinates
       save; translate(child.left - group.scrollX, child.top - group.scrollY); concat(child.matrix)
       if child.alpha < 1: saveLayerAlpha(child bounds, child.alpha)
       if child.clipToOutline: clip to its outline
-      child.draw(canvas)        // records the child's own drawing; its children by reference
-      restore
+      drawView(child); restore
+
+drawView(view, canvas):
+  if no glass view is in view's subtree and view isn't a plain React Native view group:
+    view.draw(canvas)          // records the view's own drawing; its children by reference
+  else if view is a glass view:
+    its stand-in (see "Neighbours in a backdrop"), then each child through drawView
+  else:
+    draw view's background drawable; clip as it clips; each child, as above, through drawView
 ```
 
 The recording starts with a black or white fill (by colour scheme), as the current recording does,
@@ -217,24 +224,56 @@ X's backdrop references only views drawn before X in the window's drawing order.
 re-recorded (their backgrounds, and their glass if they are resting surfaces), never referenced, so
 X's display list never appears inside its own backdrop. An ancestor A's glass node holds A's
 backdrop, which holds only what is drawn before A, which excludes everything inside A, X included.
-If an earlier view Y is a resting surface, X's backdrop includes Y's glass node, which holds Y's
-backdrop: only views before Y, and Y comes before X. Every reference points strictly backwards in
-drawing order, so there is no cycle.
+An earlier glass view Y is never referenced at all: it is drawn as its stand-in (next section),
+which holds no backdrop. Every reference points strictly backwards in drawing order, so there is no
+cycle.
 
-When the walk reaches an earlier glass sibling Y directly, `child.draw` runs Y's `dispatchDraw`.
-While a backdrop is being recorded, the flag `GlassBackdrop.recording` makes that `dispatchDraw`
-call `GlassRenderer.drawRecorded` (Y's last recorded shadow and glass) and draw its content node,
-without re-recording either, so no shader state or effect is touched. The walk replays a glass
-ancestor the same way. A surface's shadow is therefore part of later surfaces' backdrops, as its
-glass is.
+The walk replays a glass ancestor with `GlassRenderer.drawRecorded` (its last recorded shadow and
+glass), without re-recording either, so no shader state or effect is touched. While a backdrop is
+being recorded, the flag `GlassBackdrop.recording` makes a glass view whose own display list happens
+to be re-recorded do the same.
+
+#### Neighbours in a backdrop
+
+A glass view's display list holds its glass, its glass holds its backdrop, and that backdrop would
+hold the glass of the view before it, and so on down the page. Android's render thread walks every
+reference in its `prepareTree` pass and does not notice a node it has already visited, and each node
+here is reached twice: from the page and from the next view's backdrop. A list of n glass rows then
+costs about 2^n node visits per frame. On `glass-stress` (24 rows) that was 11.8 s of `prepareTree`
+in a 13.7 s trace, and frames took 400 ms to 4.3 s.
+
+So a backdrop never refers to a glass view that isn't X's ancestor. The walk draws any subtree that
+holds glass child by child (the overlay keeps the set of glass views and their ancestors), and each
+glass view in it as a stand-in, then its children. The stand-in is a `Picture` recorded when the
+glass is drawn: the shadow, and flat fills of the material's face and tint
+(`GlassRenderer.drawStandIn`). Only X's own glass ancestors keep their real glass; there are as many
+as glass is nested, rarely more than one.
+
+A second rule of the render thread decides how the rest is drawn: a node reached twice in one frame
+marks its parent fully damaged, and that damage reaches the glass layer above it, so the glass is
+re-rendered every frame even when nothing in it changed. Referring to the page's own nodes (a
+neighbour's shadow node, the text views under a row) did exactly that: 27 layers re-rendered per
+frame on `glass-stress` with about 20 visible, the rest offscreen and unchanged. So a backdrop refers
+to as few of the page's nodes as it can: the stand-in is a `Picture`, which plays back as plain
+drawing, and plain React Native view groups (`ReactViewGroup`, which draws nothing of its own but its
+background) are drawn child by child, so their text is recorded in the backdrop. Other views are
+still drawn with `View.draw` and referred to.
+
+The cost is in the look: a neighbour seen through X's blur is a flat tinted shape, not glass. Only
+the edge of X's capture area and the blur guard (16 dp plus the blur's reach) can see a neighbour, through
+a blur, so at rest the glass demo is unchanged from the baseline (99.8% of pixels identical, worst
+pixel off by 10 of 255, including the closely spaced filter chips).
 
 #### Skipping
 
-An earlier sibling is skipped when it can't reach X's capture area: it isn't a `ViewGroup`, or it
-clips its children (`clipChildren`, or `ReactOverflowView.overflow` `hidden` or `scroll`), and its
-bounds, mapped into the parent, miss the capture area. Other groups are never skipped, because React
-Native view groups don't clip and their children can draw anywhere (React Native's `overflowInset`,
-which would bound them, is on an internal interface).
+An earlier sibling is skipped when nothing it draws can reach X's capture area. The test maps its
+bounds into the window; a glass view counts its last drawn area (shadow and swell) instead. If they
+miss, and the view is a `ViewGroup` that doesn't clip its children (React Native view groups don't),
+the test goes on to its children, and so on down. Walking the views is far cheaper than drawing them,
+and it is what lets a row's glass button skip every row but its neighbours. The capture area is
+first cut to X's clipping ancestors (nothing outside them can show) and then grown by 24 dp for
+what views draw past their bounds, such as shadows. React Native's `overflowInset`, which would bound
+a subtree without the walk, is on an internal interface.
 
 #### Drawing order
 
@@ -279,6 +318,8 @@ bounds, are cut by a scroll view or an `overflow: hidden` parent, as any React N
 -   **`SurfaceView` and `TextureView` content** (maps, video). It isn't in any display list, so glass
     over it shows what is behind the surface instead, as now.
 -   **Views drawn after X.** They cover X in the page instead.
+-   **Neighbouring glass.** Glass views that aren't X's ancestors are drawn as flat stand-ins (see
+    "Neighbours in a backdrop").
 
 ### When a backdrop is re-recorded
 
@@ -336,6 +377,14 @@ container after it. `true-sheet.tsx` mounts the dim, waits a frame, then present
 removed once CUJ 2 confirms the order.
 
 ### Materials
+
+A resting surface's blur is small (the default is 1 dp, a Gaussian sigma of about 2 px), and as a
+separate blur it costs a whole offscreen pass per surface. When the sigma is 3 px or less, the
+material shader blurs as it samples (`sampleBlur`: 5 x 5 taps one sigma apart, Gaussian weights, on
+premultiplied colour with clamped edges, as Skia's blur does), and the glass node's effect is the
+shader alone. A larger blur (the open menu, or a `blur` set above about 1.5 dp) stays a separate blur,
+which Skia downsamples. The look is unchanged: at rest the glass demo's chips and buttons differ from
+the baseline by 0.2 on average, at most 9 of 255.
 
 Surfaces that sample the dim or other glass for the first time are re-measured against iOS
 (Goal 4):
@@ -443,8 +492,9 @@ instead of re-recorded with `child.draw`.
 
 -   **UI-thread cost.** `child.draw(canvas)` re-records each earlier sibling's own drawing (text,
     background) every frame for every surface nested under it; only grandchildren are referenced. In a
-    list of N rows with a glass button each, that grows with N². _Mitigation:_ siblings that can't
-    reach X's capture area are skipped (see "Skipping"); Goal 7 is
+    list of N rows with a glass button each, that grows with N². _Mitigation:_ siblings whose whole
+    subtree can't reach X's capture area are skipped (see "Skipping"), so each row draws only its
+    neighbours (about 5 ms per frame for the walk on `glass-stress`); Goal 7 is
     measured on a worst-case page on the emulator, also limited to 2 cores; `Trace` sections around
     the walk show its cost in
     Perfetto. No cache is designed in advance: Android has no public "this subtree changed" signal
@@ -484,10 +534,10 @@ is the distance `GlassRenderer.drawGlass` grows its capture area by.
 ### Phase 0: Baseline
 
 Record the current build on the Android 16 emulator (`tabcn_glass` AVD), light and dark: a
-screenshot of each glass-demo section at rest, a glass button at its largest press swell, and
-`screenrecord` (60 fps) recordings of the dialog and a menu opening and closing. Save them under
-`docs/designs/android-glass-in-page/` (PNG; MP4, H.264, each under 1 MB; excluded from every
-package's published `files`). Goal 3's comparison uses these.
+screenshot of each glass-demo section at rest, screenshots of the open dialog and the open menu,
+and a recording of a glass button held down. Save them under `docs/designs/android-glass-in-page/`
+(PNG; MP4, H.264, each under 1 MB; excluded from every package's published `files`). Goal 3's
+comparison uses these. Done 29 Nov 2026 (light: top, middle, bottom; dark: top, bottom).
 
 ### Phase 1: Spike the renderer assumptions
 
@@ -496,8 +546,12 @@ A's colour steps through a known sequence, one value per frame, driven by `Chore
 glass view whose glass draws A. Pass criteria, one per assumption:
 
 1.  A's node drawn by its parent and inside B's backdrop: both render, no crash.
-2.  In every frame of a 60 fps `screenrecord`, the colour B shows is A's colour of the same frame.
-3.  Re-recording only B's backdrop, never invalidating B, changes B's pixels.
+2.  In every frame, the colour B shows is A's colour of the same frame. The spike checks this
+    itself: each frame, after drawing, it copies the window with `PixelCopy` and compares the
+    colour inside B with the colour it gave A for that frame, logging any mismatch. Screen
+    recordings can't be used: on the emulator they lag and stretch (6 s of real time recorded as
+    15–20 s) and missed whole states during Phase 0.
+3.  Re-recording only B's backdrop, never invalidating B, changes B's pixels (checked the same way).
 4.  Criterion 2 holds with A also a glass view.
 
 Plus one case: B inside an ancestor rendered to a hardware layer (`renderToHardwareTextureAndroid`)
@@ -505,6 +559,24 @@ that isn't invalidated. Run on the `tabcn_glass` API 36 AVD and on a new API 33 
 `tabcn_glass_33` (the `system-images;android-33;google_apis;arm64-v8a` image, about 1.5 GB,
 installed on the Seagate drive with the other Android tooling). If
 any criterion fails, stop and return the design to review.
+
+**Result (29 Nov 2026): passed on API 36 (`tabcn_glass`) and API 33 (`tabcn_glass_33`).** Each mode
+compared about 240 frames by `PixelCopy`, with B drawing A colour-inverted so that neither a lag nor
+a missing draw can match by accident:
+
+| Mode                              | API 36: compared / mismatched | API 33: compared / mismatched |
+| --------------------------------- | ----------------------------- | ----------------------------- |
+| Plain A (assumptions 1–3)         | 228 / 0                       | 229 / 0                       |
+| A is glass (assumption 4)         | 239 / 0                       | 239 / 0                       |
+| B under a hardware-layer ancestor | 240 / 0                       | 239 / 0                       |
+| Control: backdrop one frame late  | 239 / 238                     | 239 / 238                     |
+
+No errors. The control shows the probe catches a one-frame lag. One more finding: B saw A's new
+colour each frame even when the backdrop was not re-recorded, because the backdrop refers to A's
+display list instead of copying it (the "referenced, not copied" property in "When a backdrop is
+re-recorded"). Two pitfalls for Phase 2: React Native doesn't lay out views added from native code
+(the spike forced its own layout pass), and a probe must reject frames where the sampled view hasn't
+drawn yet. The spike's code is kept as a patch outside the repository; it was never committed.
 
 ### Phase 2: Native in-page drawing
 
@@ -599,6 +671,13 @@ compile gate and build in the Verification Plan pass; CUJ 1–3 and Goal 3 pass 
         `HorizontalScrollView` imports. `location` and `probe` stay.
 -   **Why**: The overlay stops drawing resting glass and records backdrops after the page.
 
+**Result (29 Nov 2026): built and checked on the API 36 emulator.** Glass draws in the page;
+the LogBox bar covers glass buttons under it; during an overscroll the row labels' top moved 48 px
+and the glass column 44 px (they stretch together); in screenshots taken during a slow drag a glass
+button and its row label moved by the same amount (0 px apart); the rest screen matches Phase 0
+(mean difference 0.01, 99th percentile 0, worst pixel 9 of 255); a press swells past the view's
+bounds unclipped. The dialog, the menu and the sheet (half and full) work.
+
 ### Phase 3: The open menu
 
 Gate: CUJ 4 on the emulator, fully visible and partly scrolled out.
@@ -688,6 +767,58 @@ Gate: Goal 4's readings.
     -   Rewrite `dialog.tsx`'s header comment (lines 14–17) and the comment above `<GlassDim>`.
 -   **Why**: These tints compensated for a glass-free, undimmed sample, which this change replaces.
 
+**Result (29 Nov 2026):** Phases 3–5 done. The menu opens from and closes into its trigger with
+its own renderer (the hand-off frames are too quick to see in screenshots). With the plain dim, page
+glass dims under the dialog and the sheet, and the TrueSheet sheet draws above its dim. The floating
+sheet's tints moved to `#E8E8EA` (light, 0.71) and `#1A1A1C` (dark, 0.81) and read 233 and 30 at the
+Goal 4 sample point; the dialog panel reads 252.6 against the baseline's 255 and is unchanged (not
+yet compared with iOS directly).
+
+**Goal 7 failed on `glass-stress` (29 Nov 2026).** Scrolling the 24-row stress screen drew 68 frames
+with a median frame time of 700 ms (90th percentile 2.9 s); every frame missed its deadline, all 68
+were flagged "slow issue draw commands" and 50 "slow UI thread", while the GPU's median was 14 ms.
+The ordinary glass demo on the same build: 435 frames, 1.6% janky, median 34 ms. Idle: 0 frames in
+5 s. The likely cause is the quadratic cost listed under Risks: every row's button records every
+earlier row (React Native rows don't clip, so none can be skipped) including their glass. As the plan
+says, the design returns to review before Phase 6 ships.
+
+**Goal 7 investigated (30 Nov 2026).** Skipping by subtree (see "Skipping") alone barely helped:
+400 ms median, 4.3 s at the 90th percentile. A trace (`atrace gfx view hwui`) showed the cause wasn't
+the walk (about 5 ms a frame) but the render thread's `prepareTree`: 11.8 s of a 13.7 s trace,
+because every backdrop referred to its neighbour's glass and so to every earlier backdrop (see
+"Neighbours in a backdrop"). With neighbours drawn as stand-ins:
+
+| Emulator (API 36, default cores), scrolling     | Frames | Janky | Median | 90th pct |
+| ----------------------------------------------- | ------ | ----- | ------ | -------- |
+| `glass-stress`, before                          | 105    | 100%  | 400 ms | 4.3 s    |
+| `glass-stress`, after                           | 423    | 48%   | 57 ms  | 69 ms    |
+| glass demo, before (same session, back to back) | 401    | 94%   | 77 ms  | 89 ms    |
+| glass demo, after                               | 443    | 18%   | 42 ms  | 57 ms    |
+
+Idle stays at 0 frames in 5 s. The glass demo's earlier 1.6% janky was measured in a different
+session; under the same load, "before" reads 94%, so emulator numbers are only comparable within a
+session.
+
+What remained was GPU time. Turning parts of the glass effect off, one at a time, on the same build
+(`glass-stress`, same session): the blur and shader chained 15% janky and 45 ms median, the shader
+alone 2.5% and 29 ms, the blur alone 2% and 28 ms, no effect 2% and 17 ms. Chained, the two cost
+more than the sum because the blur is its own offscreen pass. Two more changes followed: backdrops
+stopped referring to the page's nodes (27 layers re-rendered per frame became the ~20 visible, see
+"Neighbours in a backdrop"), and the small resting blur moved into the material shader (see
+"Materials"):
+
+| Emulator (API 36, default cores), scrolling | Frames | Janky    | Median   | 90th pct |
+| ------------------------------------------- | ------ | -------- | -------- | -------- |
+| `glass-stress`, stand-ins                   | 423    | 48%      | 57 ms    | 69 ms    |
+| `glass-stress`, + no shared nodes           | 437    | 15%      | 45 ms    | 61 ms    |
+| `glass-stress`, + blur in the shader        | 445    | 1.8–2.2% | 28 ms    | 32 ms    |
+| glass demo, + blur in the shader            | 442    | 2.0–3.7% | 25–27 ms | 32 ms    |
+
+With the Mac's load at 11 instead of 5, the same build read 3.8–5.2% on `glass-stress` and 2.4–4.1%
+on the demo. Idle stays at 0 frames in 5 s. The janky-frame half of Goal 7 is met on the emulator.
+The median half isn't, but the emulator can't show it: with the glass effect off entirely, the
+median is still 17 ms. Both are re-measured on the first real Android 13+ device (see Risks).
+
 ### Phase 6: Comments, tool, changeset, docs
 
 #### 12. `packages/glass/src/glass.tsx`, `button.tsx`, `popover.tsx` (Modify, comments only)
@@ -739,7 +870,9 @@ Gate: Goal 4's readings.
 -   **Unit tests, lint, types**: `bun run check`; `cd apps/example && bunx expo-doctor`. No JVM tests
     for `GlassBackdrop`: the walk depends on real views and `RenderNode`s, which need a device.
 -   **On the Android 16 emulator**, Metro restarted after every JS edit (it doesn't see changes on the
-    external drive), recordings by `screenrecord` at 60 fps, dropped frames reported by `glass-track.py`:
+    external drive). Emulator screen recordings lag and drop frames (Phase 0), so a recording
+    with dropped frames reported by `glass-track.py` is re-taken; if recordings stay unreliable,
+    Goals 2 and 5 are checked with the same in-app `PixelCopy` probe as the spike, in a debug build:
     -   CUJ 1, on `glass-stress`: slow drag, fling, overscroll. `glass-track.py track` with a row's
         glass button against its text, and the photo seen through a glass surface against the photo
         beside it; every recorded frame within 1 px.

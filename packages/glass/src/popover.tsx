@@ -132,8 +132,8 @@ function PopoverContent({
         style={[styles.arrow, { backgroundColor: ARROW_FILL[scheme] }]}
         className="border-0"
       />
-      {/* The content goes inside the glass view: the engine draws the glass over the screen
-          and then the view's own children over the glass, so siblings would end up under it. */}
+      {/* The content goes inside the glass view, which draws its glass and then its own children
+          over it. */}
       <GlassSurface
         radius={RADIUS}
         material={MATERIAL}

@@ -1,13 +1,15 @@
 /**
  * The Android glass module (`android/`, a fork of rit3zh/expo-glass-custom-menu, MIT, see NOTICE)
  * and whether it can draw here. Shared by every glass component in this package and by
- * `react-native-tabcn-menu`, so an app has one native module and one overlay per window.
+ * `react-native-tabcn-menu`, so an app has one native module. Glass views draw their own glass in
+ * the page; one overlay per window records what is behind each of them and draws open menus
+ * (docs/designs/android-glass-in-page.md).
  */
 import { requireNativeView, requireOptionalNativeModule } from 'expo';
 import type { ComponentType } from 'react';
 
 /** Must match `GlassCapability.ApiVersion` in the Kotlin module. Bump both together. */
-export const GLASS_API_VERSION = 3;
+export const GLASS_API_VERSION = 4;
 
 /** The native module's name, as registered by `TabcnGlassModule.kt`. */
 export const GLASS_MODULE = 'TabcnGlass';

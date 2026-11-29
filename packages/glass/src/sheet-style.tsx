@@ -1,13 +1,12 @@
 /**
  * iOS 26's sheet, as both Android glass sheets draw it (`bottom-sheet.tsx`, its own; `true-sheet.tsx`,
- * on TrueSheet), and the dim every glass overlay of this package lays over the page.
+ * on TrueSheet), and the dim every glass sheet and alert of this package lays over the page.
  *
  * Measured on the iOS 26.5 simulator, iPhone 17 Pro (29 Nov 2026); see docs/designs/glass-controls.md.
  */
-import { Platform, StyleSheet, type ViewStyle } from 'react-native';
+import { StyleSheet, type ViewStyle } from 'react-native';
 import Animated, { type AnimatedStyle } from 'react-native-reanimated';
-import { type GlassMaterial, GlassSurface } from './glass';
-import { nativeGlassAvailable } from './native';
+import type { GlassMaterial } from './glass';
 
 export const SHEET = {
   /** A partial-height sheet floats this far in from the sides and the bottom of the screen. */
@@ -36,21 +35,21 @@ export const GRABBER = {
 
 /**
  * How the Android glass is mixed for a floating sheet. iOS's reads 233 over a page of 242 (194
- * dimmed) in light mode and 30 over black in dark mode. The engine samples the page undimmed (the
- * dim is glass, in the same overlay), so the dim is folded into the tint; the greys were then set
- * by measuring the engine's result on the Android 16 emulator.
+ * dimmed) in light mode and 30 over black in dark mode. The glass samples the page under the dim
+ * (it is drawn in the page, after the dim); the greys are set by measuring the engine's result on
+ * the Android 16 emulator.
  */
 export const FLOATING_MATERIAL: GlassMaterial = {
   blur: 3.5,
   refraction: 0.35,
-  tint: { light: '#E0E0E2', dark: '#1E1E20' },
+  tint: { light: '#E8E8EA', dark: '#1A1A1C' },
   tintOpacity: { light: 0.71, dark: 0.81 },
 };
 
 /**
  * At full height iOS's sheet is opaque: white, or #1C1C1E in dark mode. It is still the engine's
- * glass, fully tinted: the engine draws every glass view in an overlay above the app's own views,
- * so a plain view couldn't cover the glass controls on the page behind it.
+ * glass, fully tinted, because the sheet blends from the floating material into this one as it is
+ * dragged up.
  */
 export const DOCKED_MATERIAL: GlassMaterial = {
   blur: 1,
@@ -59,37 +58,13 @@ export const DOCKED_MATERIAL: GlassMaterial = {
   tintOpacity: 1,
 };
 
-const DIM_MATERIAL: GlassMaterial = {
-  blur: 1,
-  refraction: 0,
-  tint: { light: '#000000', dark: '#000000' },
-  tintOpacity: 1,
-};
-
-/**
- * The dim under a sheet or an alert, drawn by the glass engine: solid black, faded by its opacity.
- *
- * An ordinary view can't be the dim on Android: the engine draws every glass view in one overlay
- * above the app, so the page's glass buttons stayed bright over it (iOS dims them with the rest).
- * As a glass surface it is drawn in that overlay, in the order it attached: mount it before the
- * panel's own glass, so it lands between the page and the panel. Elsewhere it is a plain black view.
- */
+/** The dim under a sheet or an alert: solid black, faded by its opacity, drawn under the panel. */
 export function GlassDim({ style }: { style: AnimatedStyle<ViewStyle> }) {
-  if (Platform.OS !== 'android' || !nativeGlassAvailable) {
-    return <Animated.View pointerEvents="none" style={[styles.black, style]} />;
-  }
   return (
-    <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, style]}>
-      <GlassSurface
-        radius={0}
-        material={DIM_MATERIAL}
-        fallbackClassName="bg-black"
-        style={StyleSheet.absoluteFill}
-      />
-    </Animated.View>
+    <Animated.View testID="tabcn-glass-dim" pointerEvents="none" style={[styles.black, style]} />
   );
 }
 
 const styles = StyleSheet.create({
-  black: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: '#000000' },
+  black: { ...StyleSheet.absoluteFill, backgroundColor: '#000000' },
 });
