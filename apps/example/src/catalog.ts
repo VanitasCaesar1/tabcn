@@ -488,6 +488,16 @@ export const catalog: DesignEntry[] = [
     status: 'ready',
   },
   {
+    id: 'track-dock',
+    ref: 0,
+    title: 'Track Dock',
+    kind: 'bar',
+    layout: 'floating-pill',
+    summary:
+      'A glass tab bar with its own now-playing pill: a back button and three icon tabs above the artwork, title, artist, play and next. Swipe the pill to change track; the text slides, the pill swells, and the accent follows the track.',
+    status: 'ready',
+  },
+  {
     id: 'mini-player',
     ref: 0,
     title: 'Mini Player',

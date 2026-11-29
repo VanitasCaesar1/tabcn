@@ -135,6 +135,21 @@ export const DEMO_ACTIONS: Record<string, DemoStep[]> = {
     { tab: 3 },
     { wait: 1200 },
   ],
+  // Swipe the pill left twice (next track, next again: the text slides, the cover and accent
+  // change as the finger lets go), right once (previous), then change tab. Points are on iPhone
+  // 17 Pro: the pill's middle is at y 819, and the drags start in its text window, clear of the
+  // buttons.
+  'track-dock': [
+    { wait: 900 },
+    { pan: [250, 819, -170, 0, 260] },
+    { wait: 1300 },
+    { pan: [250, 819, -170, 0, 260] },
+    { wait: 1300 },
+    { pan: [100, 819, 170, 0, 260] },
+    { wait: 1300 },
+    { tab: 2 },
+    { wait: 1200 },
+  ],
   // Opens on Chat; each new tab's pill pops in its own colour. Left, then right, then back.
   'sticker-pills': [
     { wait: 900 },

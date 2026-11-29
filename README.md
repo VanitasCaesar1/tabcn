@@ -6,9 +6,9 @@
 
 Animated tab bars for React Native and Expo, in the style of shadcn/ui: install a small foundation package, then copy the design you want into your app and make it yours.
 
-**[Browse all 54 designs →](https://vanitascaesar1.github.io/tabcn/designs/)** Each one plays live on a phone in its page, opens in Expo Go from a QR code, and copies in with one command.
+**[Browse all 55 designs →](https://vanitascaesar1.github.io/tabcn/designs/)** Each one plays live on a phone in its page, opens in Expo Go from a QR code, and copies in with one command.
 
-> **Status: 0.x.** All 54 designs (45 tab bars and 9 panels) and the foundation are built. The foundation is on npm as [`react-native-tabcn`](https://www.npmjs.com/package/react-native-tabcn) (npm turned down the bare name `tabcn` as too close to `table`). Before 1.0, a minor release may change its API; the changelog says so when it does.
+> **Status: 0.x.** All 55 designs (46 tab bars and 9 panels) and the foundation are built. The foundation is on npm as [`react-native-tabcn`](https://www.npmjs.com/package/react-native-tabcn) (npm turned down the bare name `tabcn` as too close to `table`). Before 1.0, a minor release may change its API; the changelog says so when it does.
 
 ## How it works
 
@@ -68,7 +68,7 @@ The docs are on the site:
 
 **[Menu](https://vanitascaesar1.github.io/tabcn/components/menu/)** (`react-native-tabcn-menu`): one menu written with [PanelUI](https://panelui.dev)'s parts, drawn by Apple's menu on iOS, a Liquid Glass menu on Android 13+, and PanelUI's menu everywhere else. On npm as [`react-native-tabcn-menu`](https://www.npmjs.com/package/react-native-tabcn-menu); the source is in [`packages/menu`](packages/menu/).
 
-## The 54 designs
+## The 55 designs
 
 Every design animates: tap to see the active tab move. Click one to open its page, with a live preview, the install command and a QR code for Expo Go. The site's [designs page](https://vanitascaesar1.github.io/tabcn/designs/) filters them by style and layout.
 
@@ -97,7 +97,7 @@ Every design animates: tap to see the active tab move. Click one to open its pag
 <tr><td align="center" width="50%"><a href="https://vanitascaesar1.github.io/tabcn/designs/ambient-bar/"><img src="assets/readme/ambient-bar.gif" width="400" alt="Ambient Bar tab bar"></a><br><b>Ambient Bar</b><br><sub>Docked bar</sub></td><td align="center" width="50%"><a href="https://vanitascaesar1.github.io/tabcn/designs/ink-underline/"><img src="assets/readme/ink-underline.gif" width="400" alt="Ink Underline tab bar"></a><br><b>Ink Underline</b><br><sub>Docked bar</sub></td></tr>
 <tr><td align="center" width="50%"><a href="https://vanitascaesar1.github.io/tabcn/designs/thumb-arc/"><img src="assets/readme/thumb-arc.gif" width="400" alt="Thumb Arc tab bar"></a><br><b>Thumb Arc</b><br><sub>Floating buttons</sub></td><td align="center" width="50%"><a href="https://vanitascaesar1.github.io/tabcn/designs/sticker-pills/"><img src="assets/readme/sticker-pills.gif" width="400" alt="Sticker Pills tab bar"></a><br><b>Sticker Pills</b><br><sub>Floating pill</sub></td></tr>
 <tr><td align="center" width="50%"><a href="https://vanitascaesar1.github.io/tabcn/designs/reply-stack/"><img src="assets/readme/reply-stack.gif" width="400" alt="Reply Stack tab bar"></a><br><b>Reply Stack</b><br><sub>Floating pill + reply row</sub></td><td align="center" width="50%"><a href="https://vanitascaesar1.github.io/tabcn/designs/ask-dock/"><img src="assets/readme/ask-dock.gif" width="400" alt="Ask Dock tab bar"></a><br><b>Ask Dock</b><br><sub>Floating pill + prompt</sub></td></tr>
-<tr><td align="center" width="50%"><a href="https://vanitascaesar1.github.io/tabcn/designs/stretch-tabs/"><img src="assets/readme/stretch-tabs.gif" width="400" alt="Stretch Tabs tab bar"></a><br><b>Stretch Tabs</b><br><sub>Docked bar</sub></td><td></td></tr>
+<tr><td align="center" width="50%"><a href="https://vanitascaesar1.github.io/tabcn/designs/stretch-tabs/"><img src="assets/readme/stretch-tabs.gif" width="400" alt="Stretch Tabs tab bar"></a><br><b>Stretch Tabs</b><br><sub>Docked bar</sub></td><td align="center" width="50%"><a href="https://vanitascaesar1.github.io/tabcn/designs/track-dock/"><img src="assets/readme/track-dock.gif" width="400" alt="Track Dock tab bar"></a><br><b>Track Dock</b><br><sub>Floating pill + now playing</sub></td></tr>
 </table>
 
 ### Panels
