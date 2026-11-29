@@ -498,6 +498,16 @@ export const catalog: DesignEntry[] = [
     status: 'ready',
   },
   {
+    id: 'reader-dock',
+    ref: 0,
+    title: 'Reader Dock',
+    kind: 'bar',
+    layout: 'floating-pill',
+    summary:
+      "A small dark capsule of three icon tabs that takes the page's colours. While something plays it shrinks to artwork and a pause button as the page scrolls, and grows into a card with a now-playing row when the page is about another episode.",
+    status: 'ready',
+  },
+  {
     id: 'mini-player',
     ref: 0,
     title: 'Mini Player',
