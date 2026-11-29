@@ -21,6 +21,7 @@ Write the design here before building anything that changes the public API of `t
 | [`ask-dock.md`](ask-dock.md): Ask Dock, a search prompt over a glass tab bar that folds into an orb's status pill while a search runs                                                          | Implemented 2026-11-27 |
 | [`menu.md`](menu.md): `react-native-tabcn-menu`, one PanelUI-style menu drawn by Apple's menu on iOS, a Liquid Glass fork on Android 13+, and PanelUI elsewhere                                | Approved 2026-11-28    |
 | [`glass-controls.md`](glass-controls.md): `react-native-tabcn-glass`, PanelUI's `Button` and `Switch` in Liquid Glass, Apple's on iOS and the shared engine on Android 13+, tuned to match iOS | Proposed 2026-11-29    |
+| [`android-glass-in-page.md`](android-glass-in-page.md): Android glass drawn by each view in the page, not by an overlay above the window, so it layers, scrolls and stretches with the page    | Proposed 2026-11-29    |
 | [`selection-toolbar.md`](selection-toolbar.md): Selection Toolbar, the tab bar turned into an action bar while a screen selects                                                                | Implemented 2026-11-24 |
 
 The npm package is published as `react-native-tabcn`: npm turned down `tabcn` as too close to `table`. Docs written before that (2026-11-21) say `tabcn` for the package and `tabcn/<entry>` for its entry points; read those as `react-native-tabcn` and `react-native-tabcn/<entry>`.
