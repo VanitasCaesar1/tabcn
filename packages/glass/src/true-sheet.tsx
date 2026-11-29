@@ -40,11 +40,12 @@ import Animated, {
   interpolate,
   runOnJS,
   useAnimatedStyle,
+  useDerivedValue,
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { GlassSurface } from './glass';
+import { type GlassMaterial, GlassSurface } from './glass';
 import { useGlassScheme } from './scheme';
 import {
   DIM_OPACITY,
@@ -230,24 +231,52 @@ function AndroidTrueSheet({
   // Where the sheet's top is, on the UI thread, and how far up it rests at its first detent.
   const top = useSharedValue(screen);
   const rest = useSharedValue(screen * 0.5);
-  const [docked, setDocked] = useState(false);
-  const dockedNow = useSharedValue(false);
-  const dockAt = insets.top + screen * 0.12;
+  // iOS turns a floating sheet into a docked one across the drag up to its top detent: it widens to
+  // the screen's edges, its corners tighten and the glass turns opaque. `morph` runs 0 to 1 over
+  // that drag, from the detent below the full one to the full one. A sheet with no full detent
+  // stays floating; one with only a full detent is docked throughout.
+  const fullIndex = detents.findIndex((detent) => typeof detent === 'number' && detent >= 0.9);
+  const morph = useSharedValue(fullIndex === 0 ? 1 : 0);
+  const [step, setStep] = useState(fullIndex === 0 ? MORPH_STEPS : 0);
+  const stepNow = useSharedValue(fullIndex === 0 ? MORPH_STEPS : 0);
   const onPositionChange = lib.useReanimatedPositionChangeHandler((payload) => {
     'worklet';
     top.value = payload.realtime
       ? payload.position
       : withTiming(payload.position, { duration: 300 });
-    // iOS docks the sheet, and turns it opaque, as it reaches its top detent.
-    const next = payload.position < dockAt;
-    if (next !== dockedNow.value) {
-      dockedNow.value = next;
-      runOnJS(setDocked)(next);
+    if (fullIndex < 0) return;
+    // On Android TrueSheet reports a continuous index (1.5 is halfway between detents 1 and 2),
+    // measured against the detents it actually laid out, so the morph reaches exactly 1 when the
+    // sheet settles on its full detent, whatever the insets or an `auto` detent's height.
+    const next = fullIndex === 0 ? 1 : Math.min(1, Math.max(0, payload.index - (fullIndex - 1)));
+    morph.value = payload.realtime ? next : withTiming(next, { duration: 300 });
+    const quantized = Math.round(next * MORPH_STEPS);
+    if (quantized !== stepNow.value) {
+      stepNow.value = quantized;
+      runOnJS(setStep)(quantized);
     }
   });
   const bodyRef = useRef<unknown>(null);
   const buttonBar = insets.bottom > 32;
-  const gap = docked ? 0 : SHEET.inset + (buttonBar ? insets.bottom : 0);
+  const floatGap = SHEET.inset + (buttonBar ? insets.bottom : 0);
+  const radius = useDerivedValue(
+    () => SHEET.floatingRadius + (SHEET.dockedRadius - SHEET.floatingRadius) * morph.value,
+  );
+  // The engine rounds all four corners alike, so a docked sheet runs its radius past the screen's
+  // bottom edge, as iOS's does, and its bottom corners fall off screen. `overhangStyle` grows a
+  // spacer inside the glass by the same amount, so the content stays where it was.
+  const frameStyle = useAnimatedStyle(() => ({
+    marginHorizontal: SHEET.inset * (1 - morph.value),
+    marginBottom: floatGap * (1 - morph.value) - SHEET.dockedRadius * morph.value,
+  }));
+  const overhangStyle = useAnimatedStyle(() => ({ height: SHEET.dockedRadius * morph.value }));
+  // The material and the bottom padding follow in steps: they are props the engine reads whole.
+  const amount = step / MORPH_STEPS;
+  const material = useMemo(() => mixMaterial(amount), [amount]);
+  const bottomPadding =
+    16 +
+    amount * insets.bottom +
+    (1 - amount) * (buttonBar ? 0 : Math.max(insets.bottom - SHEET.inset, 0));
   const dimStyle = useAnimatedStyle(() => ({
     opacity:
       DIM_OPACITY[scheme] *
@@ -304,36 +333,82 @@ function AndroidTrueSheet({
             style={auto ? styles.content : styles.fill}
           >
             <TrueBodyContext value={{ ref: bodyRef, sized: detents[0] !== 'auto' }}>
-              <GlassSurface
-                radius={docked ? SHEET.dockedRadius : SHEET.floatingRadius}
-                material={docked ? DOCKED_MATERIAL : FLOATING_MATERIAL}
-                fallbackClassName="bg-popover"
-                style={[
-                  styles.glass,
-                  {
-                    borderRadius: docked ? SHEET.dockedRadius : SHEET.floatingRadius,
-                    marginHorizontal: docked ? 0 : SHEET.inset,
-                    marginBottom: gap,
-                    paddingBottom:
-                      (buttonBar && !docked ? 0 : Math.max(insets.bottom - gap, 0)) + 16,
-                  },
-                  auto ? undefined : styles.fill,
-                  style,
-                ]}
-              >
-                <View style={styles.grabberRow}>
-                  {showGrabber ? (
-                    <View style={[styles.grabber, { backgroundColor: GRABBER[scheme] }]} />
-                  ) : null}
-                </View>
-                {textChildren(children as ReactNode)}
-              </GlassSurface>
+              <Animated.View style={[auto ? undefined : styles.fill, frameStyle]}>
+                <GlassSurface
+                  radius={SHEET.floatingRadius}
+                  animatedRadius={radius}
+                  material={material}
+                  fallbackClassName="bg-popover"
+                  style={[
+                    styles.glass,
+                    { paddingBottom: bottomPadding },
+                    auto ? undefined : styles.fill,
+                    style,
+                  ]}
+                >
+                  <View style={styles.grabberRow}>
+                    {showGrabber ? (
+                      <View style={[styles.grabber, { backgroundColor: GRABBER[scheme] }]} />
+                    ) : null}
+                  </View>
+                  {textChildren(children as ReactNode)}
+                  <Animated.View style={overhangStyle} />
+                </GlassSurface>
+              </Animated.View>
             </TrueBodyContext>
           </GestureHandlerRootView>
         ) : null}
       </Sheet>
     </>
   );
+}
+
+/** How many steps the material takes from floating to docked. */
+const MORPH_STEPS = 6;
+
+function mixColor(from: string, to: string, amount: number): string {
+  const channel = (hex: string, at: number) => Number.parseInt(hex.slice(at, at + 2), 16);
+  const mixed = [1, 3, 5].map((at) =>
+    Math.round(channel(from, at) + (channel(to, at) - channel(from, at)) * amount)
+      .toString(16)
+      .padStart(2, '0'),
+  );
+  return `#${mixed.join('')}`;
+}
+
+function mixNumber(from: number, to: number, amount: number): number {
+  return from + (to - from) * amount;
+}
+
+/** The glass part of the way from floating (0) to docked (1). */
+function mixMaterial(amount: number): GlassMaterial {
+  const opacity = (material: GlassMaterial, scheme: 'light' | 'dark') => {
+    const value = material.tintOpacity ?? 0.5;
+    return typeof value === 'number' ? value : value[scheme];
+  };
+  const tint = (scheme: 'light' | 'dark') =>
+    mixColor(
+      FLOATING_MATERIAL.tint?.[scheme] ?? '#FFFFFF',
+      DOCKED_MATERIAL.tint?.[scheme] ?? '#FFFFFF',
+      amount,
+    );
+  return {
+    blur: mixNumber(FLOATING_MATERIAL.blur ?? 1, DOCKED_MATERIAL.blur ?? 1, amount),
+    refraction: mixNumber(
+      FLOATING_MATERIAL.refraction ?? 0.4,
+      DOCKED_MATERIAL.refraction ?? 0.4,
+      amount,
+    ),
+    tint: { light: tint('light'), dark: tint('dark') },
+    tintOpacity: {
+      light: mixNumber(
+        opacity(FLOATING_MATERIAL, 'light'),
+        opacity(DOCKED_MATERIAL, 'light'),
+        amount,
+      ),
+      dark: mixNumber(opacity(FLOATING_MATERIAL, 'dark'), opacity(DOCKED_MATERIAL, 'dark'), amount),
+    },
+  };
 }
 
 const styles = StyleSheet.create({

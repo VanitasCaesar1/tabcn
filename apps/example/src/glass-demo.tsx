@@ -7,7 +7,7 @@ import { router } from 'expo-router';
 import { PanelUIProvider } from 'panelui-native';
 import { BookmarkIcon, ChevronLeftIcon, HeartIcon } from 'panelui-native/icons';
 import { useEffect, useState } from 'react';
-import { Image, ScrollView, StyleSheet, Text, useColorScheme, View } from 'react-native';
+import { Image, ScrollView, StyleSheet, Text, TextInput, useColorScheme, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   BottomSheet,
@@ -79,6 +79,7 @@ export function GlassDemo() {
   const [confirming, setConfirming] = useState(false);
   const [seating, setSeating] = useState<string | undefined>('indoor');
   const [guests, setGuests] = useState(2);
+  const [request, setRequest] = useState('');
 
   useEffect(() => {
     notifyParent({ type: 'tabcn:ready' });
@@ -355,6 +356,35 @@ export function GlassDemo() {
                 </BottomSheet.Content>
               </BottomSheet>
             </View>
+            <View
+              style={[
+                styles.settingRow,
+                styles.settingTopDivider,
+                { borderTopColor: colors.separator },
+              ]}
+            >
+              <Text style={[styles.settingLabel, { color: colors.text }]}>Requests</Text>
+              <BottomSheet glass>
+                <BottomSheet.Trigger>
+                  <Button glass variant="secondary" size="sm">
+                    Add
+                  </Button>
+                </BottomSheet.Trigger>
+                <BottomSheet.Content>
+                  <BottomSheet.Header title="Special requests" />
+                  <TextInput
+                    value={request}
+                    onChangeText={setRequest}
+                    placeholder="Allergies, a birthday, a high chair"
+                    placeholderTextColor={colors.secondary}
+                    style={[
+                      styles.requestField,
+                      { color: colors.text, borderColor: colors.separator },
+                    ]}
+                  />
+                </BottomSheet.Content>
+              </BottomSheet>
+            </View>
           </View>
           <Dialog open={confirming} onOpenChange={setConfirming}>
             <Dialog.Trigger>
@@ -459,6 +489,13 @@ const styles = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
   dishText: { flex: 1, gap: 2 },
+  requestField: {
+    minHeight: 44,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    fontSize: 17,
+  },
   settingDivider: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#e4e4e7' },
   settingLabel: { fontSize: 17, color: '#09090b' },
   controls: { paddingVertical: 16, gap: 12 },

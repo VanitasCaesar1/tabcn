@@ -13,8 +13,9 @@ import {
   type GlassProps as PanelGlassProps,
   Glass as PanelUIGlass,
 } from 'panelui-native/primitives/glass';
-import { type ReactNode, useState } from 'react';
+import { type ComponentType, type ReactNode, useState } from 'react';
 import { Platform, type ViewProps } from 'react-native';
+import Animated, { type SharedValue, useAnimatedProps } from 'react-native-reanimated';
 import { useResolveClassNames } from 'uniwind';
 import { nativeGlassAvailable, requireGlassView } from './native';
 import { useGlassScheme } from './scheme';
@@ -51,19 +52,32 @@ interface NativeGlassProps extends ViewProps {
 // shared overlay from the screen behind. The children live inside it so the overlay can draw them
 // over the glass.
 const NativeGlass = requireGlassView<NativeGlassProps>('GlassMenuAndroidView');
+// The same view under Reanimated, for a corner radius that follows a gesture frame by frame.
+const AnimatedNativeGlass = NativeGlass
+  ? (Animated.createAnimatedComponent(NativeGlass) as unknown as ComponentType<
+      NativeGlassProps & { animatedProps?: unknown }
+    >)
+  : null;
+
+/** This package's own extras for a glass panel. Not exported from the package. */
+interface SurfaceExtras {
+  material?: GlassMaterial;
+  /** On Android, a corner radius driven on the UI thread (a sheet morphing as it is dragged). */
+  animatedRadius?: SharedValue<number>;
+}
 
 export function Glass(props: GlassProps) {
   return <GlassSurface {...props} />;
 }
 
 /** `Glass` with a material for this package's own panels. Not exported from the package. */
-export function GlassSurface(props: GlassProps & { material?: GlassMaterial }) {
+export function GlassSurface(props: GlassProps & SurfaceExtras) {
   const [failed, setFailed] = useState(false);
   const scheme = useGlassScheme();
   if (Platform.OS === 'android' && NativeGlass && nativeGlassAvailable && !failed) {
     return <AndroidGlass {...props} onGlassUnavailable={() => setFailed(true)} />;
   }
-  const { material: _material, ...panel } = props;
+  const { material: _material, animatedRadius: _animatedRadius, ...panel } = props;
   // Apple's glass adapts to what's behind it: over a bright photo it turns light even in dark mode,
   // and Apple's own symbols flip to stay readable. Text drawn here can't flip, so the glass is held
   // to the theme with a light tint (measured on iOS 26.5 over the demo photo, 29 Nov 2026).
@@ -82,10 +96,14 @@ function AndroidGlass({
   children,
   onGlassUnavailable,
   material,
+  animatedRadius,
   ...props
-}: GlassProps & { onGlassUnavailable: () => void; material?: GlassMaterial }) {
+}: GlassProps & SurfaceExtras & { onGlassUnavailable: () => void }) {
   const scheme = useGlassScheme();
   const classStyle = useResolveClassNames(className ?? '');
+  const radiusProps = useAnimatedProps(() =>
+    animatedRadius ? { cornerRadius: animatedRadius.value } : {},
+  );
   if (!NativeGlass) return null;
   const corner = typeof radius === 'number' ? radius : (radius?.top ?? radius?.bottom ?? 0);
 
@@ -118,8 +136,9 @@ function AndroidGlass({
     triggerConfig.tintOpacity = 0.6;
   }
 
+  const View = animatedRadius && AnimatedNativeGlass ? AnimatedNativeGlass : NativeGlass;
   return (
-    <NativeGlass
+    <View
       {...props}
       items={[]}
       glass
@@ -129,8 +148,9 @@ function AndroidGlass({
       triggerConfig={triggerConfig}
       onGlassUnavailable={onGlassUnavailable}
       style={[classStyle, style]}
+      {...(animatedRadius ? { animatedProps: radiusProps } : null)}
     >
       {children}
-    </NativeGlass>
+    </View>
   );
 }

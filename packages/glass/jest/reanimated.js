@@ -13,6 +13,8 @@ module.exports = {
   default: { View, ScrollView, createAnimatedComponent: (component) => component },
   useSharedValue: (value) => useRef({ value }).current,
   useAnimatedStyle: (fn) => fn(),
+  useAnimatedProps: (fn) => fn(),
+  useDerivedValue: (fn) => ({ value: fn() }),
   withSpring: land,
   withTiming: land,
   cancelAnimation: () => {},

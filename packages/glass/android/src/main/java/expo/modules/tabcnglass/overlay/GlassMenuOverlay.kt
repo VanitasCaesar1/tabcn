@@ -254,12 +254,23 @@ internal class GlassMenuOverlay private constructor(
     canvas.restoreToCount(save)
   }
 
+  /**
+   * Where the anchor is drawn, in this overlay's coordinates, with every ancestor's transform
+   * applied. `getLocationInWindow` moves only the top-left corner through a scale, so a panel
+   * zooming in (a dialog growing from 110%) drew its glass at full size, sliding into place.
+   */
   fun anchorRect(anchor: View, out: RectF) {
-    anchor.getLocationInWindow(location)
-    val x = location[0].toFloat()
-    val y = location[1].toFloat()
+    out.set(0f, 0f, anchor.width.toFloat(), anchor.height.toFloat())
+    var view: View = anchor
+    while (true) {
+      if (!view.matrix.isIdentity) view.matrix.mapRect(out)
+      out.offset(view.left.toFloat(), view.top.toFloat())
+      val parent = view.parent as? View ?: break
+      out.offset(-parent.scrollX.toFloat(), -parent.scrollY.toFloat())
+      view = parent
+    }
     getLocationInWindow(location)
-    out.set(x - location[0], y - location[1], x - location[0] + anchor.width, y - location[1] + anchor.height)
+    out.offset(-location[0].toFloat(), -location[1].toFloat())
   }
 
   fun open(anchor: GlassMenuAndroidView, through: RectF?) {
