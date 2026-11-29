@@ -146,41 +146,53 @@ export function RingedArtwork({
   }
   const p = Math.min(1, Math.max(0, progress));
   const r = (size - RING_STROKE) / 2;
-  const c = 2 * Math.PI * r;
+  const circumference = 2 * Math.PI * r;
   const gap = RING_STROKE * 2;
-  const done = p * c;
-  const rest = Math.max(0, c - done - gap * 2);
+  const done = p * circumference;
+  const rest = Math.max(0, circumference - done - gap * 2);
   const inner = size - (RING_STROKE + RING_GAP) * 2;
   const centre = size / 2;
   return (
     <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
-      <Svg width={size} height={size} style={StyleSheet.absoluteFill}>
-        {rest > 0 ? (
-          <Circle
-            cx={centre}
-            cy={centre}
-            r={r}
-            stroke={track}
-            strokeWidth={RING_STROKE}
-            strokeLinecap="round"
-            fill="none"
-            strokeDasharray={`${rest} ${c}`}
-            strokeDashoffset={-(done + gap)}
-            transform={`rotate(-90 ${centre} ${centre})`}
-          />
-        ) : null}
-        <Circle
-          cx={centre}
-          cy={centre}
-          r={r}
-          stroke={indicator}
-          strokeWidth={RING_STROKE}
-          strokeLinecap="round"
-          fill="none"
-          strokeDasharray={`${done} ${c}`}
-          transform={`rotate(-90 ${centre} ${centre})`}
-        />
-      </Svg>
+      {/* Each arc crossfades on a theme change, as the icons do (the old colour fades out on
+          top), so the ring changes with the bar rather than ahead of it. */}
+      {rest > 0 ? (
+        <ColorFade color={track} style={StyleSheet.absoluteFill}>
+          {(c) => (
+            <Svg width={size} height={size}>
+              <Circle
+                cx={centre}
+                cy={centre}
+                r={r}
+                stroke={c}
+                strokeWidth={RING_STROKE}
+                strokeLinecap="round"
+                fill="none"
+                strokeDasharray={`${rest} ${circumference}`}
+                strokeDashoffset={-(done + gap)}
+                transform={`rotate(-90 ${centre} ${centre})`}
+              />
+            </Svg>
+          )}
+        </ColorFade>
+      ) : null}
+      <ColorFade color={indicator} style={StyleSheet.absoluteFill}>
+        {(c) => (
+          <Svg width={size} height={size}>
+            <Circle
+              cx={centre}
+              cy={centre}
+              r={r}
+              stroke={c}
+              strokeWidth={RING_STROKE}
+              strokeLinecap="round"
+              fill="none"
+              strokeDasharray={`${done} ${circumference}`}
+              transform={`rotate(-90 ${centre} ${centre})`}
+            />
+          </Svg>
+        )}
+      </ColorFade>
       <Image source={artwork} style={{ width: inner, height: inner, borderRadius: inner / 2 }} />
     </View>
   );

@@ -183,8 +183,10 @@ export function ReaderDock({
       card.value = withSpring(1, m.spatialFast);
       content.value = withDelay(110, withSpring(1, m.effectsFast), ReduceMotion.System);
     } else {
+      // The row's content goes first (the effects spring is done in about 60 ms) while the card
+      // starts folding at once, on the stiffer fold spring: the exit is quicker than the grow.
       content.value = withSpring(0, m.effectsFast);
-      card.value = withDelay(50, withSpring(0, m.spatialFast), ReduceMotion.System);
+      card.value = withSpring(0, m.spatialFold);
     }
   }, [rowOpen, open, card, content, m]);
 

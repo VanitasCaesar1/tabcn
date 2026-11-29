@@ -26,15 +26,24 @@ function spring(stiffness: number, dampingRatio: number): WithSpringConfig {
   };
 }
 
+/**
+ * The card folding away: not an M3 token. An exit should take about 70% of its entrance (the
+ * clip folds in 0.12 s against a 0.18 s grow), so the fold is the fast spatial spring at twice
+ * the stiffness, critically damped: no overshoot into the bar, and done in about 0.12 s.
+ */
+const fold = (stiffness: number) => spring(stiffness * 2, 1);
+
 export const MOTION = {
   expressive: {
     spatialFast: spring(800, 0.6),
+    spatialFold: fold(800),
     spatialDefault: spring(380, 0.8),
     effectsFast: spring(3800, 1),
     effectsDefault: spring(1600, 1),
   },
   standard: {
     spatialFast: spring(1400, 0.9),
+    spatialFold: fold(1400),
     spatialDefault: spring(700, 0.9),
     effectsFast: spring(3800, 1),
     effectsDefault: spring(1600, 1),
