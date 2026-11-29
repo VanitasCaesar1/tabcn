@@ -6,7 +6,14 @@
 import { GlassView } from 'expo-glass-effect';
 import { type ComponentRef, useEffect, useRef, useState } from 'react';
 import { I18nManager, StyleSheet, Text, View } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import { Gesture } from 'react-native-gesture-handler';
+import Animated, {
+  runOnJS,
+  type SharedValue,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 import { TabButton, type TabItem, useTabIndicator } from 'react-native-tabcn';
 import {
   type ComposerDockColors,
@@ -14,8 +21,41 @@ import {
   type Frame,
   fade,
   GLASS_STYLE,
+  LONG_PRESS_MS,
   measure,
 } from './composer-dock-theme';
+
+/**
+ * A pan that starts after the long-press delay and follows that finger natively, so it keeps
+ * going while a menu appears over it: `onHold` runs with the finger's x, `pointer` follows it,
+ * and lifting calls `onLift`. A cancelled gesture (a system alert, the app going away) calls
+ * `onCancel` instead, so nothing is chosen. A finger that moves first is a scrub or a tap, and
+ * the pan lets it go. The callbacks are plain JS functions, called through `runOnJS`.
+ */
+export function holdPan(
+  pointer: SharedValue<{ x: number; y: number } | null>,
+  onHold: (x: number) => void,
+  onLift: () => void,
+  onCancel: () => void,
+) {
+  return Gesture.Pan()
+    .activateAfterLongPress(LONG_PRESS_MS)
+    .failOffsetX([-8, 8])
+    .failOffsetY([-8, 8])
+    .onStart((e) => {
+      'worklet';
+      pointer.value = null;
+      runOnJS(onHold)(e.x);
+    })
+    .onUpdate((e) => {
+      'worklet';
+      pointer.value = { x: e.absoluteX, y: e.absoluteY };
+    })
+    .onEnd((_e, success) => {
+      'worklet';
+      runOnJS(success ? onLift : onCancel)();
+    });
+}
 
 /** The icon's box, which the held capsule reaches just past: narrower only in a crowded row. */
 const ICON_BOX = 60;

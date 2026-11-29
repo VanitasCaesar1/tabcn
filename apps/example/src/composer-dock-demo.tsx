@@ -5,7 +5,12 @@
 // that floats over it. Sending a message adds it to the chat with a short reply.
 
 import type { TrueSheet as TrueSheetType } from '@lodev09/react-native-true-sheet';
-import { ComposerDock, type ComposerDockMenu } from '@registry/composer-dock/composer-dock';
+import {
+  ComposerDock,
+  type ComposerDockMenu,
+  type ComposerDockRecents,
+  type ComposerDockTrayItem,
+} from '@registry/composer-dock/composer-dock';
 import {
   ArtifactItemIcon,
   ArtifactsIcon,
@@ -29,6 +34,8 @@ import { router } from 'expo-router';
 import { type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import {
   Alert,
+  Image,
+  type ImageSourcePropType,
   Keyboard,
   Modal,
   Pressable,
@@ -54,6 +61,7 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { type TabItem, tabcnTiming } from 'react-native-tabcn';
+import { COVERS, POSTS } from '@/scenes/photos';
 import { TrueSheet } from '@/true-sheet';
 
 export const COMPOSER_BACKGROUND = '#f8f8f6';
@@ -90,6 +98,8 @@ interface Message {
   id: number;
   from: 'me' | 'assistant';
   text: string;
+  /** Photos sent with the message. */
+  photos?: ImageSourcePropType[];
 }
 
 const MODELS = [
@@ -108,6 +118,7 @@ interface DemoState {
   effort: number;
   pickingModel: boolean;
   drawer: boolean;
+  tray: ComposerDockTrayItem[];
 }
 
 // The chat opens part-way through a conversation, so the dock sits under real content.
@@ -137,6 +148,7 @@ let state: DemoState = {
   effort: RECOMMENDED,
   pickingModel: false,
   drawer: false,
+  tray: [],
 };
 const listeners = new Set<() => void>();
 function set(patch: Partial<DemoState>) {
@@ -157,7 +169,16 @@ function useDemo(): DemoState {
 
 let nextId = SEED.length + 1;
 function send(text: string) {
-  set({ messages: [...state.messages, { id: nextId++, from: 'me', text }] });
+  // The dock's tray is the app's to clear: sending a photo-only message passes ''.
+  const photos = state.tray.flatMap((t) => (t.source ? [t.source] : []));
+  for (const t of state.tray) stopUpload(t.key);
+  set({
+    tray: [],
+    messages: [
+      ...state.messages,
+      { id: nextId++, from: 'me', text, photos: photos.length > 0 ? photos : undefined },
+    ],
+  });
   setTimeout(() => {
     set({
       messages: [
@@ -172,12 +193,48 @@ function send(text: string) {
   }, 700);
 }
 
+// Bundled photos stand in for the library, which a real app reads with expo-media-library.
+const RECENT_PHOTOS = [...POSTS.slice(0, 6), ...COVERS.slice(0, 6)].map((source, i) => ({
+  key: `photo-${i + 1}`,
+  source,
+  accessibilityLabel: `Photo ${i + 1}`,
+}));
+
+// A fake upload: the item's ring fills over about 1.5 s, then the ring goes. One timer a key.
+const uploads = new Map<string, ReturnType<typeof setInterval>>();
+function stopUpload(key: string) {
+  const timer = uploads.get(key);
+  if (timer) clearInterval(timer);
+  uploads.delete(key);
+}
+function attach(photo: { key: string; source: ImageSourcePropType }, label?: string) {
+  if (state.tray.some((t) => t.key === photo.key)) return;
+  const name = label ?? RECENT_PHOTOS.find((p) => p.key === photo.key)?.accessibilityLabel;
+  const patch = (progress: number | undefined) =>
+    set({
+      tray: state.tray.map((t) => (t.key === photo.key ? { ...t, progress } : t)),
+    });
+  set({ tray: [...state.tray, { key: photo.key, source: photo.source, name, progress: 0 }] });
+  const began = Date.now();
+  stopUpload(photo.key);
+  uploads.set(
+    photo.key,
+    setInterval(() => {
+      if (!state.tray.some((t) => t.key === photo.key)) return stopUpload(photo.key);
+      const done = Math.min(1, (Date.now() - began) / 1500);
+      patch(done < 1 ? done : undefined);
+      if (done >= 1) stopUpload(photo.key);
+    }, 60),
+  );
+}
+
 const say = (what: string) => () => Alert.alert(what, 'The row ran its callback.');
 
 // ---- The dock, as the demo passes it to `tabBar()`. ----
 
 export function ComposerDockDemoBar({ routes }: { routes: readonly string[] }) {
-  const { model } = useDemo();
+  const { model, tray } = useDemo();
+  const recents: ComposerDockRecents = { items: RECENT_PHOTOS, onChoose: attach };
   const menus: Record<string, ComposerDockMenu> = {
     [routes[1] ?? 't2']: {
       items: [
@@ -278,6 +335,12 @@ export function ComposerDockDemoBar({ routes }: { routes: readonly string[] }) {
           { key: 'more', label: 'More', icon: MoreIcon, onPress: say('More') },
         ],
       ]}
+      recents={recents}
+      tray={tray}
+      onRemoveTrayItem={(key) => {
+        stopUpload(key);
+        set({ tray: state.tray.filter((t) => t.key !== key) });
+      }}
       menus={menus}
       onScrubTab={(tab: TabItem | null) => set({ scrubbing: tab?.label ?? null })}
     />
@@ -982,7 +1045,15 @@ function ChatScreen() {
       {messages.map((m) =>
         m.from === 'me' ? (
           <View key={m.id} style={styles.mine}>
-            <Text style={styles.mineText}>{m.text}</Text>
+            {m.photos ? (
+              <View style={styles.sentPhotos}>
+                {m.photos.map((source, i) => (
+                  // biome-ignore lint/suspicious/noArrayIndexKey: a sent message never reorders
+                  <Image key={i} source={source} resizeMode="cover" style={styles.sentPhoto} />
+                ))}
+              </View>
+            ) : null}
+            {m.text ? <Text style={styles.mineText}>{m.text}</Text> : null}
           </View>
         ) : (
           <Text key={m.id} style={styles.reply}>
@@ -1198,6 +1269,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 10,
   },
+  sentPhotos: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 2 },
+  sentPhoto: { width: 72, height: 72, borderRadius: 12 },
   mineText: { fontSize: 16, lineHeight: 22, color: INK },
   reply: { fontSize: 16, lineHeight: 24, color: INK, fontFamily: 'Charter' },
   list: { paddingHorizontal: 8, paddingTop: 4 },

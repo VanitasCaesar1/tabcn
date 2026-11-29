@@ -232,3 +232,96 @@ export function MoreIcon({ color, size = 18 }: IconProps) {
     </Svg>
   );
 }
+
+/** A small ×, for a tray thumbnail's remove button. */
+export function CloseGlyph({ color, size = 12 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Path d="M6 6l12 12M18 6L6 18" stroke={color} {...outline} strokeWidth={2.6} />
+    </Svg>
+  );
+}
+
+/** A circular arrow, for an upload that failed. */
+export function RetryGlyph({ color, size = 22 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Path d="M19.5 12a7.5 7.5 0 1 1-2.3-5.4M19.5 4.5v4h-4" stroke={color} {...outline} />
+    </Svg>
+  );
+}
+
+/** An open hand: the strip's badge while the finger slides along it. */
+export function HandGlyph({ color, size = 16 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Path
+        d="M8 12V5.5a1.4 1.4 0 0 1 2.8 0V11M10.8 10.5V4a1.4 1.4 0 0 1 2.8 0v6.5M13.6 10.5V5a1.4 1.4 0 0 1 2.8 0v6.5M16.4 11V7.5a1.4 1.4 0 0 1 2.8 0V15a6 6 0 0 1-6 6h-.6a6 6 0 0 1-4.6-2.1L4.4 15a1.5 1.5 0 0 1 2.2-2L8 14.4"
+        stroke={color}
+        {...outline}
+      />
+    </Svg>
+  );
+}
+
+/** A four-petal flower: the strip's badge while the finger rests (the Photos app's mark, redrawn). */
+export function PhotosAppGlyph({ size = 16 }: { size?: number }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Circle cx={12} cy={6.2} r={4.6} fill="#f6b73c" />
+      <Circle cx={17.8} cy={12} r={4.6} fill="#e8564e" />
+      <Circle cx={12} cy={17.8} r={4.6} fill="#4aa8e8" />
+      <Circle cx={6.2} cy={12} r={4.6} fill="#58c36b" />
+    </Svg>
+  );
+}
+
+const stroke = {
+  fill: 'none',
+  strokeWidth: 1.8,
+  strokeLinecap: 'round',
+  strokeLinejoin: 'round',
+} as const;
+
+export function PlusGlyph({ color, size = 20 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Path d="M12 5v14M5 12h14" stroke={color} {...stroke} />
+    </Svg>
+  );
+}
+
+export function MicGlyph({ color }: IconProps) {
+  return (
+    <Svg width={18} height={18} viewBox="0 0 24 24">
+      <Rect x={9} y={3} width={6} height={11} rx={3} stroke={color} {...stroke} />
+      <Path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" stroke={color} {...stroke} />
+    </Svg>
+  );
+}
+
+export function WaveGlyph({ color }: IconProps) {
+  return (
+    <Svg width={18} height={18} viewBox="0 0 24 24">
+      <Path d="M4 10.5v3M8 7v10M12 4v16M16 8v8M20 10.5v3" stroke={color} {...stroke} />
+    </Svg>
+  );
+}
+
+export function ArrowUpGlyph({ color }: IconProps) {
+  return (
+    <Svg width={18} height={18} viewBox="0 0 24 24">
+      <Path d="M12 19V5M6 11l6-6 6 6" stroke={color} {...stroke} strokeWidth={2.1} />
+    </Svg>
+  );
+}
+
+/** A small dial: the model's effort, beside its name in the chip. */
+export function GaugeGlyph({ color }: IconProps) {
+  return (
+    <Svg width={13} height={13} viewBox="0 0 24 24">
+      <Path d="M19.8 16.5A9 9 0 1 0 4.2 16.5" stroke={color} {...stroke} strokeWidth={2} />
+      <Path d="m12 13 3.5-4" stroke={color} {...stroke} strokeWidth={2} />
+    </Svg>
+  );
+}

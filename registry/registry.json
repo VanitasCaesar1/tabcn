@@ -764,7 +764,7 @@
       "name": "composer-dock",
       "type": "registry:item",
       "title": "Composer Dock",
-      "description": "A chat composer over four icon tabs: scrub the tabs with a name pill over the finger, hold one for its recent items, and the composer rides the keyboard. Needs a GestureHandlerRootView.",
+      "description": "A chat composer over four icon tabs: scrub the tabs with a name pill over the finger, hold one for its recent items, hold + for a strip of recent photos with an attachment tray in the composer, and the composer rides the keyboard. Needs a GestureHandlerRootView.",
       "dependencies": [
         "react-native-tabcn",
         "react-native-gesture-handler",
@@ -798,6 +798,16 @@
           "path": "registry/designs/composer-dock/composer-dock-menu.tsx",
           "type": "registry:file",
           "target": "components/tabcn/composer-dock-menu.tsx"
+        },
+        {
+          "path": "registry/designs/composer-dock/composer-dock-recents.tsx",
+          "type": "registry:file",
+          "target": "components/tabcn/composer-dock-recents.tsx"
+        },
+        {
+          "path": "registry/designs/composer-dock/composer-dock-tray.tsx",
+          "type": "registry:file",
+          "target": "components/tabcn/composer-dock-tray.tsx"
         },
         {
           "path": "registry/designs/composer-dock/composer-dock-icons.tsx",

@@ -5,21 +5,26 @@
  * Built on tabcn: https://github.com/VanitasCaesar1/tabcn
  */
 import { GlassView } from 'expo-glass-effect';
-import { type ReactNode, useEffect, useState } from 'react';
+import { Fragment, type ReactNode, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { GestureDetector, type GestureType } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
-import Svg, { Path, Rect } from 'react-native-svg';
+import { ArrowUpGlyph, GaugeGlyph, MicGlyph, PlusGlyph, WaveGlyph } from './composer-dock-icons';
 import {
   appear,
   COMPOSER_GAP,
   type ComposerDockColors,
   type ComposerDockLabels,
+  type ComposerDockTrayItem,
   disappear,
   fade,
   GLASS_STYLE,
   glide,
+  LONG_PRESS_MS,
+  trayPending,
   type ViewRef,
 } from './composer-dock-theme';
+import { Tray } from './composer-dock-tray';
 
 export function Composer({
   composerRef,
@@ -32,6 +37,12 @@ export function Composer({
   onVoicePress,
   onDictatePress,
   onAttachPress,
+  plusRef,
+  plusGesture,
+  onPlusHold,
+  tray,
+  onRemoveTrayItem,
+  onTrayItemPress,
   dimmed,
   glass,
 }: {
@@ -45,36 +56,60 @@ export function Composer({
   onVoicePress?: () => void;
   onDictatePress?: () => void;
   onAttachPress?: () => void;
+  /** Where the + sits, for the recents strip to grow out of. */
+  plusRef: ViewRef;
+  /** The hold on + that opens the recents strip; leave out for no hold. */
+  plusGesture?: GestureType;
+  /** A hold on + the gesture didn't take (it drifted): opens the strip all the same. */
+  onPlusHold?: () => void;
+  tray: readonly ComposerDockTrayItem[];
+  onRemoveTrayItem?: (key: string) => void;
+  onTrayItemPress?: (key: string) => void;
   dimmed: boolean;
   glass: boolean;
 }) {
   const [text, setText] = useState('');
   const [focused, setFocused] = useState(false);
+  // A tray opens the card, as focusing does, and keeps it open while blurred.
+  const open = focused || tray.length > 0;
   const hasText = text.trim().length > 0;
+  const canSend = hasText || tray.length > 0;
+  const blocked = tray.some(trayPending);
 
   const dim = useSharedValue(dimmed ? 1 : 0);
   useEffect(() => {
     dim.value = withTiming(dimmed ? 1 : 0, fade);
   }, [dimmed, dim]);
   const dimStyle = useAnimatedStyle(() => ({ opacity: 1 - dim.value * 0.6 }));
-
   const send = () => {
     const value = text.trim();
-    if (!value) return;
+    if (!canSend || blocked) return;
     onSend?.(value);
     setText('');
   };
 
-  const plus = onAttachPress ? (
+  const plusButton = (
     <CircleButton
-      key="plus"
       label={labels.addFiles}
       onPress={onAttachPress}
+      onLongPress={plusGesture ? onPlusHold : undefined}
       glass={glass}
       tint={colors.glassTint}
     >
       <PlusGlyph color={colors.foreground} />
     </CircleButton>
+  );
+  const plusBox = (
+    // Padded out by the button's slop (and pulled back by the margin), so the hold gesture
+    // starts anywhere the button's touch target does.
+    <View ref={plusRef} collapsable={false} style={styles.plusBox}>
+      {plusButton}
+    </View>
+  );
+  const plus = onAttachPress ? (
+    <Fragment key="plus">
+      {plusGesture ? <GestureDetector gesture={plusGesture}>{plusBox}</GestureDetector> : plusBox}
+    </Fragment>
   ) : null;
   const dictate = onDictatePress ? (
     <CircleButton
@@ -89,14 +124,15 @@ export function Composer({
   ) : null;
   // Send while there is text; otherwise the voice button, only when it has something to do.
   const action =
-    hasText || onVoicePress ? (
+    canSend || onVoicePress ? (
       <CircleButton
         key="action"
-        label={hasText ? labels.send : labels.voiceMode}
-        onPress={hasText ? send : onVoicePress}
+        label={canSend ? labels.send : labels.voiceMode}
+        onPress={canSend ? send : onVoicePress}
+        disabled={canSend && blocked}
         background={colors.foreground}
       >
-        {hasText ? (
+        {canSend ? (
           <Animated.View key="send" entering={appear} exiting={disappear}>
             <ArrowUpGlyph color={colors.onForeground} />
           </Animated.View>
@@ -115,7 +151,7 @@ export function Composer({
       layout={glide}
       style={[
         styles.composer,
-        focused ? styles.composerOpen : null,
+        open ? styles.composerOpen : null,
         glass
           ? styles.composerGlass
           : { backgroundColor: colors.composer, borderColor: colors.border },
@@ -127,13 +163,25 @@ export function Composer({
           glassEffectStyle={GLASS_STYLE}
           tintColor={colors.glassTint}
           isInteractive
-          style={[StyleSheet.absoluteFill, { borderRadius: focused ? 22 : 24 }]}
+          style={[StyleSheet.absoluteFill, { borderRadius: open ? 22 : 24 }]}
         />
       ) : null}
       {/* Every child is keyed, so the field stays mounted (and focused) when the pill opens
           into the card and the buttons move to the second row. */}
+      {tray.length > 0 ? (
+        <Animated.View entering={appear} exiting={disappear}>
+          <Tray
+            items={tray}
+            colors={colors}
+            labels={labels}
+            glass={glass}
+            onRemove={onRemoveTrayItem}
+            onPress={onTrayItemPress}
+          />
+        </Animated.View>
+      ) : null}
       <Animated.View layout={glide} style={styles.firstRow}>
-        {focused ? null : (
+        {open ? null : (
           <Animated.View key="plus-rest" entering={appear} exiting={disappear}>
             {plus}
           </Animated.View>
@@ -148,17 +196,17 @@ export function Composer({
             multiline
             onFocus={() => setFocused(true)}
             onBlur={() => setFocused(false)}
-            style={[styles.field, focused ? styles.fieldOpen : null, { color: colors.foreground }]}
+            style={[styles.field, open ? styles.fieldOpen : null, { color: colors.foreground }]}
           />
         </Animated.View>
-        {focused ? null : (
+        {open ? null : (
           <Animated.View key="end-rest" entering={appear} exiting={disappear} style={styles.ends}>
             {dictate}
             {action}
           </Animated.View>
         )}
       </Animated.View>
-      {focused ? (
+      {open ? (
         <Animated.View entering={appear} exiting={disappear} style={styles.secondRow}>
           <View style={styles.ends}>
             {plus}
@@ -205,6 +253,8 @@ export function Composer({
 function CircleButton({
   label,
   onPress,
+  onLongPress,
+  disabled,
   background,
   glass,
   tint,
@@ -212,6 +262,8 @@ function CircleButton({
 }: {
   label: string;
   onPress?: () => void;
+  onLongPress?: () => void;
+  disabled?: boolean;
   background?: string;
   /** Sits in its own small Liquid Glass circle, as the app's + and dictation buttons do. */
   glass?: boolean;
@@ -223,12 +275,16 @@ function CircleButton({
       role="button"
       accessibilityLabel={label}
       onPress={onPress}
+      onLongPress={onLongPress}
+      delayLongPress={LONG_PRESS_MS}
+      disabled={disabled}
+      accessibilityState={disabled ? { disabled: true } : undefined}
       // 34 pt wide: the slop brings the touch target to 44 pt.
       hitSlop={5}
       style={({ pressed }) => [
         styles.circle,
         background ? { backgroundColor: background } : null,
-        { opacity: pressed ? 0.6 : 1 },
+        { opacity: disabled ? 0.35 : pressed ? 0.6 : 1 },
       ]}
     >
       {glass ? (
@@ -240,56 +296,6 @@ function CircleButton({
       ) : null}
       {children}
     </Pressable>
-  );
-}
-
-const stroke = {
-  fill: 'none',
-  strokeWidth: 1.8,
-  strokeLinecap: 'round',
-  strokeLinejoin: 'round',
-} as const;
-
-export function PlusGlyph({ color, size = 20 }: { color: string; size?: number }) {
-  return (
-    <Svg width={size} height={size} viewBox="0 0 24 24">
-      <Path d="M12 5v14M5 12h14" stroke={color} {...stroke} />
-    </Svg>
-  );
-}
-
-function MicGlyph({ color }: { color: string }) {
-  return (
-    <Svg width={18} height={18} viewBox="0 0 24 24">
-      <Rect x={9} y={3} width={6} height={11} rx={3} stroke={color} {...stroke} />
-      <Path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" stroke={color} {...stroke} />
-    </Svg>
-  );
-}
-
-function WaveGlyph({ color }: { color: string }) {
-  return (
-    <Svg width={18} height={18} viewBox="0 0 24 24">
-      <Path d="M4 10.5v3M8 7v10M12 4v16M16 8v8M20 10.5v3" stroke={color} {...stroke} />
-    </Svg>
-  );
-}
-
-function ArrowUpGlyph({ color }: { color: string }) {
-  return (
-    <Svg width={18} height={18} viewBox="0 0 24 24">
-      <Path d="M12 19V5M6 11l6-6 6 6" stroke={color} {...stroke} strokeWidth={2.1} />
-    </Svg>
-  );
-}
-
-/** A small dial: the model's effort, beside its name in the chip. */
-function GaugeGlyph({ color }: { color: string }) {
-  return (
-    <Svg width={13} height={13} viewBox="0 0 24 24">
-      <Path d="M19.8 16.5A9 9 0 1 0 4.2 16.5" stroke={color} {...stroke} strokeWidth={2} />
-      <Path d="m12 13 3.5-4" stroke={color} {...stroke} strokeWidth={2} />
-    </Svg>
   );
 }
 
@@ -311,6 +317,7 @@ const styles = StyleSheet.create({
     paddingTop: 4,
     paddingBottom: 6,
   },
+  plusBox: { padding: 5, margin: -5 },
   firstRow: { flexDirection: 'row', alignItems: 'center' },
   fieldBox: { flex: 1 },
   field: {
