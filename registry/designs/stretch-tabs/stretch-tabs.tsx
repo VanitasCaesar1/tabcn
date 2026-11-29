@@ -121,6 +121,9 @@ export function StretchTabs({
   const colors = { ...((scheme ?? system) === 'dark' ? dark : light), ...custom };
   const { tabs, activeIndex } = useTabBar();
   const { width: screenWidth } = useWindowDimensions();
+  // The width the list is centred in: the bar's, which can be narrower than the window (safe
+  // area insets in landscape, a padded bar).
+  const [areaWidth, setAreaWidth] = useState(screenWidth);
 
   // 1 while the liquid pill is out (from the scrub's start until it has landed), 0 otherwise.
   const liquid = useSharedValue(0);
@@ -130,6 +133,8 @@ export function StretchTabs({
   const startFrame = useSharedValue<Frame | null>(null);
   const frames = useRef<Frame[]>([]);
   const settle = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // True from a scrub's start to its end (the pill may still be landing after that).
+  const scrubbing = useRef(false);
   // The tab under the finger while scrubbing (null otherwise) and the one the label names.
   const [hover, setHover] = useState<number | null>(null);
   const [labelIndex, setLabelIndex] = useState(0);
@@ -145,16 +150,37 @@ export function StretchTabs({
     [],
   );
 
-  const tabsWidth = Math.min(tabs.length * TAB_WIDTH, screenWidth);
-  // How far the label may reach past the list's ends and stay on screen.
-  const room = Math.max(0, (screenWidth - tabsWidth) / 2 - LABEL_MARGIN);
+  // A change to the tabs or to scrubbing rebuilds the scrub gesture, which can drop a scrub in
+  // progress without its end: put everything back to rest. The last tab's hint follows the
+  // new count (its frame may not change, so no layout event would move it).
+  const count = tabs.length;
+  const mounted = useRef(false);
+  useEffect(() => {
+    frames.current.length = count;
+    const last = frames.current[count - 1];
+    setLastFrame((was) =>
+      !last ? null : was?.x === last.x && was.width === last.width ? was : { ...last },
+    );
+    if (!mounted.current) {
+      mounted.current = true;
+      return;
+    }
+    if (settle.current !== null) clearTimeout(settle.current);
+    settle.current = null;
+    scrubbing.current = false;
+    liquid.value = 0;
+    labelShown.value = 0;
+    setHover(null);
+  }, [count, scrub, liquid, labelShown]);
+
+  const tabsWidth = Math.min(tabs.length * TAB_WIDTH, areaWidth);
+  // How far the label may reach past the list's ends and stay inside the bar.
+  const room = Math.max(0, (areaWidth - tabsWidth) / 2 - LABEL_MARGIN);
 
   const onScrubStart = (tab: TabItem) => {
     if (settle.current !== null) clearTimeout(settle.current);
     settle.current = null;
-    // The pill appears under the finger, not out of the active tab (which may be far away).
-    const frame = frames.current[tab.index];
-    if (frame) startFrame.value = { ...frame };
+    scrubbing.current = true;
     liquid.value = 1;
     // The slide owns the label from here: the press that started it may be cancelled under it.
     labelShown.value = withTiming(1, LABEL_IN);
@@ -167,6 +193,7 @@ export function StretchTabs({
     setLabelIndex(tab.index);
   };
   const onScrubEnd = (tab: TabItem | null) => {
+    scrubbing.current = false;
     labelShown.value = withTiming(0, LABEL_OUT);
     setHover(tab ? tab.index : latest.current);
     // The pill lands on the tab under the finger, then the tab's own pill takes over.
@@ -179,7 +206,13 @@ export function StretchTabs({
 
   return (
     <TabBarRoot placement="docked" style={{ backgroundColor: colors.background }}>
-      <View style={styles.centred}>
+      <View
+        style={styles.centred}
+        onLayout={(e) => {
+          const width = e.nativeEvent.layout.width;
+          setAreaWidth((was) => (was === width ? was : width));
+        }}
+      >
         <TabScrub
           enabled={scrub}
           onScrubStart={onScrubStart}
@@ -228,14 +261,25 @@ export function StretchTabs({
                 }
               }}
               onPressIn={() => {
+                // A touch during the pill's landing ends the landing: the tap takes over.
+                if (settle.current !== null) {
+                  clearTimeout(settle.current);
+                  settle.current = null;
+                  liquid.value = 0;
+                  setHover(null);
+                }
                 setLabelIndex(tab.index);
                 const frame = frames.current[tab.index];
                 pressedCx.value = frame ? frame.x + frame.width / 2 : 0;
                 labelShown.value = withTiming(1, LABEL_IN);
+                // The finger lands before it moves far enough to scrub, so the hidden pill can
+                // wait under it here: a slide then starts from this tab, not from the active one
+                // (which may be far away).
+                if (frame) startFrame.value = { ...frame };
               }}
               onPressOut={() => {
                 // A slide that took over from this press keeps the label until it ends.
-                if (liquid.value === 0) labelShown.value = withTiming(0, LABEL_OUT);
+                if (!scrubbing.current) labelShown.value = withTiming(0, LABEL_OUT);
               }}
             />
           ))}
@@ -294,12 +338,13 @@ function StretchLayer({
     },
   );
 
-  // A slide began: put the pill (both edges) on the tab under the finger at once. This stops
-  // the indicator's glide from the active tab; it springs on again when the finger crosses.
+  // A finger landed: while the pill is hidden, put it (both edges) on the tab under the finger,
+  // so a slide starts there instead of gliding over from the active tab. A visible pill is
+  // never moved: that would snap it back under a finger already sliding.
   useAnimatedReaction(
     () => startFrame.value,
     (frame) => {
-      if (!frame) return;
+      if (!frame || liquid.value !== 0) return;
       const left = frame.x + PILL_INSET_X;
       const right = frame.x + frame.width - PILL_INSET_X;
       ind.x.value = left;
@@ -323,7 +368,8 @@ function StretchLayer({
   const tooltip = useAnimatedStyle(() => {
     const centre = liquid.value > 0 ? ind.x.value + ind.width.value / 2 : pressedCx.value;
     const w = labelWidth.value;
-    const x = Math.min(Math.max(centre - w / 2, -room), listWidth + room - w);
+    // In the lane, which starts `room` before the list.
+    const x = Math.min(Math.max(centre - w / 2, -room), listWidth + room - w) + room;
     const s = labelShown.value;
     return {
       opacity: s,
@@ -337,24 +383,30 @@ function StretchLayer({
         pointerEvents="none"
         style={[styles.liquid, PHYSICAL_LEFT, { backgroundColor: colors.pill }, pill]}
       />
-      <Animated.View
+      {/* The label's lane reaches past the list's ends by `room`, so a long name isn't cut to
+          the list's width (two tabs make a short list). */}
+      <View
         pointerEvents="none"
         // Decorative: the tabs already say their names.
         importantForAccessibility="no-hide-descendants"
         accessibilityElementsHidden
-        onLayout={(e: LayoutChangeEvent) => {
-          labelWidth.value = e.nativeEvent.layout.width;
-        }}
-        style={[styles.label, PHYSICAL_LEFT, { backgroundColor: colors.label }, tooltip]}
+        style={[styles.lane, PHYSICAL_LEFT, { left: -room, width: listWidth + room * 2 }]}
       >
-        <Text
-          numberOfLines={1}
-          maxFontSizeMultiplier={1.2}
-          style={[styles.labelText, { color: colors.labelText }]}
+        <Animated.View
+          onLayout={(e: LayoutChangeEvent) => {
+            labelWidth.value = e.nativeEvent.layout.width;
+          }}
+          style={[styles.label, PHYSICAL_LEFT, { backgroundColor: colors.label }, tooltip]}
         >
-          {label}
-        </Text>
-      </Animated.View>
+          <Text
+            numberOfLines={1}
+            maxFontSizeMultiplier={1.2}
+            style={[styles.labelText, { color: colors.labelText }]}
+          >
+            {label}
+          </Text>
+        </Animated.View>
+      </View>
     </>
   );
 }
@@ -557,9 +609,14 @@ const styles = StyleSheet.create({
     height: PILL_HEIGHT,
     borderRadius: 999,
   },
-  label: {
+  lane: {
     position: 'absolute',
     top: -(LABEL_HEIGHT + LABEL_GAP),
+    height: LABEL_HEIGHT,
+  },
+  label: {
+    position: 'absolute',
+    top: 0,
     height: LABEL_HEIGHT,
     paddingHorizontal: 12,
     borderRadius: 999,
