@@ -59,7 +59,7 @@ import {
 import { TabBarRoot, useTabBar } from 'react-native-tabcn';
 import { resolveSurface, type TrackDockMaterial } from './track-dock-glass';
 import { NowPlayingPill, PILL_HEIGHT } from './track-dock-pill';
-import { BackButton, TabCapsule } from './track-dock-tabs';
+import { BackButton, ROW_HEIGHT, TabCapsule } from './track-dock-tabs';
 
 export type { TrackDockMaterial } from './track-dock-glass';
 
@@ -199,7 +199,12 @@ export function TrackDock({
           ) : (
             <View />
           )}
-          <TabCapsule look={look} accent={accent} haptics={haptics} />
+          <TabCapsule
+            look={look}
+            accent={accent}
+            haptics={haptics}
+            room={onBack ? width - ROW_HEIGHT - GAP : width}
+          />
         </View>
         {shown ? (
           <NowPlayingPill

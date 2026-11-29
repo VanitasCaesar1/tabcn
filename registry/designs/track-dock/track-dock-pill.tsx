@@ -23,7 +23,7 @@ import { PressableScale, tabcnSpring } from 'react-native-tabcn';
 import type { TrackDockColors, TrackDockTrack } from './track-dock';
 import { Glass, type Surface } from './track-dock-glass';
 import { NextIcon, PauseIcon, PlayIcon } from './track-dock-icons';
-import { Lit, Page, type SwipeActions } from './track-dock-text';
+import { Lit, Page } from './track-dock-text';
 
 export interface PillProps {
   track: TrackDockTrack;
@@ -99,40 +99,62 @@ export function NowPlayingPill(props: PillProps) {
   const offset = useSharedValue(0);
   const origin = useSharedValue(0);
   const press = useSharedValue(0);
+  // 1 while a finger is on the pill, and while a commit waits for the app's new track.
+  const dragging = useSharedValue(0);
+  const waiting = useSharedValue(0);
   const canNext = next !== undefined && props.onNext !== undefined;
   const canPrevious = previous !== undefined && props.onPrevious !== undefined;
 
   // What the gesture and the effects call back into, kept current without rebuilding the gesture.
   const latest = useRef(props);
   latest.current = props;
+  const reduceRef = useRef(reduce);
+  reduceRef.current = reduce;
   const pageRef = useRef(page);
   pageRef.current = page;
   const reject = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // A commit waits for the app: until its new track arrives (or the wait runs out), another
+  // swipe, the next button and the screen reader's actions ask for nothing more.
+  const pending = useRef(false);
   const clearReject = useRef(() => {
     if (reject.current !== null) clearTimeout(reject.current);
     reject.current = null;
+    pending.current = false;
+    waiting.value = 0;
   }).current;
   useEffect(() => clearReject, [clearReject]);
 
   // One object for the pill's life, so the gesture's callbacks never go stale.
   const actions = useRef({
     go: (direction: 1 | -1) => {
+      if (pending.current) return false;
       const { onNext, onPrevious } = latest.current;
       const handler = direction === 1 ? onNext : onPrevious;
-      if (!handler) return;
+      if (!handler) return false;
       handler();
-      // If the app doesn't pass the new track in, the slide goes back to where it was.
       clearReject();
+      pending.current = true;
+      waiting.value = 1;
+      // If the app doesn't pass the new track in, the slide goes back to where it was (unless a
+      // finger holds the pill: the drag owns it then).
       reject.current = setTimeout(() => {
         reject.current = null;
-        offset.value = withSpring(0, tabcnSpring);
+        pending.current = false;
+        waiting.value = 0;
+        if (dragging.value === 0) offset.value = withSpring(0, tabcnSpring);
       }, REJECT_MS);
+      return true;
     },
     commit: (direction: 1 | -1) => {
+      if (pending.current) {
+        if (dragging.value === 0) offset.value = withSpring(0, tabcnSpring);
+        return;
+      }
       if (latest.current.haptics) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       // The swipe finishes now, whatever the player's latency: the neighbouring page slides
-      // into place, and the new track's props swap it in where it already is.
-      offset.value = withSpring(-direction * pageRef.current, tabcnSpring);
+      // into place, and the new track's props swap it in where it already is. With reduce
+      // motion nothing slides: the new track simply replaces the old one when it comes.
+      offset.value = reduceRef.current ? 0 : withSpring(-direction * pageRef.current, tabcnSpring);
       actions.go(direction);
     },
   }).current;
@@ -145,6 +167,12 @@ export function NowPlayingPill(props: PillProps) {
     shown.current = { track, previous, next };
     if (was.track.id === track.id) return;
     clearReject();
+    // A finger on the pill owns the offset: the next drag frame starts from the new track.
+    if (dragging.value === 1) {
+      offset.value = 0;
+      origin.value = 0;
+      return;
+    }
     const direction = was.next?.id === track.id ? 1 : was.previous?.id === track.id ? -1 : 0;
     if (direction === 0 || reduce) {
       offset.value = 0;
@@ -153,7 +181,7 @@ export function NowPlayingPill(props: PillProps) {
     // The new page takes the place the neighbouring one was in, then the slide finishes.
     offset.value = offset.value + direction * page;
     offset.value = withSpring(0, tabcnSpring);
-  }, [track, previous, next, page, reduce, offset, clearReject]);
+  }, [track, previous, next, page, reduce, offset, origin, dragging, clearReject]);
 
   const gesture = useMemo(
     () =>
@@ -163,8 +191,10 @@ export function NowPlayingPill(props: PillProps) {
         .withTestId('track-dock-swipe')
         .onStart(() => {
           'worklet';
+          dragging.value = 1;
           origin.value = offset.value;
-          press.value = withTiming(1, GROW);
+          // The swell is motion too: with reduce motion the pill keeps its size.
+          if (!reduce) press.value = withTiming(1, GROW);
         })
         .onUpdate((e) => {
           'worklet';
@@ -175,15 +205,18 @@ export function NowPlayingPill(props: PillProps) {
           const blocked = (t < 0 && !canNext) || (t > 0 && !canPrevious);
           offset.value = blocked ? rubber(t, page) : Math.max(-page, Math.min(page, t));
         })
-        .onEnd((e) => {
+        .onEnd((e, success) => {
           'worklet';
+          dragging.value = 0;
           const t = e.translationX * sign;
           const v = e.velocityX * sign;
           const direction = t < 0 ? 1 : -1;
           const allowed = direction === 1 ? canNext : canPrevious;
           const far = Math.abs(t) > page * COMMIT_SHARE;
           const flick = Math.abs(v) > FLICK && Math.abs(t) > FLICK_MIN_TRAVEL && v < 0 === t < 0;
-          if (allowed && (far || flick)) {
+          // A touch the system took away (an alert, a system gesture) never changes the track,
+          // and neither does a swipe while a change already waits for the app.
+          if (success && allowed && waiting.value === 0 && (far || flick)) {
             runOnJS(commit)(direction);
           } else {
             offset.value = withSpring(0, { ...tabcnSpring, velocity: v });
@@ -191,24 +224,25 @@ export function NowPlayingPill(props: PillProps) {
         })
         .onFinalize(() => {
           'worklet';
+          dragging.value = 0;
           press.value = withSpring(0, RELEASE);
         }),
-    [canNext, canPrevious, page, sign, reduce, offset, origin, press, commit],
+    [canNext, canPrevious, page, sign, reduce, offset, origin, press, dragging, waiting, commit],
   );
 
   const swell = useAnimatedStyle(() => ({ transform: [{ scale: 1 + GIVE * press.value }] }));
 
+  // The screen reader's way to swipe: the artwork is one adjustable element that reads the
+  // track ("title, artist"); swiping up or down on it (VoiceOver), or its actions (TalkBack),
+  // change the track. It is the only place these live, so nothing offers them twice.
   const swipeActions = [
-    ...(canNext ? [{ name: 'next', label: 'Next track' }] : []),
-    ...(canPrevious ? [{ name: 'previous', label: 'Previous track' }] : []),
+    ...(canNext ? [{ name: 'increment' }, { name: 'next', label: 'Next track' }] : []),
+    ...(canPrevious ? [{ name: 'decrement' }, { name: 'previous', label: 'Previous track' }] : []),
   ];
   const onAction = (e: AccessibilityActionEvent) => {
-    if (e.nativeEvent.actionName === 'next') go(1);
-    if (e.nativeEvent.actionName === 'previous') go(-1);
-  };
-  const a11y: SwipeActions = {
-    accessibilityActions: swipeActions,
-    onAccessibilityAction: onAction,
+    const name = e.nativeEvent.actionName;
+    if (name === 'next' || name === 'increment') go(1);
+    if (name === 'previous' || name === 'decrement') go(-1);
   };
 
   return (
@@ -230,7 +264,14 @@ export function NowPlayingPill(props: PillProps) {
       />
       <GestureDetector gesture={gesture}>
         <View collapsable={false} style={StyleSheet.absoluteFill}>
-          <View accessible={false} aria-hidden style={styles.artwork}>
+          <View
+            accessible
+            accessibilityRole="adjustable"
+            accessibilityLabel={`${track.title}, ${track.artist}`}
+            accessibilityActions={swipeActions}
+            onAccessibilityAction={onAction}
+            style={styles.artwork}
+          >
             <Image
               source={track.artwork}
               fadeDuration={0}
@@ -254,7 +295,6 @@ export function NowPlayingPill(props: PillProps) {
                   sign={sign}
                   offset={offset}
                   colors={colors}
-                  a11y={a11y}
                   onTitlePress={props.onTitlePress}
                   onArtistPress={props.onArtistPress}
                 />
@@ -269,7 +309,6 @@ export function NowPlayingPill(props: PillProps) {
               props.onPlayPause?.();
             }}
             style={[styles.button, { end: PLAY_FROM_END - BUTTON / 2 }]}
-            {...a11y}
           >
             <Lit press={press} color={track.accent} lift={colors.lift}>
               {(color) =>
@@ -293,7 +332,12 @@ export function NowPlayingPill(props: PillProps) {
             style={[styles.button, styles.nextButton, !canNext && styles.disabled]}
           >
             <Lit press={press} color={track.accent} lift={colors.lift}>
-              {(color) => <NextIcon color={color} size={NEXT_SIZE} />}
+              {(color) => (
+                // "Next" points along the reading direction: it mirrors right to left.
+                <View style={I18nManager.isRTL ? styles.mirrored : null}>
+                  <NextIcon color={color} size={NEXT_SIZE} />
+                </View>
+              )}
             </Lit>
           </PressableScale>
         </View>
@@ -303,6 +347,7 @@ export function NowPlayingPill(props: PillProps) {
 }
 
 const styles = StyleSheet.create({
+  mirrored: { transform: [{ scaleX: -1 }] },
   pill: { borderRadius: PILL_HEIGHT / 2, borderCurve: 'continuous' },
   artwork: {
     position: 'absolute',

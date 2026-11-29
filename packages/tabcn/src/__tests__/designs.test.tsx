@@ -1417,7 +1417,9 @@ describe('track-dock', () => {
 
   it("keeps a track's accent on the dark dock and darkens a light one on the light dock", async () => {
     const titleColor = () =>
-      StyleSheet.flatten(screen.getAllByText('Paper Planes')[0]?.props.style)?.color as string;
+      StyleSheet.flatten(
+        screen.getAllByText('Paper Planes', { includeHiddenElements: true })[0]?.props.style,
+      )?.color as string;
     const view = await render(bar({ track: now, tint: 'dark' }));
     expect(titleColor()).toBe('#ffb98c');
     await view.rerender(bar({ track: now, tint: 'light' }));
@@ -1494,21 +1496,51 @@ describe('track-dock', () => {
     await render(bar({ track: now, next: after }));
     expect(screen.queryByRole('button', { name: 'Paper Planes' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Juniper Fields' })).toBeNull();
-    expect(screen.getByText('Paper Planes')).toBeTruthy();
+    // Plain text is read once, by the artwork's summary, not again on its own.
+    expect(screen.getByText('Paper Planes', { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.getByRole('adjustable', { name: 'Paper Planes, Juniper Fields' })).toBeTruthy();
   });
 
   it('asks for the next track on a swipe past the threshold, and the previous the other way', async () => {
     const onNext = jest.fn();
     const onPrevious = jest.fn();
-    await render(bar({ track: now, previous: before, next: after, onNext, onPrevious }));
+    const view = await render(
+      bar({ track: now, previous: before, next: after, onNext, onPrevious }),
+    );
     // Toward the start (left): the next track.
     await swipe(-260);
     expect(onNext).toHaveBeenCalledTimes(1);
     expect(onPrevious).not.toHaveBeenCalled();
-    // Toward the end (right): the previous track.
+    // The app answers with the new track; then toward the end (right): the previous one.
+    await view.rerender(bar({ track: after, previous: now, next: before, onNext, onPrevious }));
     await swipe(260);
     expect(onPrevious).toHaveBeenCalledTimes(1);
     expect(onNext).toHaveBeenCalledTimes(1);
+  });
+
+  it('asks only once while a change waits for the app', async () => {
+    const onNext = jest.fn();
+    const onPrevious = jest.fn();
+    await render(bar({ track: now, previous: before, next: after, onNext, onPrevious }));
+    await swipe(-260);
+    await swipe(-260);
+    await swipe(260);
+    await fireEvent.press(screen.getByRole('button', { name: 'Next track' }));
+    expect(onNext).toHaveBeenCalledTimes(1);
+    expect(onPrevious).not.toHaveBeenCalled();
+  });
+
+  it('does not change the track when the system cancels the swipe', async () => {
+    const onNext = jest.fn();
+    await render(bar({ track: now, previous: before, next: after, onNext, onPrevious: jest.fn() }));
+    const pan = createGestureController(getByGestureTestId('track-dock-swipe'));
+    await act(async () => {
+      pan.begin();
+      pan.activate();
+      pan.update({ translationX: -260 });
+      pan.cancel({ translationX: -260, velocityX: 0 });
+    });
+    expect(onNext).not.toHaveBeenCalled();
   });
 
   it('commits a short, fast flick, and springs back from a short, slow drag', async () => {
@@ -1535,23 +1567,33 @@ describe('track-dock', () => {
   it('offers Next track and Previous track as screen reader actions', async () => {
     const onNext = jest.fn();
     const onPrevious = jest.fn();
-    await render(bar({ track: now, previous: before, next: after, onNext, onPrevious }));
-    const play = screen.getByRole('button', { name: 'Play' });
-    expect(play.props.accessibilityActions).toEqual([
+    const view = await render(
+      bar({ track: now, previous: before, next: after, onNext, onPrevious }),
+    );
+    // One adjustable element reads the track; swiping up or down on it (or its named actions)
+    // changes the track. Play doesn't offer them again.
+    const art = screen.getByRole('adjustable', { name: 'Paper Planes, Juniper Fields' });
+    expect(art.props.accessibilityActions).toEqual([
+      { name: 'increment' },
       { name: 'next', label: 'Next track' },
+      { name: 'decrement' },
       { name: 'previous', label: 'Previous track' },
     ]);
-    await fireEvent(play, 'accessibilityAction', { nativeEvent: { actionName: 'next' } });
+    expect(screen.getByRole('button', { name: 'Play' }).props.accessibilityActions).toBeUndefined();
+    await fireEvent(art, 'accessibilityAction', { nativeEvent: { actionName: 'increment' } });
     expect(onNext).toHaveBeenCalledTimes(1);
-    await fireEvent(play, 'accessibilityAction', { nativeEvent: { actionName: 'previous' } });
+    await view.rerender(bar({ track: after, previous: now, next: before, onNext, onPrevious }));
+    const next = screen.getByRole('adjustable', { name: 'Night Bus, The Quiet Hours' });
+    await fireEvent(next, 'accessibilityAction', { nativeEvent: { actionName: 'previous' } });
     expect(onPrevious).toHaveBeenCalledTimes(1);
   });
 
   it('offers only the actions that have a track to go to', async () => {
     await render(bar({ track: now, next: after, onNext: () => {}, onPrevious: () => {} }));
-    expect(screen.getByRole('button', { name: 'Play' }).props.accessibilityActions).toEqual([
-      { name: 'next', label: 'Next track' },
-    ]);
+    expect(
+      screen.getByRole('adjustable', { name: 'Paper Planes, Juniper Fields' }).props
+        .accessibilityActions,
+    ).toEqual([{ name: 'increment' }, { name: 'next', label: 'Next track' }]);
   });
 
   it('shows the new track when the app passes it in after a swipe', async () => {
@@ -1559,7 +1601,7 @@ describe('track-dock', () => {
     const view = await render(bar({ track: now, previous: before, next: after, onNext }));
     await swipe(-260);
     await view.rerender(bar({ track: after, previous: now, next: before, onNext }));
-    expect(screen.getByText('Night Bus')).toBeTruthy();
+    expect(screen.getByText('Night Bus', { includeHiddenElements: true })).toBeTruthy();
     expect(screen.getAllByRole('tab')).toHaveLength(3);
   });
 });

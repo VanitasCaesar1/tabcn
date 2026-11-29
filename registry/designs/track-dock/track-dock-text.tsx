@@ -5,16 +5,11 @@
  * Built on tabcn: https://github.com/VanitasCaesar1/tabcn
  */
 import type { ReactNode } from 'react';
-import { type AccessibilityActionEvent, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { type SharedValue, useAnimatedStyle } from 'react-native-reanimated';
 import type { TrackDockColors, TrackDockTrack } from './track-dock';
 
 /** The pill's screen reader actions ("Next track", "Previous track"), shared by its buttons. */
-export interface SwipeActions {
-  accessibilityActions: { name: string; label: string }[];
-  onAccessibilityAction: (e: AccessibilityActionEvent) => void;
-}
-
 /** The title starts 5 pt inside the window. */
 const TEXT_PAD = 5;
 
@@ -52,7 +47,6 @@ export function Page({
   sign,
   offset,
   colors,
-  a11y,
   onTitlePress,
   onArtistPress,
 }: {
@@ -63,10 +57,6 @@ export function Page({
   sign: number;
   offset: SharedValue<number>;
   colors: TrackDockColors;
-  a11y: {
-    accessibilityActions: { name: string; label: string }[];
-    onAccessibilityAction: (e: AccessibilityActionEvent) => void;
-  };
   onTitlePress?: () => void;
   onArtistPress?: () => void;
 }) {
@@ -87,13 +77,11 @@ export function Page({
           text={item.title}
           style={[styles.title, { color: item.accent }]}
           onPress={current ? onTitlePress : undefined}
-          a11y={a11y}
         />
         <TextLine
           text={item.artist}
           style={[styles.artist, { color: colors.muted }]}
           onPress={current ? onArtistPress : undefined}
-          a11y={a11y}
         />
       </View>
     </Animated.View>
@@ -101,26 +89,24 @@ export function Page({
 }
 
 /** A line of text, a button when it has something to open. */
-function TextLine({
-  text,
-  style,
-  onPress,
-  a11y,
-}: {
-  text: string;
-  style: object;
-  onPress?: () => void;
-  a11y: {
-    accessibilityActions: { name: string; label: string }[];
-    onAccessibilityAction: (e: AccessibilityActionEvent) => void;
-  };
-}) {
+function TextLine({ text, style, onPress }: { text: string; style: object; onPress?: () => void }) {
   const line = (
     <Text numberOfLines={1} maxFontSizeMultiplier={1.2} style={style}>
       {text}
     </Text>
   );
-  if (!onPress) return <View style={styles.line}>{line}</View>;
+  // Plain text is read by the artwork's label ("title, artist"), so it isn't read again here.
+  if (!onPress) {
+    return (
+      <View
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+        style={styles.line}
+      >
+        {line}
+      </View>
+    );
+  }
   return (
     <Pressable
       accessibilityRole="button"
@@ -128,7 +114,6 @@ function TextLine({
       onPress={onPress}
       hitSlop={{ top: 2, bottom: 2, left: 4, right: 4 }}
       style={({ pressed }) => [styles.line, pressed && styles.dim]}
-      {...a11y}
     >
       {line}
     </Pressable>

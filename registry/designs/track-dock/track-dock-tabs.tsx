@@ -70,19 +70,18 @@ export function TabCapsule({
   look,
   accent,
   haptics,
+  room,
 }: {
   look: Look;
   accent: string;
   haptics: boolean;
+  /** The most width the capsule may take: on a narrow screen its tabs narrow to fit. */
+  room: number;
 }) {
   const { tabs } = useTabBar();
+  const width = Math.min(TAB_WIDTH * tabs.length, room);
   return (
-    <View
-      style={[
-        styles.capsule,
-        { width: TAB_WIDTH * tabs.length, boxShadow: `0 4px 18px ${look.colors.shadow}` },
-      ]}
-    >
+    <View style={[styles.capsule, { width, boxShadow: `0 4px 18px ${look.colors.shadow}` }]}>
       <Glass {...look} />
       <TabList style={styles.list}>
         <Row colors={look.colors} accent={accent} haptics={haptics} />
@@ -160,6 +159,7 @@ const styles = StyleSheet.create({
   capsule: { height: ROW_HEIGHT, borderRadius: ROW_HEIGHT / 2 },
   list: { flex: 1, flexDirection: 'row' },
   circle: { borderRadius: 999, borderCurve: 'continuous' },
-  tab: { width: TAB_WIDTH, height: ROW_HEIGHT, alignItems: 'center', justifyContent: 'center' },
+  // Equal shares of the capsule: TAB_WIDTH each, less on a screen too narrow for that.
+  tab: { flex: 1, height: ROW_HEIGHT, alignItems: 'center', justifyContent: 'center' },
   center: { alignItems: 'center', justifyContent: 'center' },
 });
