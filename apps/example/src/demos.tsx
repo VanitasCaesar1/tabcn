@@ -54,6 +54,7 @@ import * as PillPlusIcons from '@registry/pill-plus/icons';
 import { PillPlus as PillPlusDesign } from '@registry/pill-plus/pill-plus';
 import * as PlayfulTilesIcons from '@registry/playful-tiles/icons';
 import { PlayfulTiles as PlayfulTilesDesign } from '@registry/playful-tiles/playful-tiles';
+import * as ReaderDockIcons from '@registry/reader-dock/reader-dock-icons';
 import * as ReplyStackIcons from '@registry/reply-stack/reply-stack-icons';
 import { ScrubPill as ScrubPillDesign } from '@registry/scrub-pill/scrub-pill';
 import * as SearchDockIcons from '@registry/search-dock/icons';
@@ -134,6 +135,7 @@ import {
 } from '@/panel-demos';
 import { themed, useDemoColors } from '@/panel-theme';
 import type { PreviewSettings } from '@/preview-settings';
+import { ReaderDockDemo, ReaderDockScreen } from '@/reader-dock-demo';
 import { ReplyStackDemo } from '@/reply-stack-demo';
 import { ReplyStackScreen } from '@/reply-stack-screens';
 import { TrackDockDemo } from '@/track-dock-demo';
@@ -160,6 +162,8 @@ const HEALTH_LIGHT = '#f5f5f3';
 const COMPOSER_LIGHT = '#f8f8f6';
 // Ask Dock's night sky, at the top of its gradient.
 const ASK_DOCK_NIGHT = '#000000';
+// Reader Dock's first episode page (reader-dock-demo.tsx); the other two have their own.
+const READER_DOCK_PAGE = '#f3f2e5';
 
 // Each design in the PanelUI theme picked on the demo screen (src/panel-theme.tsx).
 const AccentDark = themed('accent-dark', AccentDarkDesign);
@@ -951,6 +955,22 @@ export const demos: Record<string, Demo> = {
       { label: 'Explore', icon: ReplyStackIcons.ExploreIcon },
       { label: 'Alerts', icon: ReplyStackIcons.BellIcon, badge: 3 },
       { label: 'Chat', icon: ReplyStackIcons.ChatIcon },
+    ],
+  },
+  'reader-dock': {
+    // A listening app's show notes in a pager of three episodes. Episode one plays: scroll its
+    // notes and the dock shrinks to artwork and a pause button; swipe to another episode and the
+    // dock changes colour and grows into a card with a now-playing row. Book is the active tab.
+    render: () => <ReaderDockDemo />,
+    screen: ReaderDockScreen,
+    background: READER_DOCK_PAGE,
+    fullScreen: true,
+    initialTab: 1,
+    barHeight: 112,
+    tabs: [
+      { label: 'Open in', icon: ReaderDockIcons.ShareIcon },
+      { label: 'Reader', icon: ReaderDockIcons.BookIcon },
+      { label: 'Settings', icon: ReaderDockIcons.GearIcon },
     ],
   },
   'ask-dock': {

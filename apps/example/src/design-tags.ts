@@ -71,6 +71,7 @@ export const DESIGN_TAGS: Record<string, DesignTags> = {
   'ask-dock': { style: 'glass', scene: 'social', scheme: 'dark' },
   'stretch-tabs': { style: 'minimal', scene: 'files', scheme: 'light' },
   'track-dock': { style: 'glass', scene: 'music', scheme: 'dark' },
+  'reader-dock': { style: 'dark', scene: 'music', scheme: 'light' },
   'cart-pill': { style: 'minimal', scene: 'shop', scheme: 'light' },
   'glass-badges': { style: 'glass', scene: 'chat', scheme: 'light' },
   'section-sheet': { style: 'minimal', scene: 'maps', scheme: 'light' },

@@ -111,6 +111,20 @@ export const DEMO_ACTIONS: Record<string, DemoStep[]> = {
   ],
   // Add a photo, send it: the bar folds into the orb's pill through three status lines and
   // unfolds as the matches come in. Then to Collection (the prompt sinks away) and back.
+  // Scroll the notes down (the dock shrinks to artwork and a pause button) and back up (it
+  // expands), swipe to episode 2 (the dock turns purple and grows into the now-playing card for
+  // episode 1) and back (the card folds). Points are on iPhone 17 Pro: the middle of the page.
+  'reader-dock': [
+    { wait: 900 },
+    { pan: [201, 640, 0, -420, 700] },
+    { wait: 1300 },
+    { pan: [201, 260, 0, 560, 600] },
+    { wait: 1200 },
+    { pan: [350, 480, -300, 0, 300] },
+    { wait: 1800 },
+    { pan: [60, 480, 300, 0, 300] },
+    { wait: 1500 },
+  ],
   'ask-dock': [
     { wait: 900 },
     { tap: 'Add photo' },

@@ -1,0 +1,90 @@
+# Reader Dock
+
+-   **Status:** Implemented (2026-11-29) from a screen recording the owner shared ([@its_sasikanth on X](https://x.com/its_sasikanth/status/2126922004469325924), "Smoooth transitions!"), without a Goldfish review, as for the last designs. Not yet recorded or checked on a device.
+-   **Design:** `reader-dock`, a tab bar in `registry/` (`reader-dock.tsx` with the geometry, colour, tabs, compact, row and icon files beside it). No foundation change: it uses the existing minimize on scroll.
+
+## Overview
+
+A small dark floating capsule for a reading and listening app: three thin outline icons (open in, book, settings), the active one in a lighter accent capsule. It is one dark surface in three shapes.
+
+-   **Bar.** The three tabs.
+-   **Compact.** While something is playing and the page scrolls down, the capsule shrinks evenly from both sides to a round artwork and the accent capsule, which now holds a pause (or play) button. Scrolling up expands it.
+-   **Card.** When the page is about a different episode from the one playing, the capsule grows up and out into a card with a now-playing row on top (artwork, the title, pause or play, a close cross, a hairline) above the same three tabs. Going back to the playing episode folds it again.
+
+The colours (bar, accent capsule, icons) follow the page you are on: a prop, crossfaded when it changes. The clip's two themes, green and purple, are exported as presets. The capsule is dark on a light page in both.
+
+[`reply-stack`](reply-stack.md) also minimizes on scroll, to a glass circle with a row beside it. Reader Dock keeps the capsule's height and shrinks it to a playback control, and has no glass: it is flat and opaque, so it never needs a blur to change shape.
+
+## The reference, measured
+
+The clip is 9.08 s at 60 fps, 1462 by 720 px: a podcast app's page of show notes with a small player at the top and the dock at the bottom. The phone screen is 720 px wide in the frame, taken as a 402 pt screen: **1 pt is 1.791 px**. Every size is in points and is only as good as that assumption. Times come from the frames' own timestamps (60 fps stretches, read edge by edge).
+
+**Bar (resting).**
+
+-   210 by 57.5 pt, centred, its bottom edge 22 pt above the screen's. A soft shadow (about black at 15%, blur 16, down 8).
+-   Icon centres 71 pt apart, the first 34 pt from the bar's edge. The active capsule is 80 by 43 pt (inset 7.5 pt from the top and bottom as measured; the design centres it, 7.25 pt), centred on its icon. Icons about 18 pt, stroke about 1.5.
+
+**Compact.**
+
+-   141 pt wide, same height, still centred: both edges move in by the same amount.
+-   Round artwork 43 pt, 7.5 pt in from the start; the 80 by 43 pt accent capsule 7.5 pt in from the end, holding a pause glyph (two rounded bars, about 11 pt wide). The side tabs are gone.
+
+**Card.**
+
+-   300 by 112 pt, same bottom edge (it grows upward and outward), corner radius 28.75 pt (the bar's half height: the card keeps the radius).
+-   Row 53 pt tall: artwork 31 pt, 16 pt from the start, centre 28 pt from the top; the title 13 pt regular white on one line from 56 pt, its last 25 pt faded out by a gradient into the bar's colour; the pause glyph centred 68 pt from the end; a close cross (about 12 pt, stroke 1.5) centred 26 pt from the end. A 1 pt divider, white at about 13%, inset 18 pt from both sides. The same three tabs underneath, at the same distances from the card's centre as in the bar.
+
+**Colours.**
+
+|                    | Green episode | Purple episode |
+| ------------------ | ------------- | -------------- |
+| Page background    | #f3f2e5       | #f4eef7        |
+| Bar and card       | #0e1400       | #12003c        |
+| Active capsule     | #3f5206       | #463a71        |
+| Active icon        | #f2ffb9       | #fcf0ff        |
+| Idle icon          | #e2e8d3       | #dfd0ff        |
+| Page accent (play) | about #e3f5a0 | #e5dbfe        |
+
+**Motion.**
+
+-   **Collapse** (0.117 to 0.333 s, about 0.22 s): both edges move in, decelerating, with no overshoot. In the first frame the active icon becomes the pause glyph (a one or two frame crossfade), the side icons fade in about 0.1 s, and the artwork fades and scales in from about 0.6 over the second half.
+-   **Expand** (1.467 to 1.683 s, about 0.22 s): the reverse, with about a point of overshoot.
+-   **Theme change** (3.617 to 3.75 s, about 0.13 s): the bar goes from #0e1400 to #12003c in step with the page.
+-   **Card grows** (4.067 to 4.25 s, about 0.18 s, about 0.3 s after the swipe lands): the width overshoots about a point and settles by 4.45 s; the height grows with it. The row's content (artwork, title, pause, close) fades in together over about the last 40% of the grow.
+-   **Card folds** (5.333 to 5.45 s, about 0.12 s, about 70% of the grow): no overshoot; the row's content fades out first, in about 0.06 s.
+
+## Decisions
+
+-   **The app owns playback and the page.** Props: `theme` (`bar`, `pill`, `active`, `idle`), `nowPlaying` (`id`, `title`, `artwork`, `playing`), `showNowPlaying`, `onTogglePlayback`, `onClose`, `fontFamily` and `haptics`. The dock plays no sound and knows no episode: it calls the handlers and draws what it is given. "Close" asks the app to clear `nowPlaying`; the card folds away with the last item still drawn.
+-   **Minimize on scroll is the foundation's.** The dock sets `minimizeBehavior="onScrollDown"`, reads `useTabBarMinimized()` for its progress and the screen's scroll view uses `useMinimizeOnScroll()`. The progress is multiplied by "something is playing" and by "the card is closed", so with no `nowPlaying` the scroll does nothing, and an open card is never also compact. The foundation's timing (200 ms, ease-out, no overshoot) stands in for the collapse's 0.22 s; the expand's one point of overshoot is not reproduced.
+-   **One surface, three sizes.** A single rounded view changes width (210, 141, 300) and height (57.5, 112) on the UI thread, centred in a 300 by 112 stage and held to its bottom edge. Nothing inside it is resized: tabs, artwork and the row are laid out in the stage's coordinates and fade or move on their own, so no text or icon is ever scaled. The stage is 112 pt tall at all times, so the bar reports that height; the empty part passes touches through (`pointerEvents="box-none"`), and the whole card is inside its parent's bounds, which Android hit testing needs.
+-   **The accent capsule travels.** In the bar it glides to the active tab on `tabcnSpring`; as the bar collapses it slides to the bar's end (it is the pause button's body). It is drawn once and moved, not drawn twice.
+-   **Card.** The card opens on a duration spring (300 ms, damping ratio 0.82: about a point over, settled in about 0.3 s) and folds on a 120 ms ease-out. The content fades in on a 110 ms delay over 90 ms, and out in 60 ms, so it arrives after the shape and leaves before it.
+-   **Theme crossfade.** The bar's and capsule's colours are one `interpolateColor` on the UI thread over 130 ms, from the last theme to the new one. The icons and glyphs are drawn by components that take a plain colour (the app's tab icons are its own), so each crossfades by keeping the old colour's copy laid over the new one while it fades out; they take the active colour as the tab becomes active in the same way. The title's end fade is a gradient drawn in SVG to the bar's colour, crossfaded the same way.
+-   **Compact is accessible.** Compact hides the tabs from screen readers and touches. The artwork is an image named "Now playing: <title>" and the capsule is a button named "Pause" or "Play". The row's buttons are "Pause" or "Play" and "Close player". Hidden parts (the row while folded, the compact controls while expanded) are removed from the accessibility tree and take no touches. Tabs keep the foundation's tab semantics.
+-   **Reduce motion.** Every animation uses `ReduceMotion.System`: with it on, the bar, card and colours change with no travel.
+-   **Haptics.** A selection tick on pressing an inactive tab or a button. `haptics={false}` turns it off. The clip does not show any.
+-   **Light and dark.** The dock is dark in both, on a light page; its colours come from `theme`, so a dark page can pass a lighter theme.
+-   **Made for three tabs.** The bar is 210 pt wide because it holds three; fewer tabs fit but leave it the same width, and it does not grow for more.
+-   **The page's font.** The clip's pages use a rounded geometric sans. The row's title uses the system font; `fontFamily` sets another.
+-   **Files.** `reader-dock.tsx` (props, themes, the shape and the shared state), `reader-dock-tabs.tsx` (the tabs and the capsule), `reader-dock-compact.tsx` (artwork and the pause button), `reader-dock-row.tsx` (the row), `reader-dock-color.tsx` (the colour crossfades), `reader-dock-geometry.tsx` (the measurements), `reader-dock-icons.tsx`. Dependencies: `expo-haptics`, `react-native-svg`, `react-native-worklets`. Icons are drawn by hand to the proportions of the clip's glyphs, not traced.
+
+## Not part of the design
+
+-   The page: the show notes, the player at the top (1.0x, back and forward 30, play, sleep timer) and the swipe between episodes are the demo's. The recording needs them, so the example app has its own (`reader-dock-demo.tsx`, three made-up episodes with the app's own covers; the third episode's theme, a warm brown, is the demo's choice).
+-   Opening a player or sharing: the tabs only switch tabs.
+-   A progress bar, a queue, or reading a theme out of artwork. The app passes the colours.
+
+## Demo
+
+A listening app's page of show notes in a pager of three episodes, each with its own colours; swiping changes the page and the dock's theme together. Episode one plays. Scroll its notes and the dock shrinks to artwork and a pause button, scroll up and it expands; on episodes two and three the dock grows into the card with episode one's row. Pause toggles playback; the cross closes the player. The recording steps (`demo-actions.ts`) scroll the notes down and back up, swipe to episode two, wait for the card and swipe back.
+
+## Honoured and not honoured
+
+-   Every size, colour and duration above is used as measured, except: the compact gap between the artwork and the capsule comes to 3 pt (141 = 7.5 + 43 + 3 + 80 + 7.5), not the 5 pt read from the frame, because the 141 pt width and the 7.5 pt insets are what were measured; the expand's one point of overshoot; and the collapse's timing, which is the foundation's 200 ms rather than 220 ms.
+-   The icons are close to the clip's, not copies.
+
+## Verification
+
+-   Tests in `designs.test.tsx`: the generic bar tests (a tab per route, presses through, works under a provider, re-renders on a tab change) and eight of its own: the themes' measured values; only tabs without a now-playing item; no row until the page asks for it; the row's pause, play and close buttons call the handlers; the row leaves when the page shows the playing episode; a new theme re-renders; a scroll with something playing collapses the bar, hides the tabs and leaves the pause button working; nothing playing leaves the bar full. The Jest stand-in for Reanimated finishes every animation at once and returns empty animated styles, so none of the motion is covered.
+-   Not yet done: nothing has been looked at on the iOS simulator, a device, Android or the web. To check there: the three shapes against the clip's frames (the edges, the artwork's fade and scale, the glyph swap); the collapse and expand timing; the card's grow and fold and where the content fades; the theme crossfade (the icons' old-colour copies and the title's end fade over a changing bar); the hairline's inset; touch targets on Android (the stage is 112 pt tall); reduce motion; VoiceOver and TalkBack reading the buttons; and a large text size (the title stops growing at 1.2x and is clipped at its window).

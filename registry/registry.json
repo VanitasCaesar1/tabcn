@@ -1034,6 +1034,55 @@
       ]
     },
     {
+      "name": "reader-dock",
+      "type": "registry:item",
+      "title": "Reader Dock",
+      "description": "A small dark tab capsule that takes the page's colours, shrinks to artwork and a pause button while the page scrolls, and grows into a card with a now-playing row when the page is about another episode.",
+      "dependencies": [
+        "react-native-tabcn",
+        "expo-haptics",
+        "react-native-svg",
+        "react-native-worklets"
+      ],
+      "files": [
+        {
+          "path": "registry/designs/reader-dock/reader-dock.tsx",
+          "type": "registry:file",
+          "target": "components/tabcn/reader-dock.tsx"
+        },
+        {
+          "path": "registry/designs/reader-dock/reader-dock-geometry.tsx",
+          "type": "registry:file",
+          "target": "components/tabcn/reader-dock-geometry.tsx"
+        },
+        {
+          "path": "registry/designs/reader-dock/reader-dock-color.tsx",
+          "type": "registry:file",
+          "target": "components/tabcn/reader-dock-color.tsx"
+        },
+        {
+          "path": "registry/designs/reader-dock/reader-dock-tabs.tsx",
+          "type": "registry:file",
+          "target": "components/tabcn/reader-dock-tabs.tsx"
+        },
+        {
+          "path": "registry/designs/reader-dock/reader-dock-compact.tsx",
+          "type": "registry:file",
+          "target": "components/tabcn/reader-dock-compact.tsx"
+        },
+        {
+          "path": "registry/designs/reader-dock/reader-dock-row.tsx",
+          "type": "registry:file",
+          "target": "components/tabcn/reader-dock-row.tsx"
+        },
+        {
+          "path": "registry/designs/reader-dock/reader-dock-icons.tsx",
+          "type": "registry:file",
+          "target": "components/tabcn/reader-dock-icons.tsx"
+        }
+      ]
+    },
+    {
       "name": "mini-player",
       "type": "registry:item",
       "title": "Mini Player",

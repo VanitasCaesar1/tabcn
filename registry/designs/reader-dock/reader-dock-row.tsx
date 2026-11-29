@@ -1,0 +1,172 @@
+/**
+ * Reader Dock's now-playing row, the top of the card: round artwork, the title (its end fades
+ * into the bar), pause or play, a close cross and a hairline under them. Its content fades in
+ * after the card has mostly grown, and out first when it folds.
+ * Built on tabcn: https://github.com/VanitasCaesar1/tabcn
+ */
+import * as Haptics from 'expo-haptics';
+import { useId } from 'react';
+import { Image, StyleSheet, Text, View } from 'react-native';
+import Animated, { type SharedValue, useAnimatedStyle } from 'react-native-reanimated';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+import { PressableScale } from 'react-native-tabcn';
+import type { ReaderDockNowPlaying, ReaderDockTheme } from './reader-dock';
+import { ColorFade } from './reader-dock-color';
+import {
+  CARD_WIDTH,
+  ROW_ARTWORK,
+  ROW_ARTWORK_LEFT,
+  ROW_CLOSE_CENTER_FROM_END,
+  ROW_DIVIDER_INSET,
+  ROW_FADE,
+  ROW_HEIGHT,
+  ROW_PLAY_CENTER_FROM_END,
+  ROW_TITLE_LEFT,
+  ROW_TITLE_RIGHT,
+} from './reader-dock-geometry';
+import { CloseGlyph, PauseGlyph, PlayGlyph } from './reader-dock-icons';
+
+const HIT = 44;
+const CENTER_Y = 28;
+
+export function NowPlayingRow({
+  item,
+  theme,
+  content,
+  shown,
+  onToggle,
+  onClose,
+  fontFamily,
+  haptics,
+}: {
+  item: ReaderDockNowPlaying;
+  theme: ReaderDockTheme;
+  /** 0 to 1: how much of the row's content shows. */
+  content: SharedValue<number>;
+  /** False once the row is closed or folding away: it is not read and takes no touches. */
+  shown: boolean;
+  onToggle?: () => void;
+  onClose?: () => void;
+  fontFamily?: string;
+  haptics: boolean;
+}) {
+  const fade = useAnimatedStyle(() => ({ opacity: content.value }));
+  const hidden = shown
+    ? ({} as const)
+    : ({
+        'aria-hidden': true,
+        accessibilityElementsHidden: true,
+        importantForAccessibility: 'no-hide-descendants',
+      } as const);
+  const tick = haptics ? () => Haptics.selectionAsync() : undefined;
+  return (
+    <Animated.View
+      pointerEvents={shown ? 'box-none' : 'none'}
+      {...hidden}
+      style={[styles.row, fade]}
+    >
+      <Image
+        source={item.artwork}
+        accessibilityElementsHidden
+        importantForAccessibility="no"
+        style={styles.artwork}
+      />
+      <View pointerEvents="none" style={styles.window}>
+        <Text
+          numberOfLines={1}
+          ellipsizeMode="clip"
+          maxFontSizeMultiplier={1.2}
+          style={[styles.title, { fontFamily }]}
+        >
+          {item.title}
+        </Text>
+      </View>
+      <ColorFade color={theme.bar} style={styles.mask}>
+        {(color) => <Fader color={color} />}
+      </ColorFade>
+      <PressableScale
+        scale={0.9}
+        accessibilityLabel={item.playing ? 'Pause' : 'Play'}
+        onPress={onToggle}
+        onPressIn={tick}
+        style={[styles.button, { left: CARD_WIDTH - ROW_PLAY_CENTER_FROM_END - HIT / 2 }]}
+      >
+        <ColorFade color={theme.active}>
+          {(color) => (item.playing ? <PauseGlyph color={color} /> : <PlayGlyph color={color} />)}
+        </ColorFade>
+      </PressableScale>
+      <PressableScale
+        scale={0.9}
+        accessibilityLabel="Close player"
+        onPress={onClose}
+        onPressIn={tick}
+        style={[styles.button, { left: CARD_WIDTH - ROW_CLOSE_CENTER_FROM_END - HIT / 2 }]}
+      >
+        <ColorFade color={theme.active}>{(color) => <CloseGlyph color={color} />}</ColorFade>
+      </PressableScale>
+      <View pointerEvents="none" style={styles.divider} />
+    </Animated.View>
+  );
+}
+
+/** A gradient from clear to the bar's colour, laid over the title's last 25 pt. */
+function Fader({ color }: { color: string }) {
+  const id = `fade${useId().replace(/[^a-zA-Z0-9]/g, '')}${color.replace(/[^a-zA-Z0-9]/g, '')}`;
+  return (
+    <Svg width={ROW_FADE} height={ROW_HEIGHT}>
+      <Defs>
+        <LinearGradient id={id} x1="0" y1="0" x2="1" y2="0">
+          <Stop offset="0" stopColor={color} stopOpacity={0} />
+          <Stop offset="1" stopColor={color} stopOpacity={1} />
+        </LinearGradient>
+      </Defs>
+      <Rect width={ROW_FADE} height={ROW_HEIGHT} fill={`url(#${id})`} />
+    </Svg>
+  );
+}
+
+const styles = StyleSheet.create({
+  row: { position: 'absolute', top: 0, left: 0, width: CARD_WIDTH, height: ROW_HEIGHT + 1 },
+  artwork: {
+    position: 'absolute',
+    left: ROW_ARTWORK_LEFT,
+    top: CENTER_Y - ROW_ARTWORK / 2,
+    width: ROW_ARTWORK,
+    height: ROW_ARTWORK,
+    borderRadius: ROW_ARTWORK / 2,
+  },
+  window: {
+    position: 'absolute',
+    left: ROW_TITLE_LEFT,
+    width: ROW_TITLE_RIGHT - ROW_TITLE_LEFT,
+    top: 0,
+    height: CENTER_Y * 2,
+    justifyContent: 'center',
+    overflow: 'hidden',
+  },
+  title: { fontSize: 13, lineHeight: 18, fontWeight: '400', color: '#ffffff' },
+  mask: {
+    position: 'absolute',
+    left: ROW_TITLE_RIGHT - ROW_FADE,
+    top: 0,
+    width: ROW_FADE,
+    height: ROW_HEIGHT,
+    pointerEvents: 'none',
+  },
+  button: {
+    position: 'absolute',
+    top: CENTER_Y - HIT / 2,
+    width: HIT,
+    height: HIT,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  divider: {
+    position: 'absolute',
+    left: ROW_DIVIDER_INSET,
+    width: CARD_WIDTH - ROW_DIVIDER_INSET * 2,
+    top: ROW_HEIGHT,
+    height: 1,
+    backgroundColor: 'rgba(255, 255, 255, 0.13)',
+  },
+});

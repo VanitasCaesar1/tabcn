@@ -1608,3 +1608,133 @@ describe('track-dock', () => {
     expect(screen.getAllByRole('tab')).toHaveLength(3);
   });
 });
+
+// Reader Dock ----------------------------------------------------------------------------
+
+describe('reader-dock', () => {
+  interface Item {
+    id: string;
+    title: string;
+    artwork: number;
+    playing: boolean;
+  }
+  const mod = require('../../../../registry/designs/reader-dock/reader-dock') as {
+    ReaderDock: ComponentType<{
+      theme?: { bar: string; pill: string; active: string; idle: string };
+      nowPlaying?: Item;
+      showNowPlaying?: boolean;
+      onTogglePlayback?: () => void;
+      onClose?: () => void;
+      haptics?: boolean;
+    }>;
+    readerGreen: { bar: string; pill: string; active: string; idle: string };
+    readerPurple: { bar: string; pill: string; active: string; idle: string };
+  };
+  const { ReaderDock, readerGreen, readerPurple } = mod;
+  const item = (playing: boolean): Item => ({
+    id: 'a',
+    title: 'Can the harbour afford to put its lights out?',
+    artwork: 1,
+    playing,
+  });
+
+  const dock = (props: Record<string, unknown>, withFeed = false) => {
+    const { state, press } = makeState(3, 1, []);
+    return {
+      press,
+      element: (
+        <GestureHandlerRootView>
+          <TabBarProvider>
+            {withFeed ? <Feed /> : null}
+            <TabBarStateProvider value={state}>
+              <ReaderDock haptics={false} {...props} />
+            </TabBarStateProvider>
+          </TabBarProvider>
+        </GestureHandlerRootView>
+      ),
+    };
+  };
+
+  async function scrollFeed(y: number) {
+    await act(async () => {
+      await fireEvent.scroll(screen.getByTestId('feed'), {
+        nativeEvent: {
+          contentOffset: { x: 0, y },
+          contentSize: { width: 390, height: 2000 },
+          layoutMeasurement: { width: 390, height: 800 },
+        },
+      });
+    });
+  }
+
+  it('exports the two measured themes', () => {
+    expect(readerGreen.bar).toBe('#0e1400');
+    expect(readerPurple.bar).toBe('#12003c');
+  });
+
+  it('draws only the tabs without a now-playing item', async () => {
+    await render(dock({}).element);
+    expect(screen.getAllByRole('tab')).toHaveLength(3);
+    expect(screen.queryByRole('button', { name: 'Pause' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Close player' })).toBeNull();
+  });
+
+  it('keeps the row away until the page asks for it', async () => {
+    await render(dock({ nowPlaying: item(true) }).element);
+    expect(screen.getAllByRole('tab')).toHaveLength(3);
+    expect(screen.queryByRole('button', { name: 'Close player' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Pause' })).toBeNull();
+  });
+
+  it('shows the row with working pause, play and close buttons', async () => {
+    const onTogglePlayback = jest.fn();
+    const onClose = jest.fn();
+    const view = await render(
+      dock({ nowPlaying: item(true), showNowPlaying: true, onTogglePlayback, onClose }).element,
+    );
+    expect(screen.getAllByRole('tab')).toHaveLength(3);
+    await fireEvent.press(screen.getByRole('button', { name: 'Pause' }));
+    expect(onTogglePlayback).toHaveBeenCalledTimes(1);
+    await fireEvent.press(screen.getByRole('button', { name: 'Close player' }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+    await view.rerender(
+      dock({ nowPlaying: item(false), showNowPlaying: true, onTogglePlayback, onClose }).element,
+    );
+    expect(screen.getByRole('button', { name: 'Play' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Pause' })).toBeNull();
+  });
+
+  it('folds the row away when the page shows the playing episode again', async () => {
+    const view = await render(dock({ nowPlaying: item(true), showNowPlaying: true }).element);
+    expect(screen.getByRole('button', { name: 'Close player' })).toBeTruthy();
+    await view.rerender(dock({ nowPlaying: item(true), showNowPlaying: false }).element);
+    expect(screen.queryByRole('button', { name: 'Close player' })).toBeNull();
+  });
+
+  it('takes a new theme without remounting the tabs', async () => {
+    const view = await render(dock({ theme: readerGreen }).element);
+    await view.rerender(dock({ theme: readerPurple }).element);
+    expect(screen.getAllByRole('tab')).toHaveLength(3);
+  });
+
+  it('collapses on scroll while something plays: the pause button stands in for the tabs', async () => {
+    const onTogglePlayback = jest.fn();
+    const { element, press } = dock({ nowPlaying: item(true), onTogglePlayback }, true);
+    await render(element);
+    await scrollFeed(300);
+    expect(feedMinimized?.value).toBe(1);
+    expect(screen.queryAllByRole('tab')).toHaveLength(0);
+    const [first] = screen.getAllByRole('tab', { includeHiddenElements: true });
+    if (first) await fireEvent.press(first);
+    expect(press).not.toHaveBeenCalled();
+    expect(screen.getByRole('image', { name: /Now playing/ })).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Pause' }));
+    expect(onTogglePlayback).toHaveBeenCalledTimes(1);
+  });
+
+  it('stays full on scroll when nothing plays', async () => {
+    await render(dock({}, true).element);
+    await scrollFeed(300);
+    expect(screen.getAllByRole('tab')).toHaveLength(3);
+  });
+});
