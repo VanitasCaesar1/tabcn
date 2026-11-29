@@ -6,7 +6,8 @@
  *
  * - Compact. While something is playing and the page scrolls down, the capsule shrinks evenly
  *   from both sides to a round artwork and the accent capsule holding a pause (or play) button.
- *   Scrolling up brings the tabs back.
+ *   Scrolling up brings the tabs back, and so does tapping the artwork (its screen reader
+ *   label says so), as tapping a minimized bar does on iOS.
  * - Card. When the page shows a different episode than the one playing (`showNowPlaying`), the
  *   capsule grows up and out into a card with a now-playing row on top: artwork, the title with
  *   its end faded out, pause or play, close, and a hairline above the same tabs. Folding back is
@@ -38,7 +39,8 @@
  * Motion (crisp): collapse and expand follow the bar's minimize progress (`tabcnTiming`, 200 ms,
  * no overshoot). The card grows in about 0.18 s with a point of overshoot and folds in 0.12 s,
  * its row's content fading first. With "reduce motion" on, the states change with no travel.
- * Made for three tabs.
+ * Made for three tabs, as measured; two to four fit (the bar's width follows the count).
+ * Right to left, React Native mirrors every placement, so the dock mirrors with it.
  *
  * Built on tabcn: https://github.com/VanitasCaesar1/tabcn
  */
@@ -59,11 +61,13 @@ import { useThemeColors } from './reader-dock-color';
 import { CompactControls } from './reader-dock-compact';
 import {
   BAR_HEIGHT,
-  BAR_WIDTH,
+  barWidth,
   CARD_HEIGHT,
   CARD_WIDTH,
   COMPACT_PILL_LEFT,
   COMPACT_WIDTH,
+  MAX_TABS,
+  MIN_TABS,
   PILL_HEIGHT,
   pillLeftFor,
   RADIUS,
@@ -108,6 +112,11 @@ export interface ReaderDockNowPlaying {
   artwork: ImageSourcePropType;
   /** Shows the pause glyph while true, the play glyph while false. */
   playing: boolean;
+  /**
+   * How far through the item playback is, 0 to 1: drawn as an M3 circular progress ring around
+   * the artwork, as in the clip. Leave out for the artwork alone.
+   */
+  progress?: number;
 }
 
 export interface ReaderDockProps {
@@ -220,10 +229,14 @@ export function ReaderDock({
     },
   );
 
+  const restWidth = barWidth(tabs.length);
+  if (__DEV__ && (tabs.length < MIN_TABS || tabs.length > MAX_TABS)) {
+    console.warn(`ReaderDock is drawn for ${MIN_TABS} to ${MAX_TABS} tabs; it has ${tabs.length}.`);
+  }
   const body = useAnimatedStyle(() => {
     // The card may overshoot as it grows, but folding stops at the bar: it never gets shorter.
     const grown = Math.max(0, card.value);
-    const narrow = BAR_WIDTH - shut.value * (BAR_WIDTH - COMPACT_WIDTH);
+    const narrow = restWidth - shut.value * (restWidth - COMPACT_WIDTH);
     const width = narrow + grown * (CARD_WIDTH - narrow);
     return {
       width,
@@ -260,7 +273,9 @@ export function ReaderDock({
               artwork={item.artwork}
               title={item.title}
               playing={item.playing}
+              progress={item.progress}
               color={theme.active}
+              track={theme.pill}
               left={pillLeft}
               collapse={shut}
               pressed={pillPressed}

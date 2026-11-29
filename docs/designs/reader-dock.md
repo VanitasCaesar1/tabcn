@@ -63,6 +63,8 @@ The dock is built on Material 3 Expressive, the system the clip's app looks buil
 -   **The play button is a toggle.** While the player is paused, the compact capsule's corners square to `CornerMedium` (12 pt), as M3's toggle buttons do when their state changes; playing, it is round.
 -   **Colour roles.** The theme's four colours are M3 roles in a dark scheme: `bar` is the toolbar container (a surface container tinted with the episode's hue), `pill` the selected button's container (primary container, tone 30 in the clip), `active` its content (on primary container) and `idle` the other icons (on surface variant). The presets are the clip's two sampled episodes.
 
+-   **A playback ring.** What looked like a ring around the clip's artwork is an M3 circular progress indicator: a light indicator from the top, clockwise, a gap at each of its ends, then a track in the accent capsule's colour, and a dark gap before the picture (1.5 pt stroke, 1.5 pt gap). It draws when `nowPlaying.progress` is given; the clip's episode had just started, so its indicator is a short arc at the top.
+
 ## Decisions
 
 -   **The app owns playback and the page.** Props: `theme` (`bar`, `pill`, `active`, `idle`), `nowPlaying` (`id`, `title`, `artwork`, `playing`), `showNowPlaying`, `onTogglePlayback`, `onClose`, `fontFamily` and `haptics`. The dock plays no sound and knows no episode: it calls the handlers and draws what it is given. "Close" asks the app to clear `nowPlaying`; the card folds away with the last item still drawn.
@@ -91,7 +93,7 @@ A listening app's page of show notes in a pager of three episodes, each with its
 
 ## Honoured and not honoured
 
--   Every size, colour and duration above is used as measured, except: the compact gap between the artwork and the capsule comes to 3 pt (141 = 7.5 + 43 + 3 + 80 + 7.5), not the 5 pt read from the frame, because the 141 pt width and the 7.5 pt insets are what were measured; and the motion, which is M3's springs (with `motion="standard"`, within a few hundredths of a second and a fraction of a point of the clip).
+-   Every size, colour and duration above is used as measured, except: and the motion, which is M3's springs (with `motion="standard"`, within a few hundredths of a second and a fraction of a point of the clip).
 -   The icons are close to the clip's, not copies.
 
 ## Verification
@@ -99,3 +101,7 @@ A listening app's page of show notes in a pager of three episodes, each with its
 -   Tests in `designs.test.tsx`: the generic bar tests (a tab per route, presses through, works under a provider, re-renders on a tab change) and eight of its own: the themes' measured values; only tabs without a now-playing item; no row until the page asks for it; the row's pause, play and close buttons call the handlers; the row leaves when the page shows the playing episode; a new theme re-renders; a scroll with something playing collapses the bar, hides the tabs and leaves the pause button working; nothing playing leaves the bar full. The Jest stand-in for Reanimated finishes every animation at once and returns empty animated styles, so none of the motion is covered.
 -   iOS simulator (iPhone 17 Pro, iOS 26.5, Expo Go): the resting bar, the compact bar and the card were compared with the clip's frames at the same scale (1.791 px per pt) and match in size, position, insets, divider and colour; the glyphs were redrawn after that comparison (the outlined pause, the window "open in" icon, the six-tooth cog). The demo's steps (scroll down, scroll up, swipe to the second episode and back) were recorded for the README and the site.
 -   Not yet done: Android, the web, a device; the press morphs and reduce motion were not filmed; VoiceOver and TalkBack reading the buttons; a large text size (the title stops growing at 1.2x and is clipped at its window).
+
+## Review fixes
+
+A fresh-context review of the M3 rework found, and this version fixes: a pressed shape that stayed squared (or a state layer that stayed visible) when the active tab changed while a finger was down; a theme change in the middle of a crossfade snapping back before fading; a fixed 210 pt bar that two or four tabs didn't fit (its width now follows the count, with a development warning outside two to four); the compact glyph's opacity going below 0 during the expand's overshoot (Android draws that wrongly); no way back to the tabs for a screen reader user in the compact bar (the artwork is now a button that restores the bar); and the title's end fade not flipping right to left. The compact bar is also re-measured: 6.75 pt insets, a 42.5 pt ringed artwork and a 5 pt gap.

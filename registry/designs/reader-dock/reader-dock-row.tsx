@@ -7,7 +7,7 @@
 import * as Haptics from 'expo-haptics';
 import type { ReactNode } from 'react';
 import { useId } from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { I18nManager, StyleSheet, Text, View } from 'react-native';
 import Animated, {
   type SharedValue,
   useAnimatedStyle,
@@ -19,6 +19,7 @@ import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { PressableScale } from 'react-native-tabcn';
 import type { ReaderDockNowPlaying, ReaderDockTheme } from './reader-dock';
 import { ColorFade } from './reader-dock-color';
+import { RingedArtwork } from './reader-dock-compact';
 import {
   CARD_WIDTH,
   ROW_ARTWORK,
@@ -75,12 +76,19 @@ export function NowPlayingRow({
       {...hidden}
       style={[styles.row, fade]}
     >
-      <Image
-        source={item.artwork}
+      <View
         accessibilityElementsHidden
-        importantForAccessibility="no"
+        importantForAccessibility="no-hide-descendants"
         style={styles.artwork}
-      />
+      >
+        <RingedArtwork
+          artwork={item.artwork}
+          size={ROW_ARTWORK}
+          progress={item.progress}
+          indicator={theme.active}
+          track={theme.pill}
+        />
+      </View>
       <View pointerEvents="none" style={styles.window}>
         <Text
           numberOfLines={1}
@@ -183,7 +191,15 @@ function Fader({ color }: { color: string }) {
   return (
     <Svg width={ROW_FADE} height={ROW_HEIGHT}>
       <Defs>
-        <LinearGradient id={id} x1="0" y1="0" x2="1" y2="0">
+        {/* Right to left, React Native mirrors the mask's place (its `left` becomes `right`), so
+            the fade runs the other way: clear toward the title, solid at its end. */}
+        <LinearGradient
+          id={id}
+          x1={I18nManager.isRTL ? '1' : '0'}
+          y1="0"
+          x2={I18nManager.isRTL ? '0' : '1'}
+          y2="0"
+        >
           <Stop offset="0" stopColor={color} stopOpacity={0} />
           <Stop offset="1" stopColor={color} stopOpacity={1} />
         </LinearGradient>
@@ -202,7 +218,6 @@ const styles = StyleSheet.create({
     top: CENTER_Y - ROW_ARTWORK / 2,
     width: ROW_ARTWORK,
     height: ROW_ARTWORK,
-    borderRadius: ROW_ARTWORK / 2,
   },
   window: {
     position: 'absolute',

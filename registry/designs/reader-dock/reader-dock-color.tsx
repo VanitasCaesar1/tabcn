@@ -38,21 +38,23 @@ export function useThemeColors(theme: ReaderDockTheme, spring: WithSpringConfig)
   const to = useSharedValue(theme);
   const progress = useSharedValue(1);
   const last = useRef(theme);
-  useEffect(() => {
-    const before = last.current;
-    if (before.bar === theme.bar && before.pill === theme.pill) return;
-    last.current = theme;
-    from.value = before;
-    to.value = theme;
-    progress.value = 0;
-    progress.value = withSpring(1, spring);
-  }, [theme, from, to, progress, spring]);
   const bar = useDerivedValue(() =>
     interpolateColor(progress.value, [0, 1], [from.value.bar, to.value.bar]),
   );
   const pill = useDerivedValue(() =>
     interpolateColor(progress.value, [0, 1], [from.value.pill, to.value.pill]),
   );
+  useEffect(() => {
+    const before = last.current;
+    if (before.bar === theme.bar && before.pill === theme.pill) return;
+    last.current = theme;
+    // Start from where the colours are now, so a change in the middle of a crossfade doesn't
+    // snap back to the theme it was heading for.
+    from.value = { ...before, bar: bar.value, pill: pill.value };
+    to.value = theme;
+    progress.value = 0;
+    progress.value = withSpring(1, spring);
+  }, [theme, from, to, progress, spring, bar, pill]);
   return { bar, pill };
 }
 

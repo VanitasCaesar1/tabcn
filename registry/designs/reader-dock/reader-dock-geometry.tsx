@@ -4,7 +4,6 @@
  * and the compact pill are centred in it and sit on its bottom edge.
  * Built on tabcn: https://github.com/VanitasCaesar1/tabcn
  */
-export const BAR_WIDTH = 210;
 export const BAR_HEIGHT = 57.5;
 export const COMPACT_WIDTH = 141;
 export const CARD_WIDTH = 300;
@@ -14,14 +13,36 @@ export const RADIUS = BAR_HEIGHT / 2;
 
 /** Distance between tab icon centres. */
 export const TAB_PITCH = 71;
+/** From the bar's end to the centre of its outer tab. */
+const TAB_END = 34;
+/** The fewest and most tabs the bar is drawn for: four still fit inside the card. */
+export const MIN_TABS = 2;
+export const MAX_TABS = 4;
+
+/** The resting bar's width for `count` tabs: 210 pt for three, as measured. */
+export function barWidth(count: number) {
+  const n = Math.min(Math.max(count, MIN_TABS), MAX_TABS);
+  return TAB_END * 2 + (n - 1) * TAB_PITCH;
+}
 export const PILL_WIDTH = 80;
 export const PILL_HEIGHT = 43;
 /** The active capsule's inset from the bar's top and bottom. */
 export const PILL_INSET = (BAR_HEIGHT - PILL_HEIGHT) / 2;
-/** Where the accent pill's left edge is when the bar is compact (7.5 pt from the pill's end). */
-export const COMPACT_PILL_LEFT = (CARD_WIDTH + COMPACT_WIDTH) / 2 - 7.5 - PILL_WIDTH;
-export const COMPACT_ARTWORK = 43;
-export const COMPACT_ARTWORK_LEFT = (CARD_WIDTH - COMPACT_WIDTH) / 2 + 7.5;
+/**
+ * The compact bar, measured: 6.75 pt, the artwork (42.5 pt with its progress ring), 5 pt, the
+ * accent capsule (80 pt), 6.75 pt. 141 pt in all.
+ */
+const COMPACT_INSET = 6.75;
+export const COMPACT_ARTWORK = 42.5;
+export const COMPACT_PILL_LEFT = (CARD_WIDTH + COMPACT_WIDTH) / 2 - COMPACT_INSET - PILL_WIDTH;
+export const COMPACT_ARTWORK_LEFT = (CARD_WIDTH - COMPACT_WIDTH) / 2 + COMPACT_INSET;
+
+/**
+ * The playback ring around the artwork (an M3 circular progress indicator): its stroke, and the
+ * dark gap between it and the picture.
+ */
+export const RING_STROKE = 1.5;
+export const RING_GAP = 1.5;
 
 /** The now-playing row on top of the card. */
 export const ROW_HEIGHT = 53;
@@ -49,8 +70,9 @@ export function tabCenter(index: number, count: number) {
  * than half the capsule.
  */
 export function pillLeftFor(index: number, count: number) {
-  const barLeft = (CARD_WIDTH - BAR_WIDTH) / 2;
+  const width = barWidth(count);
+  const barLeft = (CARD_WIDTH - width) / 2;
   const min = barLeft + PILL_INSET;
-  const max = barLeft + BAR_WIDTH - PILL_INSET - PILL_WIDTH;
+  const max = barLeft + width - PILL_INSET - PILL_WIDTH;
   return Math.min(Math.max(tabCenter(index, count) - PILL_WIDTH / 2, min), max);
 }

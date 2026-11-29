@@ -5,16 +5,20 @@
  * Built on tabcn: https://github.com/VanitasCaesar1/tabcn
  */
 import * as Haptics from 'expo-haptics';
-import { Image, type ImageSourcePropType, StyleSheet } from 'react-native';
+import { Image, type ImageSourcePropType, StyleSheet, View } from 'react-native';
 import Animated, { type SharedValue, useAnimatedStyle } from 'react-native-reanimated';
-import { PressableScale } from 'react-native-tabcn';
+import Svg, { Circle } from 'react-native-svg';
+import { PressableScale, useRestoreTabBar } from 'react-native-tabcn';
 import { ColorFade } from './reader-dock-color';
 import {
+  BAR_HEIGHT,
   COMPACT_ARTWORK,
   COMPACT_ARTWORK_LEFT,
   PILL_HEIGHT,
   PILL_INSET,
   PILL_WIDTH,
+  RING_GAP,
+  RING_STROKE,
 } from './reader-dock-geometry';
 import { PauseGlyph, PlayGlyph } from './reader-dock-icons';
 
@@ -22,7 +26,9 @@ export function CompactControls({
   artwork,
   title,
   playing,
+  progress,
   color,
+  track,
   left,
   collapse,
   pressed,
@@ -33,8 +39,12 @@ export function CompactControls({
   artwork: ImageSourcePropType;
   title: string;
   playing: boolean;
-  /** The glyph's colour (the theme's active-icon colour). */
+  /** How far through the item playback is, 0 to 1, for the ring around the artwork. */
+  progress?: number;
+  /** The glyph's colour and the ring's indicator (the theme's active-icon colour). */
   color: string;
+  /** The ring's track (the theme's accent capsule colour). */
+  track: string;
   /** The capsule's left edge, from the stage's left, as it moves. */
   left: SharedValue<number>;
   collapse: SharedValue<number>;
@@ -49,7 +59,12 @@ export function CompactControls({
     return { opacity: shown, transform: [{ scale: 0.6 + 0.4 * shown }] };
   });
   const place = useAnimatedStyle(() => ({ left: left.value }));
-  const glyph = useAnimatedStyle(() => ({ opacity: Math.min(1, collapse.value * 8) }));
+  // Clamped at 0: the expand's overshoot takes `collapse` below 0, and Android draws a negative
+  // opacity wrongly.
+  const glyph = useAnimatedStyle(() => ({
+    opacity: Math.min(1, Math.max(0, collapse.value * 8)),
+  }));
+  const restore = useRestoreTabBar();
   const hidden = compact
     ? ({} as const)
     : ({
@@ -59,15 +74,26 @@ export function CompactControls({
       } as const);
   return (
     <>
-      <Animated.View
-        pointerEvents="none"
-        {...hidden}
-        accessible={compact}
-        role="img"
-        aria-label={`Now playing: ${title}`}
-        style={[styles.art, art]}
-      >
-        <Image source={artwork} style={styles.image} />
+      <Animated.View pointerEvents={compact ? 'box-none' : 'none'} style={[styles.art, art]}>
+        {/* Tapping the artwork brings the tabs back, as tapping a minimized bar does on iOS; it
+            is also how a screen reader user, who may not scroll, reaches the tabs again. */}
+        <PressableScale
+          {...hidden}
+          scale={1}
+          role="button"
+          accessibilityLabel={`Now playing: ${title}`}
+          accessibilityHint="Shows the tabs"
+          onPress={restore}
+          style={styles.fill}
+        >
+          <RingedArtwork
+            artwork={artwork}
+            size={COMPACT_ARTWORK}
+            progress={progress}
+            indicator={color}
+            track={track}
+          />
+        </PressableScale>
       </Animated.View>
       <Animated.View pointerEvents={compact ? 'box-none' : 'none'} style={[styles.pill, place]}>
         <PressableScale
@@ -97,17 +123,77 @@ export function CompactControls({
   );
 }
 
+/**
+ * The artwork inside an M3 circular progress indicator: the indicator from the top, clockwise, a
+ * gap of a stroke's width at each of its ends, then the track. Without `progress` it is the
+ * artwork alone, as big as the ring would be.
+ */
+export function RingedArtwork({
+  artwork,
+  size,
+  progress,
+  indicator,
+  track,
+}: {
+  artwork: ImageSourcePropType;
+  size: number;
+  progress?: number;
+  indicator: string;
+  track: string;
+}) {
+  if (progress == null) {
+    return <Image source={artwork} style={{ width: size, height: size, borderRadius: size / 2 }} />;
+  }
+  const p = Math.min(1, Math.max(0, progress));
+  const r = (size - RING_STROKE) / 2;
+  const c = 2 * Math.PI * r;
+  const gap = RING_STROKE * 2;
+  const done = p * c;
+  const rest = Math.max(0, c - done - gap * 2);
+  const inner = size - (RING_STROKE + RING_GAP) * 2;
+  const centre = size / 2;
+  return (
+    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
+      <Svg width={size} height={size} style={StyleSheet.absoluteFill}>
+        {rest > 0 ? (
+          <Circle
+            cx={centre}
+            cy={centre}
+            r={r}
+            stroke={track}
+            strokeWidth={RING_STROKE}
+            strokeLinecap="round"
+            fill="none"
+            strokeDasharray={`${rest} ${c}`}
+            strokeDashoffset={-(done + gap)}
+            transform={`rotate(-90 ${centre} ${centre})`}
+          />
+        ) : null}
+        <Circle
+          cx={centre}
+          cy={centre}
+          r={r}
+          stroke={indicator}
+          strokeWidth={RING_STROKE}
+          strokeLinecap="round"
+          fill="none"
+          strokeDasharray={`${done} ${c}`}
+          transform={`rotate(-90 ${centre} ${centre})`}
+        />
+      </Svg>
+      <Image source={artwork} style={{ width: inner, height: inner, borderRadius: inner / 2 }} />
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   art: {
     position: 'absolute',
-    bottom: PILL_INSET,
+    bottom: (BAR_HEIGHT - COMPACT_ARTWORK) / 2,
     left: COMPACT_ARTWORK_LEFT,
     width: COMPACT_ARTWORK,
     height: COMPACT_ARTWORK,
-    borderRadius: COMPACT_ARTWORK / 2,
-    overflow: 'hidden',
   },
-  image: { width: '100%', height: '100%' },
   pill: { position: 'absolute', bottom: PILL_INSET, width: PILL_WIDTH, height: PILL_HEIGHT },
   fill: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   glyph: { alignItems: 'center', justifyContent: 'center' },

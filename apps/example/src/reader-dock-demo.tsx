@@ -11,7 +11,7 @@ import {
   type ReaderDockTheme,
 } from '@registry/reader-dock/reader-dock';
 import { useBottomTabBarHeight } from 'expo-router/js-tabs';
-import { useSyncExternalStore } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
 import {
   type NativeScrollEvent,
   type NativeSyntheticEvent,
@@ -111,9 +111,11 @@ interface State {
   /** The episode that plays, or null once the player is closed. */
   playing: number | null;
   isPlaying: boolean;
+  /** How far through the playing episode, 0 to 1 (a ten-minute episode, for the demo). */
+  progress: number;
 }
 
-let state: State = { page: 0, playing: 0, isPlaying: true };
+let state: State = { page: 0, playing: 0, isPlaying: true, progress: 0.04 };
 const listeners = new Set<() => void>();
 const set = (next: Partial<State>) => {
   state = { ...state, ...next };
@@ -127,7 +129,13 @@ const useDemoState = () => useSyncExternalStore(subscribe, () => state);
 
 /** The dock: the theme follows the page, and the row shows while another episode plays. */
 export function ReaderDockDemo() {
-  const { page, playing, isPlaying } = useDemoState();
+  const { page, playing, isPlaying, progress } = useDemoState();
+  // A second of playback every second, while it plays.
+  useEffect(() => {
+    if (!isPlaying || playing == null) return;
+    const tick = setInterval(() => set({ progress: Math.min(1, state.progress + 1 / 600) }), 1000);
+    return () => clearInterval(tick);
+  }, [isPlaying, playing]);
   const episode = EPISODES[page] as Episode;
   const current = playing == null ? undefined : (EPISODES[playing] as Episode);
   const nowPlaying: ReaderDockNowPlaying | undefined = current && {
@@ -135,6 +143,7 @@ export function ReaderDockDemo() {
     title: current.title,
     artwork: current.artwork,
     playing: isPlaying,
+    progress,
   };
   return (
     <ReaderDock

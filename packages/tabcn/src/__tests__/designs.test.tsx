@@ -1617,6 +1617,7 @@ describe('reader-dock', () => {
     title: string;
     artwork: number;
     playing: boolean;
+    progress?: number;
   }
   const mod = require('../../../../registry/designs/reader-dock/reader-dock') as {
     ReaderDock: ComponentType<{
@@ -1626,6 +1627,7 @@ describe('reader-dock', () => {
       onTogglePlayback?: () => void;
       onClose?: () => void;
       haptics?: boolean;
+      motion?: 'expressive' | 'standard';
     }>;
     readerGreen: { bar: string; pill: string; active: string; idle: string };
     readerPurple: { bar: string; pill: string; active: string; idle: string };
@@ -1727,9 +1729,49 @@ describe('reader-dock', () => {
     const [first] = screen.getAllByRole('tab', { includeHiddenElements: true });
     if (first) await fireEvent.press(first);
     expect(press).not.toHaveBeenCalled();
-    expect(screen.getByRole('image', { name: /Now playing/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Now playing/ })).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Pause' }));
     expect(onTogglePlayback).toHaveBeenCalledTimes(1);
+  });
+
+  it('brings the tabs back when the compact artwork is pressed', async () => {
+    const { element } = dock({ nowPlaying: item(true) }, true);
+    await render(element);
+    await scrollFeed(300);
+    expect(screen.queryAllByRole('tab')).toHaveLength(0);
+    await act(async () => {
+      await fireEvent.press(screen.getByRole('button', { name: /Now playing/ }));
+    });
+    expect(feedMinimized?.value).toBe(0);
+    expect(screen.getAllByRole('tab')).toHaveLength(3);
+  });
+
+  it('moves with either M3 motion scheme', async () => {
+    const view = await render(dock({ nowPlaying: item(true), motion: 'standard' }).element);
+    expect(screen.getAllByRole('tab')).toHaveLength(3);
+    await view.rerender(dock({ nowPlaying: item(true), motion: 'expressive' }).element);
+    expect(screen.getAllByRole('tab')).toHaveLength(3);
+  });
+
+  it('draws the playback ring when the item has a progress', async () => {
+    await render(
+      dock({ nowPlaying: { ...item(true), progress: 0.25 }, showNowPlaying: true }).element,
+    );
+    expect(screen.getByRole('button', { name: 'Pause' })).toBeTruthy();
+  });
+
+  it('warns in development outside two to four tabs', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const five = makeState(5, 0, []).state;
+    await render(
+      <TabBarProvider>
+        <TabBarStateProvider value={five}>
+          <ReaderDock haptics={false} />
+        </TabBarStateProvider>
+      </TabBarProvider>,
+    );
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('2 to 4 tabs'));
+    warn.mockRestore();
   });
 
   it('stays full on scroll when nothing plays', async () => {

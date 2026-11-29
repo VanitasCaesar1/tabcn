@@ -113,12 +113,20 @@ function Tab({
   const layer = useSharedValue(0);
   const corner = useSharedValue(LAYER_HEIGHT / 2);
   const press = (down: boolean) => {
-    if (focused) {
-      pillPressed.value = down ? 1 : 0;
+    if (down) {
+      // The active tab's pressed shape is the accent capsule; the others show a state layer.
+      if (focused) pillPressed.value = 1;
+      else {
+        layer.value = withSpring(1, motion.effectsFast);
+        corner.value = withSpring(CORNER.small, motion.spatialFast);
+      }
       return;
     }
-    layer.value = withSpring(down ? 1 : 0, motion.effectsFast);
-    corner.value = withSpring(down ? CORNER.small : LAYER_HEIGHT / 2, motion.spatialFast);
+    // Release both, whatever this tab was when the finger came down: the tab can become (or stop
+    // being) the active one while it is held.
+    pillPressed.value = 0;
+    layer.value = withSpring(0, motion.effectsFast);
+    corner.value = withSpring(LAYER_HEIGHT / 2, motion.spatialFast);
   };
   const layerStyle = useAnimatedStyle(() => ({
     opacity: layer.value * PRESSED_LAYER,
