@@ -1,0 +1,5465 @@
+{
+  "count": 910,
+  "icons": [
+    {
+      "id": "a-large-small",
+      "componentName": "ALargeSmall",
+      "name": "A large small",
+      "category": "Editor"
+    },
+    {
+      "id": "accessibility",
+      "componentName": "Accessibility",
+      "name": "Accessibility",
+      "category": "Health"
+    },
+    {
+      "id": "activity",
+      "componentName": "Activity",
+      "name": "Activity",
+      "category": "Data & charts"
+    },
+    {
+      "id": "air-vent",
+      "componentName": "AirVent",
+      "name": "Air vent",
+      "category": "Home & lifestyle"
+    },
+    {
+      "id": "airplay",
+      "componentName": "Airplay",
+      "name": "AirPlay",
+      "category": "Media"
+    },
+    {
+      "id": "alarm-clock",
+      "componentName": "AlarmClock",
+      "name": "Alarm clock",
+      "category": "Time & dates"
+    },
+    {
+      "id": "alarm-clock-check",
+      "componentName": "AlarmClockCheck",
+      "name": "Alarm clock check",
+      "category": "Time & dates"
+    },
+    {
+      "id": "alarm-clock-minus",
+      "componentName": "AlarmClockMinus",
+      "name": "Alarm clock minus",
+      "category": "Time & dates"
+    },
+    {
+      "id": "alarm-clock-off",
+      "componentName": "AlarmClockOff",
+      "name": "Alarm clock off",
+      "category": "Time & dates"
+    },
+    {
+      "id": "alarm-clock-plus",
+      "componentName": "AlarmClockPlus",
+      "name": "Alarm clock plus",
+      "category": "Time & dates"
+    },
+    {
+      "id": "alarm-smoke",
+      "componentName": "AlarmSmoke",
+      "name": "Alarm smoke",
+      "category": "Security"
+    },
+    {
+      "id": "album",
+      "componentName": "Album",
+      "name": "Album",
+      "category": "Media"
+    },
+    {
+      "id": "alert-circle",
+      "componentName": "AlertCircle",
+      "name": "Alert circle",
+      "category": "Time & dates"
+    },
+    {
+      "id": "alert-triangle",
+      "componentName": "AlertTriangle",
+      "name": "Alert triangle",
+      "category": "Time & dates"
+    },
+    {
+      "id": "align-center",
+      "componentName": "AlignCenter",
+      "name": "Align center",
+      "category": "Editor"
+    },
+    {
+      "id": "align-justify",
+      "componentName": "AlignJustify",
+      "name": "Align justify",
+      "category": "Editor"
+    },
+    {
+      "id": "align-left",
+      "componentName": "AlignLeft",
+      "name": "Align left",
+      "category": "Editor"
+    },
+    {
+      "id": "align-right",
+      "componentName": "AlignRight",
+      "name": "Align right",
+      "category": "Editor"
+    },
+    {
+      "id": "ambulance",
+      "componentName": "Ambulance",
+      "name": "Ambulance",
+      "category": "Health"
+    },
+    {
+      "id": "angry",
+      "componentName": "Angry",
+      "name": "Angry",
+      "category": "Communication"
+    },
+    {
+      "id": "annoyed",
+      "componentName": "Annoyed",
+      "name": "Annoyed",
+      "category": "Users"
+    },
+    {
+      "id": "aperture",
+      "componentName": "Aperture",
+      "name": "Aperture",
+      "category": "Media"
+    },
+    {
+      "id": "app-window",
+      "componentName": "AppWindow",
+      "name": "App window",
+      "category": "Interface"
+    },
+    {
+      "id": "apple",
+      "componentName": "Apple",
+      "name": "Apple",
+      "category": "Food & drink"
+    },
+    {
+      "id": "archive",
+      "componentName": "Archive",
+      "name": "Archive",
+      "category": "Files"
+    },
+    {
+      "id": "archive-restore",
+      "componentName": "ArchiveRestore",
+      "name": "Archive restore",
+      "category": "Files"
+    },
+    {
+      "id": "archive-x",
+      "componentName": "ArchiveX",
+      "name": "Archive x",
+      "category": "Files"
+    },
+    {
+      "id": "area-chart",
+      "componentName": "AreaChart",
+      "name": "Area chart",
+      "category": "Data & charts"
+    },
+    {
+      "id": "armchair",
+      "componentName": "Armchair",
+      "name": "Armchair",
+      "category": "Home & lifestyle"
+    },
+    {
+      "id": "arrow-down",
+      "componentName": "ArrowDown",
+      "name": "Arrow down",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "arrow-down-left",
+      "componentName": "ArrowDownLeft",
+      "name": "Arrow down left",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "arrow-down-right",
+      "componentName": "ArrowDownRight",
+      "name": "Arrow down right",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "arrow-down-to-line",
+      "componentName": "ArrowDownToLine",
+      "name": "Arrow down to line",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "arrow-left",
+      "componentName": "ArrowLeft",
+      "name": "Arrow left",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "arrow-left-right",
+      "componentName": "ArrowLeftRight",
+      "name": "Arrow left right",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "arrow-left-to-line",
+      "componentName": "ArrowLeftToLine",
+      "name": "Arrow left to line",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "arrow-right",
+      "componentName": "ArrowRight",
+      "name": "Arrow right",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "arrow-right-from-line",
+      "componentName": "ArrowRightFromLine",
+      "name": "Arrow right from line",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "arrow-up",
+      "componentName": "ArrowUp",
+      "name": "Arrow up",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "arrow-up-down",
+      "componentName": "ArrowUpDown",
+      "name": "Arrow up down",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "arrow-up-from-line",
+      "componentName": "ArrowUpFromLine",
+      "name": "Arrow up from line",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "arrow-up-left",
+      "componentName": "ArrowUpLeft",
+      "name": "Arrow up left",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "arrow-up-right",
+      "componentName": "ArrowUpRight",
+      "name": "Arrow up right",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "asterisk",
+      "componentName": "Asterisk",
+      "name": "Asterisk",
+      "category": "Interface"
+    },
+    {
+      "id": "at-sign",
+      "componentName": "AtSign",
+      "name": "At sign",
+      "category": "Communication"
+    },
+    {
+      "id": "atom",
+      "componentName": "Atom",
+      "name": "Atom",
+      "category": "Science"
+    },
+    {
+      "id": "audio-lines",
+      "componentName": "AudioLines",
+      "name": "Audio lines",
+      "category": "Media"
+    },
+    {
+      "id": "audio-waveform",
+      "componentName": "AudioWaveform",
+      "name": "Audio waveform",
+      "category": "Media"
+    },
+    {
+      "id": "award",
+      "componentName": "Award",
+      "name": "Award",
+      "category": "Communication"
+    },
+    {
+      "id": "axe",
+      "componentName": "Axe",
+      "name": "Axe",
+      "category": "Tools"
+    },
+    {
+      "id": "baby",
+      "componentName": "Baby",
+      "name": "Baby",
+      "category": "Users"
+    },
+    {
+      "id": "badge",
+      "componentName": "Badge",
+      "name": "Badge",
+      "category": "Users"
+    },
+    {
+      "id": "badge-alert",
+      "componentName": "BadgeAlert",
+      "name": "Badge alert",
+      "category": "Time & dates"
+    },
+    {
+      "id": "badge-check",
+      "componentName": "BadgeCheck",
+      "name": "Badge check",
+      "category": "Time & dates"
+    },
+    {
+      "id": "badge-dollar",
+      "componentName": "BadgeDollar",
+      "name": "Badge dollar",
+      "category": "Commerce"
+    },
+    {
+      "id": "badge-euro",
+      "componentName": "BadgeEuro",
+      "name": "Badge euro",
+      "category": "Commerce"
+    },
+    {
+      "id": "badge-help",
+      "componentName": "BadgeHelp",
+      "name": "Badge help",
+      "category": "Time & dates"
+    },
+    {
+      "id": "badge-indian-rupee",
+      "componentName": "BadgeIndianRupee",
+      "name": "Badge Indian rupee",
+      "category": "Commerce"
+    },
+    {
+      "id": "badge-info",
+      "componentName": "BadgeInfo",
+      "name": "Badge info",
+      "category": "Time & dates"
+    },
+    {
+      "id": "badge-japanese-yen",
+      "componentName": "BadgeJapaneseYen",
+      "name": "Badge Japanese yen",
+      "category": "Commerce"
+    },
+    {
+      "id": "badge-minus",
+      "componentName": "BadgeMinus",
+      "name": "Badge minus",
+      "category": "Time & dates"
+    },
+    {
+      "id": "badge-percent",
+      "componentName": "BadgePercent",
+      "name": "Badge percent",
+      "category": "Commerce"
+    },
+    {
+      "id": "badge-plus",
+      "componentName": "BadgePlus",
+      "name": "Badge plus",
+      "category": "Time & dates"
+    },
+    {
+      "id": "badge-pound-sterling",
+      "componentName": "BadgePoundSterling",
+      "name": "Badge pound sterling",
+      "category": "Commerce"
+    },
+    {
+      "id": "badge-x",
+      "componentName": "BadgeX",
+      "name": "Badge x",
+      "category": "Time & dates"
+    },
+    {
+      "id": "baggage-claim",
+      "componentName": "BaggageClaim",
+      "name": "Baggage claim",
+      "category": "Home & lifestyle"
+    },
+    {
+      "id": "ban",
+      "componentName": "Ban",
+      "name": "Ban",
+      "category": "Security"
+    },
+    {
+      "id": "banana",
+      "componentName": "Banana",
+      "name": "Banana",
+      "category": "Food & drink"
+    },
+    {
+      "id": "bandage",
+      "componentName": "Bandage",
+      "name": "Bandage",
+      "category": "Health"
+    },
+    {
+      "id": "banknote",
+      "componentName": "Banknote",
+      "name": "Banknote",
+      "category": "Commerce"
+    },
+    {
+      "id": "bar-chart",
+      "componentName": "BarChart",
+      "name": "Bar chart",
+      "category": "Data & charts"
+    },
+    {
+      "id": "bar-chart-horizontal",
+      "componentName": "BarChartHorizontal",
+      "name": "Bar chart horizontal",
+      "category": "Data & charts"
+    },
+    {
+      "id": "barcode",
+      "componentName": "Barcode",
+      "name": "Barcode",
+      "category": "Commerce"
+    },
+    {
+      "id": "baseline",
+      "componentName": "Baseline",
+      "name": "Baseline",
+      "category": "Editor"
+    },
+    {
+      "id": "basketball",
+      "componentName": "Basketball",
+      "name": "Basketball",
+      "category": "Sports & games"
+    },
+    {
+      "id": "bath",
+      "componentName": "Bath",
+      "name": "Bath",
+      "category": "Home & lifestyle"
+    },
+    {
+      "id": "battery",
+      "componentName": "Battery",
+      "name": "Battery",
+      "category": "Devices"
+    },
+    {
+      "id": "battery-charging",
+      "componentName": "BatteryCharging",
+      "name": "Battery charging",
+      "category": "Devices"
+    },
+    {
+      "id": "battery-full",
+      "componentName": "BatteryFull",
+      "name": "Battery full",
+      "category": "Devices"
+    },
+    {
+      "id": "battery-low",
+      "componentName": "BatteryLow",
+      "name": "Battery low",
+      "category": "Devices"
+    },
+    {
+      "id": "battery-medium",
+      "componentName": "BatteryMedium",
+      "name": "Battery medium",
+      "category": "Devices"
+    },
+    {
+      "id": "battery-plus",
+      "componentName": "BatteryPlus",
+      "name": "Battery plus",
+      "category": "Interface"
+    },
+    {
+      "id": "battery-warning",
+      "componentName": "BatteryWarning",
+      "name": "Battery warning",
+      "category": "Devices"
+    },
+    {
+      "id": "beaker",
+      "componentName": "Beaker",
+      "name": "Beaker",
+      "category": "Science"
+    },
+    {
+      "id": "bed-double",
+      "componentName": "BedDouble",
+      "name": "Bed double",
+      "category": "Home & lifestyle"
+    },
+    {
+      "id": "bed-single",
+      "componentName": "BedSingle",
+      "name": "Bed single",
+      "category": "Home & lifestyle"
+    },
+    {
+      "id": "beer",
+      "componentName": "Beer",
+      "name": "Beer",
+      "category": "Food & drink"
+    },
+    {
+      "id": "bell-dot",
+      "componentName": "BellDot",
+      "name": "Bell dot",
+      "category": "Communication"
+    },
+    {
+      "id": "bell-electric",
+      "componentName": "BellElectric",
+      "name": "Bell electric",
+      "category": "Interface"
+    },
+    {
+      "id": "bell-minus",
+      "componentName": "BellMinus",
+      "name": "Bell minus",
+      "category": "Communication"
+    },
+    {
+      "id": "bell-plus",
+      "componentName": "BellPlus",
+      "name": "Bell plus",
+      "category": "Communication"
+    },
+    {
+      "id": "bike",
+      "componentName": "Bike",
+      "name": "Bike",
+      "category": "Travel"
+    },
+    {
+      "id": "binary",
+      "componentName": "Binary",
+      "name": "Binary",
+      "category": "Development"
+    },
+    {
+      "id": "binoculars",
+      "componentName": "Binoculars",
+      "name": "Binoculars",
+      "category": "Travel"
+    },
+    {
+      "id": "biohazard",
+      "componentName": "Biohazard",
+      "name": "Biohazard",
+      "category": "Science"
+    },
+    {
+      "id": "bird",
+      "componentName": "Bird",
+      "name": "Bird",
+      "category": "Nature"
+    },
+    {
+      "id": "bitcoin",
+      "componentName": "Bitcoin",
+      "name": "Bitcoin",
+      "category": "Commerce"
+    },
+    {
+      "id": "blend",
+      "componentName": "Blend",
+      "name": "Blend",
+      "category": "Editor"
+    },
+    {
+      "id": "blinds",
+      "componentName": "Blinds",
+      "name": "Blinds",
+      "category": "Home & lifestyle"
+    },
+    {
+      "id": "blocks",
+      "componentName": "Blocks",
+      "name": "Blocks",
+      "category": "Development"
+    },
+    {
+      "id": "bluetooth",
+      "componentName": "Bluetooth",
+      "name": "Bluetooth",
+      "category": "Devices"
+    },
+    {
+      "id": "bluetooth-off",
+      "componentName": "BluetoothOff",
+      "name": "Bluetooth off",
+      "category": "Communication"
+    },
+    {
+      "id": "bluetooth-searching",
+      "componentName": "BluetoothSearching",
+      "name": "Bluetooth searching",
+      "category": "Communication"
+    },
+    {
+      "id": "bold",
+      "componentName": "Bold",
+      "name": "Bold",
+      "category": "Editor"
+    },
+    {
+      "id": "book-check",
+      "componentName": "BookCheck",
+      "name": "Book check",
+      "category": "Files"
+    },
+    {
+      "id": "book-marked",
+      "componentName": "BookMarked",
+      "name": "Book marked",
+      "category": "Files"
+    },
+    {
+      "id": "book-open",
+      "componentName": "BookOpen",
+      "name": "Book open",
+      "category": "Files"
+    },
+    {
+      "id": "book-plus",
+      "componentName": "BookPlus",
+      "name": "Book plus",
+      "category": "Files"
+    },
+    {
+      "id": "boom-box",
+      "componentName": "BoomBox",
+      "name": "Boom box",
+      "category": "Media"
+    },
+    {
+      "id": "bot-message-square",
+      "componentName": "BotMessageSquare",
+      "name": "Bot message square",
+      "category": "Communication"
+    },
+    {
+      "id": "box",
+      "componentName": "Box",
+      "name": "Box",
+      "category": "Commerce"
+    },
+    {
+      "id": "boxes",
+      "componentName": "Boxes",
+      "name": "Boxes",
+      "category": "Commerce"
+    },
+    {
+      "id": "braces",
+      "componentName": "Braces",
+      "name": "Braces",
+      "category": "Development"
+    },
+    {
+      "id": "brackets",
+      "componentName": "Brackets",
+      "name": "Brackets",
+      "category": "Development"
+    },
+    {
+      "id": "brain",
+      "componentName": "Brain",
+      "name": "Brain",
+      "category": "Health"
+    },
+    {
+      "id": "brain-circuit",
+      "componentName": "BrainCircuit",
+      "name": "Brain circuit",
+      "category": "Science"
+    },
+    {
+      "id": "brain-cog",
+      "componentName": "BrainCog",
+      "name": "Brain cog",
+      "category": "Science"
+    },
+    {
+      "id": "brick-wall",
+      "componentName": "BrickWall",
+      "name": "Brick wall",
+      "category": "Security"
+    },
+    {
+      "id": "briefcase-business",
+      "componentName": "BriefcaseBusiness",
+      "name": "Briefcase business",
+      "category": "Commerce"
+    },
+    {
+      "id": "briefcase-medical",
+      "componentName": "BriefcaseMedical",
+      "name": "Briefcase medical",
+      "category": "Health"
+    },
+    {
+      "id": "bring-to-front",
+      "componentName": "BringToFront",
+      "name": "Bring to front",
+      "category": "Design"
+    },
+    {
+      "id": "brush",
+      "componentName": "Brush",
+      "name": "Brush",
+      "category": "Editor"
+    },
+    {
+      "id": "bug-off",
+      "componentName": "BugOff",
+      "name": "Bug off",
+      "category": "Development"
+    },
+    {
+      "id": "bug-play",
+      "componentName": "BugPlay",
+      "name": "Bug play",
+      "category": "Development"
+    },
+    {
+      "id": "building-2",
+      "componentName": "Building2",
+      "name": "Building 2",
+      "category": "Travel"
+    },
+    {
+      "id": "bus",
+      "componentName": "Bus",
+      "name": "Bus",
+      "category": "Travel"
+    },
+    {
+      "id": "bus-front",
+      "componentName": "BusFront",
+      "name": "Bus front",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "cable",
+      "componentName": "Cable",
+      "name": "Cable",
+      "category": "Devices"
+    },
+    {
+      "id": "cake",
+      "componentName": "Cake",
+      "name": "Cake",
+      "category": "Food & drink"
+    },
+    {
+      "id": "calendar-1",
+      "componentName": "Calendar1",
+      "name": "Calendar 1",
+      "category": "Time & dates"
+    },
+    {
+      "id": "calendar-arrow-down",
+      "componentName": "CalendarArrowDown",
+      "name": "Calendar arrow down",
+      "category": "Time & dates"
+    },
+    {
+      "id": "calendar-arrow-up",
+      "componentName": "CalendarArrowUp",
+      "name": "Calendar arrow up",
+      "category": "Time & dates"
+    },
+    {
+      "id": "calendar-check",
+      "componentName": "CalendarCheck",
+      "name": "Calendar check",
+      "category": "Time & dates"
+    },
+    {
+      "id": "calendar-clock",
+      "componentName": "CalendarClock",
+      "name": "Calendar clock",
+      "category": "Time & dates"
+    },
+    {
+      "id": "calendar-cog",
+      "componentName": "CalendarCog",
+      "name": "Calendar cog",
+      "category": "Time & dates"
+    },
+    {
+      "id": "calendar-days",
+      "componentName": "CalendarDays",
+      "name": "Calendar days",
+      "category": "Time & dates"
+    },
+    {
+      "id": "calendar-fold",
+      "componentName": "CalendarFold",
+      "name": "Calendar fold",
+      "category": "Time & dates"
+    },
+    {
+      "id": "calendar-heart",
+      "componentName": "CalendarHeart",
+      "name": "Calendar heart",
+      "category": "Time & dates"
+    },
+    {
+      "id": "calendar-minus",
+      "componentName": "CalendarMinus",
+      "name": "Calendar minus",
+      "category": "Time & dates"
+    },
+    {
+      "id": "calendar-off",
+      "componentName": "CalendarOff",
+      "name": "Calendar off",
+      "category": "Time & dates"
+    },
+    {
+      "id": "calendar-plus",
+      "componentName": "CalendarPlus",
+      "name": "Calendar plus",
+      "category": "Time & dates"
+    },
+    {
+      "id": "calendar-range",
+      "componentName": "CalendarRange",
+      "name": "Calendar range",
+      "category": "Time & dates"
+    },
+    {
+      "id": "calendar-search",
+      "componentName": "CalendarSearch",
+      "name": "Calendar search",
+      "category": "Time & dates"
+    },
+    {
+      "id": "calendar-sync",
+      "componentName": "CalendarSync",
+      "name": "Calendar sync",
+      "category": "Time & dates"
+    },
+    {
+      "id": "calendar-x",
+      "componentName": "CalendarX",
+      "name": "Calendar x",
+      "category": "Time & dates"
+    },
+    {
+      "id": "camera-off",
+      "componentName": "CameraOff",
+      "name": "Camera off",
+      "category": "Media"
+    },
+    {
+      "id": "candlestick-chart",
+      "componentName": "CandlestickChart",
+      "name": "Candlestick chart",
+      "category": "Data & charts"
+    },
+    {
+      "id": "candy",
+      "componentName": "Candy",
+      "name": "Candy",
+      "category": "Food & drink"
+    },
+    {
+      "id": "captions",
+      "componentName": "Captions",
+      "name": "Captions",
+      "category": "Media"
+    },
+    {
+      "id": "captions-off",
+      "componentName": "CaptionsOff",
+      "name": "Captions off",
+      "category": "Media"
+    },
+    {
+      "id": "car",
+      "componentName": "Car",
+      "name": "Car",
+      "category": "Travel"
+    },
+    {
+      "id": "car-front",
+      "componentName": "CarFront",
+      "name": "Car front",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "carrot",
+      "componentName": "Carrot",
+      "name": "Carrot",
+      "category": "Food & drink"
+    },
+    {
+      "id": "case-sensitive",
+      "componentName": "CaseSensitive",
+      "name": "Case sensitive",
+      "category": "Editor"
+    },
+    {
+      "id": "case-upper",
+      "componentName": "CaseUpper",
+      "name": "Case upper",
+      "category": "Editor"
+    },
+    {
+      "id": "cassette-tape",
+      "componentName": "CassetteTape",
+      "name": "Cassette tape",
+      "category": "Media"
+    },
+    {
+      "id": "cast",
+      "componentName": "Cast",
+      "name": "Cast",
+      "category": "Media"
+    },
+    {
+      "id": "cat",
+      "componentName": "Cat",
+      "name": "Cat",
+      "category": "Nature"
+    },
+    {
+      "id": "cctv",
+      "componentName": "Cctv",
+      "name": "CCTV",
+      "category": "Security"
+    },
+    {
+      "id": "chart-network",
+      "componentName": "ChartNetwork",
+      "name": "Chart network",
+      "category": "Data & charts"
+    },
+    {
+      "id": "chart-no-axes-column",
+      "componentName": "ChartNoAxesColumn",
+      "name": "Chart no axes column",
+      "category": "Data & charts"
+    },
+    {
+      "id": "chart-spline",
+      "componentName": "ChartSpline",
+      "name": "Chart spline",
+      "category": "Data & charts"
+    },
+    {
+      "id": "check",
+      "componentName": "Check",
+      "name": "Check",
+      "category": "Interface"
+    },
+    {
+      "id": "check-check",
+      "componentName": "CheckCheck",
+      "name": "Check check",
+      "category": "Communication"
+    },
+    {
+      "id": "check-circle",
+      "componentName": "CheckCircle",
+      "name": "Check circle",
+      "category": "Time & dates"
+    },
+    {
+      "id": "cherry",
+      "componentName": "Cherry",
+      "name": "Cherry",
+      "category": "Food & drink"
+    },
+    {
+      "id": "chess-knight",
+      "componentName": "ChessKnight",
+      "name": "Chess knight",
+      "category": "Sports & games"
+    },
+    {
+      "id": "chess-rook",
+      "componentName": "ChessRook",
+      "name": "Chess rook",
+      "category": "Sports & games"
+    },
+    {
+      "id": "chevron-down",
+      "componentName": "ChevronDown",
+      "name": "Chevron down",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "chevron-left",
+      "componentName": "ChevronLeft",
+      "name": "Chevron left",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "chevron-right",
+      "componentName": "ChevronRight",
+      "name": "Chevron right",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "chevron-up",
+      "componentName": "ChevronUp",
+      "name": "Chevron up",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "chevrons-down",
+      "componentName": "ChevronsDown",
+      "name": "Chevrons down",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "chevrons-left",
+      "componentName": "ChevronsLeft",
+      "name": "Chevrons left",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "chevrons-right",
+      "componentName": "ChevronsRight",
+      "name": "Chevrons right",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "chevrons-up",
+      "componentName": "ChevronsUp",
+      "name": "Chevrons up",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "chevrons-up-down",
+      "componentName": "ChevronsUpDown",
+      "name": "Chevrons up down",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "circle",
+      "componentName": "Circle",
+      "name": "Circle",
+      "category": "Design"
+    },
+    {
+      "id": "circle-arrow-down",
+      "componentName": "CircleArrowDown",
+      "name": "Circle arrow down",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "circle-arrow-left",
+      "componentName": "CircleArrowLeft",
+      "name": "Circle arrow left",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "circle-arrow-right",
+      "componentName": "CircleArrowRight",
+      "name": "Circle arrow right",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "circle-arrow-up",
+      "componentName": "CircleArrowUp",
+      "name": "Circle arrow up",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "circle-chevron-down",
+      "componentName": "CircleChevronDown",
+      "name": "Circle chevron down",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "circle-chevron-left",
+      "componentName": "CircleChevronLeft",
+      "name": "Circle chevron left",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "circle-chevron-right",
+      "componentName": "CircleChevronRight",
+      "name": "Circle chevron right",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "circle-chevron-up",
+      "componentName": "CircleChevronUp",
+      "name": "Circle chevron up",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "circle-dollar",
+      "componentName": "CircleDollar",
+      "name": "Circle dollar",
+      "category": "Commerce"
+    },
+    {
+      "id": "circle-dot",
+      "componentName": "CircleDot",
+      "name": "Circle dot",
+      "category": "Interface"
+    },
+    {
+      "id": "circle-ellipsis",
+      "componentName": "CircleEllipsis",
+      "name": "Circle ellipsis",
+      "category": "Interface"
+    },
+    {
+      "id": "circle-pause",
+      "componentName": "CirclePause",
+      "name": "Circle pause",
+      "category": "Media"
+    },
+    {
+      "id": "circle-percent",
+      "componentName": "CirclePercent",
+      "name": "Circle percent",
+      "category": "Commerce"
+    },
+    {
+      "id": "circle-play",
+      "componentName": "CirclePlay",
+      "name": "Circle play",
+      "category": "Media"
+    },
+    {
+      "id": "circle-stop",
+      "componentName": "CircleStop",
+      "name": "Circle stop",
+      "category": "Media"
+    },
+    {
+      "id": "circle-user",
+      "componentName": "CircleUser",
+      "name": "Circle user",
+      "category": "Users"
+    },
+    {
+      "id": "circuit-board",
+      "componentName": "CircuitBoard",
+      "name": "Circuit board",
+      "category": "Development"
+    },
+    {
+      "id": "citrus",
+      "componentName": "Citrus",
+      "name": "Citrus",
+      "category": "Food & drink"
+    },
+    {
+      "id": "clapperboard",
+      "componentName": "Clapperboard",
+      "name": "Clapperboard",
+      "category": "Media"
+    },
+    {
+      "id": "clipboard",
+      "componentName": "ClipboardIcon",
+      "name": "Clipboard",
+      "category": "Files"
+    },
+    {
+      "id": "clipboard-check",
+      "componentName": "ClipboardCheck",
+      "name": "Clipboard check",
+      "category": "Files"
+    },
+    {
+      "id": "clipboard-copy",
+      "componentName": "ClipboardCopy",
+      "name": "Clipboard copy",
+      "category": "Files"
+    },
+    {
+      "id": "clipboard-list",
+      "componentName": "ClipboardList",
+      "name": "Clipboard list",
+      "category": "Files"
+    },
+    {
+      "id": "clipboard-x",
+      "componentName": "ClipboardX",
+      "name": "Clipboard x",
+      "category": "Files"
+    },
+    {
+      "id": "clock-3",
+      "componentName": "Clock3",
+      "name": "Clock 3",
+      "category": "Time & dates"
+    },
+    {
+      "id": "clock-9",
+      "componentName": "Clock9",
+      "name": "Clock 9",
+      "category": "Time & dates"
+    },
+    {
+      "id": "clock-alert",
+      "componentName": "ClockAlert",
+      "name": "Clock alert",
+      "category": "Time & dates"
+    },
+    {
+      "id": "clock-arrow-down",
+      "componentName": "ClockArrowDown",
+      "name": "Clock arrow down",
+      "category": "Time & dates"
+    },
+    {
+      "id": "clock-arrow-up",
+      "componentName": "ClockArrowUp",
+      "name": "Clock arrow up",
+      "category": "Time & dates"
+    },
+    {
+      "id": "clock-check",
+      "componentName": "ClockCheck",
+      "name": "Clock check",
+      "category": "Time & dates"
+    },
+    {
+      "id": "clock-fading",
+      "componentName": "ClockFading",
+      "name": "Clock fading",
+      "category": "Time & dates"
+    },
+    {
+      "id": "clock-plus",
+      "componentName": "ClockPlus",
+      "name": "Clock plus",
+      "category": "Time & dates"
+    },
+    {
+      "id": "cloud",
+      "componentName": "Cloud",
+      "name": "Cloud",
+      "category": "Weather"
+    },
+    {
+      "id": "cloud-alert",
+      "componentName": "CloudAlert",
+      "name": "Cloud alert",
+      "category": "Weather"
+    },
+    {
+      "id": "cloud-check",
+      "componentName": "CloudCheck",
+      "name": "Cloud check",
+      "category": "Weather"
+    },
+    {
+      "id": "cloud-cog",
+      "componentName": "CloudCog",
+      "name": "Cloud cog",
+      "category": "Weather"
+    },
+    {
+      "id": "cloud-download",
+      "componentName": "CloudDownload",
+      "name": "Cloud download",
+      "category": "Weather"
+    },
+    {
+      "id": "cloud-drizzle",
+      "componentName": "CloudDrizzle",
+      "name": "Cloud drizzle",
+      "category": "Weather"
+    },
+    {
+      "id": "cloud-fog",
+      "componentName": "CloudFog",
+      "name": "Cloud fog",
+      "category": "Weather"
+    },
+    {
+      "id": "cloud-lightning",
+      "componentName": "CloudLightning",
+      "name": "Cloud lightning",
+      "category": "Weather"
+    },
+    {
+      "id": "cloud-moon",
+      "componentName": "CloudMoon",
+      "name": "Cloud moon",
+      "category": "Weather"
+    },
+    {
+      "id": "cloud-moon-rain",
+      "componentName": "CloudMoonRain",
+      "name": "Cloud moon rain",
+      "category": "Weather"
+    },
+    {
+      "id": "cloud-off",
+      "componentName": "CloudOff",
+      "name": "Cloud off",
+      "category": "Weather"
+    },
+    {
+      "id": "cloud-rain",
+      "componentName": "CloudRain",
+      "name": "Cloud rain",
+      "category": "Weather"
+    },
+    {
+      "id": "cloud-rain-wind",
+      "componentName": "CloudRainWind",
+      "name": "Cloud rain wind",
+      "category": "Weather"
+    },
+    {
+      "id": "cloud-snow",
+      "componentName": "CloudSnow",
+      "name": "Cloud snow",
+      "category": "Weather"
+    },
+    {
+      "id": "cloud-sun",
+      "componentName": "CloudSun",
+      "name": "Cloud sun",
+      "category": "Weather"
+    },
+    {
+      "id": "cloud-sun-rain",
+      "componentName": "CloudSunRain",
+      "name": "Cloud sun rain",
+      "category": "Weather"
+    },
+    {
+      "id": "cloud-upload",
+      "componentName": "CloudUpload",
+      "name": "Cloud upload",
+      "category": "Weather"
+    },
+    {
+      "id": "clover",
+      "componentName": "Clover",
+      "name": "Clover",
+      "category": "Nature"
+    },
+    {
+      "id": "club",
+      "componentName": "Club",
+      "name": "Club",
+      "category": "Sports & games"
+    },
+    {
+      "id": "code",
+      "componentName": "Code",
+      "name": "Code",
+      "category": "Development"
+    },
+    {
+      "id": "code-xml",
+      "componentName": "CodeXml",
+      "name": "Code XML",
+      "category": "Development"
+    },
+    {
+      "id": "coffee",
+      "componentName": "Coffee",
+      "name": "Coffee",
+      "category": "Food & drink"
+    },
+    {
+      "id": "coins",
+      "componentName": "Coins",
+      "name": "Coins",
+      "category": "Commerce"
+    },
+    {
+      "id": "columns",
+      "componentName": "Columns",
+      "name": "Columns",
+      "category": "Layout"
+    },
+    {
+      "id": "combine",
+      "componentName": "Combine",
+      "name": "Combine",
+      "category": "Design"
+    },
+    {
+      "id": "command",
+      "componentName": "Command",
+      "name": "Command",
+      "category": "Development"
+    },
+    {
+      "id": "compass",
+      "componentName": "Compass",
+      "name": "Compass",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "cone",
+      "componentName": "Cone",
+      "name": "Cone",
+      "category": "Design"
+    },
+    {
+      "id": "construction",
+      "componentName": "Construction",
+      "name": "Construction",
+      "category": "Tools"
+    },
+    {
+      "id": "contact",
+      "componentName": "Contact",
+      "name": "Contact",
+      "category": "Users"
+    },
+    {
+      "id": "contact-round",
+      "componentName": "ContactRound",
+      "name": "Contact round",
+      "category": "Users"
+    },
+    {
+      "id": "container",
+      "componentName": "Container",
+      "name": "Container",
+      "category": "Development"
+    },
+    {
+      "id": "contrast",
+      "componentName": "Contrast",
+      "name": "Contrast",
+      "category": "Editor"
+    },
+    {
+      "id": "cookie",
+      "componentName": "Cookie",
+      "name": "Cookie",
+      "category": "Security"
+    },
+    {
+      "id": "cooking-pot",
+      "componentName": "CookingPot",
+      "name": "Cooking pot",
+      "category": "Food & drink"
+    },
+    {
+      "id": "copy",
+      "componentName": "Copy",
+      "name": "Copy",
+      "category": "Files"
+    },
+    {
+      "id": "corner-down-left",
+      "componentName": "CornerDownLeft",
+      "name": "Corner down left",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "corner-down-right",
+      "componentName": "CornerDownRight",
+      "name": "Corner down right",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "corner-return",
+      "componentName": "CornerReturn",
+      "name": "Corner return",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "corner-up-left",
+      "componentName": "CornerUpLeft",
+      "name": "Corner up left",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "corner-up-right",
+      "componentName": "CornerUpRight",
+      "name": "Corner up right",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "cpu",
+      "componentName": "Cpu",
+      "name": "CPU",
+      "category": "Devices"
+    },
+    {
+      "id": "credit-card",
+      "componentName": "CreditCard",
+      "name": "Credit card",
+      "category": "Commerce"
+    },
+    {
+      "id": "croissant",
+      "componentName": "Croissant",
+      "name": "Croissant",
+      "category": "Food & drink"
+    },
+    {
+      "id": "crop",
+      "componentName": "Crop",
+      "name": "Crop",
+      "category": "Media"
+    },
+    {
+      "id": "crosshair",
+      "componentName": "Crosshair",
+      "name": "Crosshair",
+      "category": "Interface"
+    },
+    {
+      "id": "crown",
+      "componentName": "Crown",
+      "name": "Crown",
+      "category": "Communication"
+    },
+    {
+      "id": "cuboid",
+      "componentName": "Cuboid",
+      "name": "Cuboid",
+      "category": "Design"
+    },
+    {
+      "id": "cup-soda",
+      "componentName": "CupSoda",
+      "name": "Cup soda",
+      "category": "Food & drink"
+    },
+    {
+      "id": "cylinder",
+      "componentName": "Cylinder",
+      "name": "Cylinder",
+      "category": "Design"
+    },
+    {
+      "id": "database",
+      "componentName": "Database",
+      "name": "Database",
+      "category": "Development"
+    },
+    {
+      "id": "database-backup",
+      "componentName": "DatabaseBackup",
+      "name": "Database backup",
+      "category": "Development"
+    },
+    {
+      "id": "database-zap",
+      "componentName": "DatabaseZap",
+      "name": "Database zap",
+      "category": "Development"
+    },
+    {
+      "id": "delete",
+      "componentName": "Delete",
+      "name": "Delete",
+      "category": "Interface"
+    },
+    {
+      "id": "dice-1",
+      "componentName": "Dice1",
+      "name": "Dice 1",
+      "category": "Sports & games"
+    },
+    {
+      "id": "dice-2",
+      "componentName": "Dice2",
+      "name": "Dice 2",
+      "category": "Sports & games"
+    },
+    {
+      "id": "dice-3",
+      "componentName": "Dice3",
+      "name": "Dice 3",
+      "category": "Sports & games"
+    },
+    {
+      "id": "dice-4",
+      "componentName": "Dice4",
+      "name": "Dice 4",
+      "category": "Sports & games"
+    },
+    {
+      "id": "dice-5",
+      "componentName": "Dice5",
+      "name": "Dice 5",
+      "category": "Interface"
+    },
+    {
+      "id": "dice-6",
+      "componentName": "Dice6",
+      "name": "Dice 6",
+      "category": "Interface"
+    },
+    {
+      "id": "dices",
+      "componentName": "Dices",
+      "name": "Dices",
+      "category": "Interface"
+    },
+    {
+      "id": "diff",
+      "componentName": "Diff",
+      "name": "Diff",
+      "category": "Interface"
+    },
+    {
+      "id": "disc",
+      "componentName": "Disc",
+      "name": "Disc",
+      "category": "Media"
+    },
+    {
+      "id": "disc-2",
+      "componentName": "Disc2",
+      "name": "Disc 2",
+      "category": "Media"
+    },
+    {
+      "id": "disc-3",
+      "componentName": "Disc3",
+      "name": "Disc 3",
+      "category": "Media"
+    },
+    {
+      "id": "divide",
+      "componentName": "Divide",
+      "name": "Divide",
+      "category": "Interface"
+    },
+    {
+      "id": "dna",
+      "componentName": "Dna",
+      "name": "DNA",
+      "category": "Science"
+    },
+    {
+      "id": "dna-off",
+      "componentName": "DnaOff",
+      "name": "DNA off",
+      "category": "Science"
+    },
+    {
+      "id": "dog",
+      "componentName": "Dog",
+      "name": "Dog",
+      "category": "Nature"
+    },
+    {
+      "id": "dollar-sign",
+      "componentName": "DollarSign",
+      "name": "Dollar sign",
+      "category": "Commerce"
+    },
+    {
+      "id": "donut",
+      "componentName": "Donut",
+      "name": "Donut",
+      "category": "Food & drink"
+    },
+    {
+      "id": "door-closed",
+      "componentName": "DoorClosed",
+      "name": "Door closed",
+      "category": "Home & lifestyle"
+    },
+    {
+      "id": "door-open",
+      "componentName": "DoorOpen",
+      "name": "Door open",
+      "category": "Home & lifestyle"
+    },
+    {
+      "id": "drama",
+      "componentName": "Drama",
+      "name": "Drama",
+      "category": "Media"
+    },
+    {
+      "id": "drill",
+      "componentName": "Drill",
+      "name": "Drill",
+      "category": "Tools"
+    },
+    {
+      "id": "droplets",
+      "componentName": "Droplets",
+      "name": "Droplets",
+      "category": "Weather"
+    },
+    {
+      "id": "drum",
+      "componentName": "Drum",
+      "name": "Drum",
+      "category": "Media"
+    },
+    {
+      "id": "ear",
+      "componentName": "Ear",
+      "name": "Ear",
+      "category": "Health"
+    },
+    {
+      "id": "earbuds",
+      "componentName": "Earbuds",
+      "name": "Earbuds",
+      "category": "Media"
+    },
+    {
+      "id": "earth-lock",
+      "componentName": "EarthLock",
+      "name": "Earth lock",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "eclipse",
+      "componentName": "Eclipse",
+      "name": "Eclipse",
+      "category": "Weather"
+    },
+    {
+      "id": "edit",
+      "componentName": "Edit",
+      "name": "Edit",
+      "category": "Editor"
+    },
+    {
+      "id": "egg",
+      "componentName": "Egg",
+      "name": "Egg",
+      "category": "Food & drink"
+    },
+    {
+      "id": "egg-fried",
+      "componentName": "EggFried",
+      "name": "Egg fried",
+      "category": "Food & drink"
+    },
+    {
+      "id": "equal",
+      "componentName": "Equal",
+      "name": "Equal",
+      "category": "Interface"
+    },
+    {
+      "id": "ethernet-port",
+      "componentName": "EthernetPort",
+      "name": "Ethernet port",
+      "category": "Development"
+    },
+    {
+      "id": "euro",
+      "componentName": "Euro",
+      "name": "Euro",
+      "category": "Commerce"
+    },
+    {
+      "id": "expand",
+      "componentName": "Expand",
+      "name": "Expand",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "external-link",
+      "componentName": "ExternalLink",
+      "name": "External link",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "eye-closed",
+      "componentName": "EyeClosed",
+      "name": "Eye closed",
+      "category": "Security"
+    },
+    {
+      "id": "factory",
+      "componentName": "Factory",
+      "name": "Factory",
+      "category": "Travel"
+    },
+    {
+      "id": "fast-forward",
+      "componentName": "FastForward",
+      "name": "Fast forward",
+      "category": "Media"
+    },
+    {
+      "id": "ferris-wheel",
+      "componentName": "FerrisWheel",
+      "name": "Ferris wheel",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "file",
+      "componentName": "FileIcon",
+      "name": "File",
+      "category": "Files"
+    },
+    {
+      "id": "file-archive",
+      "componentName": "FileArchive",
+      "name": "File archive",
+      "category": "Files"
+    },
+    {
+      "id": "file-audio",
+      "componentName": "FileAudio",
+      "name": "File audio",
+      "category": "Files"
+    },
+    {
+      "id": "file-badge",
+      "componentName": "FileBadge",
+      "name": "File badge",
+      "category": "Files"
+    },
+    {
+      "id": "file-box",
+      "componentName": "FileBox",
+      "name": "File box",
+      "category": "Files"
+    },
+    {
+      "id": "file-check",
+      "componentName": "FileCheck",
+      "name": "File check",
+      "category": "Files"
+    },
+    {
+      "id": "file-clock",
+      "componentName": "FileClock",
+      "name": "File clock",
+      "category": "Files"
+    },
+    {
+      "id": "file-code",
+      "componentName": "FileCode",
+      "name": "File code",
+      "category": "Files"
+    },
+    {
+      "id": "file-code-2",
+      "componentName": "FileCode2",
+      "name": "File code 2",
+      "category": "Files"
+    },
+    {
+      "id": "file-cog",
+      "componentName": "FileCog",
+      "name": "File cog",
+      "category": "Files"
+    },
+    {
+      "id": "file-diff",
+      "componentName": "FileDiff",
+      "name": "File diff",
+      "category": "Files"
+    },
+    {
+      "id": "file-down",
+      "componentName": "FileDown",
+      "name": "File down",
+      "category": "Files"
+    },
+    {
+      "id": "file-heart",
+      "componentName": "FileHeart",
+      "name": "File heart",
+      "category": "Files"
+    },
+    {
+      "id": "file-image",
+      "componentName": "FileImage",
+      "name": "File image",
+      "category": "Files"
+    },
+    {
+      "id": "file-json",
+      "componentName": "FileJson",
+      "name": "File JSON",
+      "category": "Development"
+    },
+    {
+      "id": "file-key",
+      "componentName": "FileKey",
+      "name": "File key",
+      "category": "Files"
+    },
+    {
+      "id": "file-lock",
+      "componentName": "FileLock",
+      "name": "File lock",
+      "category": "Files"
+    },
+    {
+      "id": "file-minus",
+      "componentName": "FileMinus",
+      "name": "File minus",
+      "category": "Files"
+    },
+    {
+      "id": "file-pen",
+      "componentName": "FilePen",
+      "name": "File pen",
+      "category": "Files"
+    },
+    {
+      "id": "file-plus",
+      "componentName": "FilePlus",
+      "name": "File plus",
+      "category": "Files"
+    },
+    {
+      "id": "file-scan",
+      "componentName": "FileScan",
+      "name": "File scan",
+      "category": "Files"
+    },
+    {
+      "id": "file-search",
+      "componentName": "FileSearch",
+      "name": "File search",
+      "category": "Files"
+    },
+    {
+      "id": "file-sliders",
+      "componentName": "FileSliders",
+      "name": "File sliders",
+      "category": "Files"
+    },
+    {
+      "id": "file-spreadsheet",
+      "componentName": "FileSpreadsheet",
+      "name": "File spreadsheet",
+      "category": "Files"
+    },
+    {
+      "id": "file-symlink",
+      "componentName": "FileSymlink",
+      "name": "File symlink",
+      "category": "Files"
+    },
+    {
+      "id": "file-terminal",
+      "componentName": "FileTerminal",
+      "name": "File terminal",
+      "category": "Files"
+    },
+    {
+      "id": "file-text",
+      "componentName": "FileText",
+      "name": "File text",
+      "category": "Files"
+    },
+    {
+      "id": "file-up",
+      "componentName": "FileUp",
+      "name": "File up",
+      "category": "Files"
+    },
+    {
+      "id": "file-video",
+      "componentName": "FileVideo",
+      "name": "File video",
+      "category": "Files"
+    },
+    {
+      "id": "file-warning",
+      "componentName": "FileWarning",
+      "name": "File warning",
+      "category": "Files"
+    },
+    {
+      "id": "file-x",
+      "componentName": "FileX",
+      "name": "File x",
+      "category": "Files"
+    },
+    {
+      "id": "files",
+      "componentName": "Files",
+      "name": "Files",
+      "category": "Files"
+    },
+    {
+      "id": "film",
+      "componentName": "Film",
+      "name": "Film",
+      "category": "Media"
+    },
+    {
+      "id": "filter",
+      "componentName": "Filter",
+      "name": "Filter",
+      "category": "Interface"
+    },
+    {
+      "id": "fingerprint",
+      "componentName": "Fingerprint",
+      "name": "Fingerprint",
+      "category": "Security"
+    },
+    {
+      "id": "fish",
+      "componentName": "Fish",
+      "name": "Fish",
+      "category": "Nature"
+    },
+    {
+      "id": "flag",
+      "componentName": "Flag",
+      "name": "Flag",
+      "category": "Interface"
+    },
+    {
+      "id": "flame",
+      "componentName": "Flame",
+      "name": "Flame",
+      "category": "Communication"
+    },
+    {
+      "id": "flask-conical",
+      "componentName": "FlaskConical",
+      "name": "Flask conical",
+      "category": "Science"
+    },
+    {
+      "id": "flask-round",
+      "componentName": "FlaskRound",
+      "name": "Flask round",
+      "category": "Science"
+    },
+    {
+      "id": "flip-horizontal",
+      "componentName": "FlipHorizontal",
+      "name": "Flip horizontal",
+      "category": "Editor"
+    },
+    {
+      "id": "flip-vertical",
+      "componentName": "FlipVertical",
+      "name": "Flip vertical",
+      "category": "Editor"
+    },
+    {
+      "id": "flower",
+      "componentName": "Flower",
+      "name": "Flower",
+      "category": "Nature"
+    },
+    {
+      "id": "flower-2",
+      "componentName": "Flower2",
+      "name": "Flower 2",
+      "category": "Nature"
+    },
+    {
+      "id": "focus",
+      "componentName": "Focus",
+      "name": "Focus",
+      "category": "Media"
+    },
+    {
+      "id": "folder-archive",
+      "componentName": "FolderArchive",
+      "name": "Folder archive",
+      "category": "Files"
+    },
+    {
+      "id": "folder-check",
+      "componentName": "FolderCheck",
+      "name": "Folder check",
+      "category": "Files"
+    },
+    {
+      "id": "folder-clock",
+      "componentName": "FolderClock",
+      "name": "Folder clock",
+      "category": "Files"
+    },
+    {
+      "id": "folder-code",
+      "componentName": "FolderCode",
+      "name": "Folder code",
+      "category": "Files"
+    },
+    {
+      "id": "folder-down",
+      "componentName": "FolderDown",
+      "name": "Folder down",
+      "category": "Files"
+    },
+    {
+      "id": "folder-git-2",
+      "componentName": "FolderGit2",
+      "name": "Folder git 2",
+      "category": "Files"
+    },
+    {
+      "id": "folder-heart",
+      "componentName": "FolderHeart",
+      "name": "Folder heart",
+      "category": "Files"
+    },
+    {
+      "id": "folder-input",
+      "componentName": "FolderInput",
+      "name": "Folder input",
+      "category": "Files"
+    },
+    {
+      "id": "folder-kanban",
+      "componentName": "FolderKanban",
+      "name": "Folder kanban",
+      "category": "Files"
+    },
+    {
+      "id": "folder-key",
+      "componentName": "FolderKey",
+      "name": "Folder key",
+      "category": "Files"
+    },
+    {
+      "id": "folder-lock",
+      "componentName": "FolderLock",
+      "name": "Folder lock",
+      "category": "Files"
+    },
+    {
+      "id": "folder-minus",
+      "componentName": "FolderMinus",
+      "name": "Folder minus",
+      "category": "Files"
+    },
+    {
+      "id": "folder-open",
+      "componentName": "FolderOpen",
+      "name": "Folder open",
+      "category": "Files"
+    },
+    {
+      "id": "folder-output",
+      "componentName": "FolderOutput",
+      "name": "Folder output",
+      "category": "Files"
+    },
+    {
+      "id": "folder-plus",
+      "componentName": "FolderPlus",
+      "name": "Folder plus",
+      "category": "Files"
+    },
+    {
+      "id": "folder-search",
+      "componentName": "FolderSearch",
+      "name": "Folder search",
+      "category": "Files"
+    },
+    {
+      "id": "folder-symlink",
+      "componentName": "FolderSymlink",
+      "name": "Folder symlink",
+      "category": "Files"
+    },
+    {
+      "id": "folder-sync",
+      "componentName": "FolderSync",
+      "name": "Folder sync",
+      "category": "Files"
+    },
+    {
+      "id": "folder-up",
+      "componentName": "FolderUp",
+      "name": "Folder up",
+      "category": "Files"
+    },
+    {
+      "id": "folder-x",
+      "componentName": "FolderX",
+      "name": "Folder x",
+      "category": "Files"
+    },
+    {
+      "id": "football",
+      "componentName": "Football",
+      "name": "Football",
+      "category": "Sports & games"
+    },
+    {
+      "id": "footprints",
+      "componentName": "Footprints",
+      "name": "Footprints",
+      "category": "Nature"
+    },
+    {
+      "id": "forward",
+      "componentName": "Forward",
+      "name": "Forward",
+      "category": "Communication"
+    },
+    {
+      "id": "frame",
+      "componentName": "Frame",
+      "name": "Frame",
+      "category": "Editor"
+    },
+    {
+      "id": "frown",
+      "componentName": "Frown",
+      "name": "Frown",
+      "category": "Communication"
+    },
+    {
+      "id": "fuel",
+      "componentName": "Fuel",
+      "name": "Fuel",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "fullscreen",
+      "componentName": "Fullscreen",
+      "name": "Fullscreen",
+      "category": "Media"
+    },
+    {
+      "id": "gallery-horizontal",
+      "componentName": "GalleryHorizontal",
+      "name": "Gallery horizontal",
+      "category": "Media"
+    },
+    {
+      "id": "gallery-thumbnails",
+      "componentName": "GalleryThumbnails",
+      "name": "Gallery thumbnails",
+      "category": "Media"
+    },
+    {
+      "id": "gallery-vertical",
+      "componentName": "GalleryVertical",
+      "name": "Gallery vertical",
+      "category": "Media"
+    },
+    {
+      "id": "gamepad",
+      "componentName": "GamepadIcon",
+      "name": "Gamepad",
+      "category": "Devices"
+    },
+    {
+      "id": "gamepad-2",
+      "componentName": "Gamepad2",
+      "name": "Gamepad 2",
+      "category": "Devices"
+    },
+    {
+      "id": "gauge",
+      "componentName": "Gauge",
+      "name": "Gauge",
+      "category": "Data & charts"
+    },
+    {
+      "id": "gavel",
+      "componentName": "Gavel",
+      "name": "Gavel",
+      "category": "Security"
+    },
+    {
+      "id": "gem",
+      "componentName": "Gem",
+      "name": "Gem",
+      "category": "Commerce"
+    },
+    {
+      "id": "git-branch",
+      "componentName": "GitBranch",
+      "name": "Git branch",
+      "category": "Development"
+    },
+    {
+      "id": "git-branch-plus",
+      "componentName": "GitBranchPlus",
+      "name": "Git branch plus",
+      "category": "Development"
+    },
+    {
+      "id": "git-commit",
+      "componentName": "GitCommit",
+      "name": "Git commit",
+      "category": "Development"
+    },
+    {
+      "id": "git-commit-vertical",
+      "componentName": "GitCommitVertical",
+      "name": "Git commit vertical",
+      "category": "Development"
+    },
+    {
+      "id": "git-compare",
+      "componentName": "GitCompare",
+      "name": "Git compare",
+      "category": "Development"
+    },
+    {
+      "id": "git-fork",
+      "componentName": "GitFork",
+      "name": "Git fork",
+      "category": "Development"
+    },
+    {
+      "id": "git-merge",
+      "componentName": "GitMerge",
+      "name": "Git merge",
+      "category": "Development"
+    },
+    {
+      "id": "git-pull-request",
+      "componentName": "GitPullRequest",
+      "name": "Git pull request",
+      "category": "Development"
+    },
+    {
+      "id": "git-pull-request-closed",
+      "componentName": "GitPullRequestClosed",
+      "name": "Git pull request closed",
+      "category": "Development"
+    },
+    {
+      "id": "git-pull-request-draft",
+      "componentName": "GitPullRequestDraft",
+      "name": "Git pull request draft",
+      "category": "Development"
+    },
+    {
+      "id": "glass-water",
+      "componentName": "GlassWater",
+      "name": "Glass water",
+      "category": "Food & drink"
+    },
+    {
+      "id": "globe-lock",
+      "componentName": "GlobeLock",
+      "name": "Globe lock",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "grab",
+      "componentName": "Grab",
+      "name": "Grab",
+      "category": "Interface"
+    },
+    {
+      "id": "graduation-cap",
+      "componentName": "GraduationCap",
+      "name": "Graduation cap",
+      "category": "Interface"
+    },
+    {
+      "id": "grape",
+      "componentName": "Grape",
+      "name": "Grape",
+      "category": "Food & drink"
+    },
+    {
+      "id": "grid",
+      "componentName": "Grid",
+      "name": "Grid",
+      "category": "Layout"
+    },
+    {
+      "id": "grip-horizontal",
+      "componentName": "GripHorizontal",
+      "name": "Grip horizontal",
+      "category": "Interface"
+    },
+    {
+      "id": "grip-vertical",
+      "componentName": "GripVertical",
+      "name": "Grip vertical",
+      "category": "Interface"
+    },
+    {
+      "id": "group",
+      "componentName": "Group",
+      "name": "Group",
+      "category": "Design"
+    },
+    {
+      "id": "guitar",
+      "componentName": "Guitar",
+      "name": "Guitar",
+      "category": "Media"
+    },
+    {
+      "id": "hammer",
+      "componentName": "Hammer",
+      "name": "Hammer",
+      "category": "Tools"
+    },
+    {
+      "id": "hand",
+      "componentName": "Hand",
+      "name": "Hand",
+      "category": "Interface"
+    },
+    {
+      "id": "hand-coins",
+      "componentName": "HandCoins",
+      "name": "Hand coins",
+      "category": "Commerce"
+    },
+    {
+      "id": "hard-drive",
+      "componentName": "HardDrive",
+      "name": "Hard drive",
+      "category": "Development"
+    },
+    {
+      "id": "hard-drive-download",
+      "componentName": "HardDriveDownload",
+      "name": "Hard drive download",
+      "category": "Devices"
+    },
+    {
+      "id": "hard-drive-upload",
+      "componentName": "HardDriveUpload",
+      "name": "Hard drive upload",
+      "category": "Devices"
+    },
+    {
+      "id": "hard-hat",
+      "componentName": "HardHat",
+      "name": "Hard hat",
+      "category": "Users"
+    },
+    {
+      "id": "hash",
+      "componentName": "Hash",
+      "name": "Hash",
+      "category": "Communication"
+    },
+    {
+      "id": "haze",
+      "componentName": "Haze",
+      "name": "Haze",
+      "category": "Weather"
+    },
+    {
+      "id": "hdmi-port",
+      "componentName": "HdmiPort",
+      "name": "HDMI port",
+      "category": "Devices"
+    },
+    {
+      "id": "heading-1",
+      "componentName": "Heading1",
+      "name": "Heading 1",
+      "category": "Editor"
+    },
+    {
+      "id": "heading-2",
+      "componentName": "Heading2",
+      "name": "Heading 2",
+      "category": "Editor"
+    },
+    {
+      "id": "headphone-off",
+      "componentName": "HeadphoneOff",
+      "name": "Headphone off",
+      "category": "Media"
+    },
+    {
+      "id": "heart-crack",
+      "componentName": "HeartCrack",
+      "name": "Heart crack",
+      "category": "Health"
+    },
+    {
+      "id": "heart-handshake",
+      "componentName": "HeartHandshake",
+      "name": "Heart handshake",
+      "category": "Health"
+    },
+    {
+      "id": "heater",
+      "componentName": "Heater",
+      "name": "Heater",
+      "category": "Home & lifestyle"
+    },
+    {
+      "id": "help-circle",
+      "componentName": "HelpCircle",
+      "name": "Help circle",
+      "category": "Time & dates"
+    },
+    {
+      "id": "hexagon",
+      "componentName": "Hexagon",
+      "name": "Hexagon",
+      "category": "Design"
+    },
+    {
+      "id": "highlighter",
+      "componentName": "Highlighter",
+      "name": "Highlighter",
+      "category": "Editor"
+    },
+    {
+      "id": "history",
+      "componentName": "HistoryIcon",
+      "name": "History",
+      "category": "Time & dates"
+    },
+    {
+      "id": "hospital",
+      "componentName": "Hospital",
+      "name": "Hospital",
+      "category": "Travel"
+    },
+    {
+      "id": "hotel",
+      "componentName": "Hotel",
+      "name": "Hotel",
+      "category": "Travel"
+    },
+    {
+      "id": "hourglass",
+      "componentName": "Hourglass",
+      "name": "Hourglass",
+      "category": "Time & dates"
+    },
+    {
+      "id": "house-plus",
+      "componentName": "HousePlus",
+      "name": "House plus",
+      "category": "Home & lifestyle"
+    },
+    {
+      "id": "house-wifi",
+      "componentName": "HouseWifi",
+      "name": "House wifi",
+      "category": "Home & lifestyle"
+    },
+    {
+      "id": "id-card",
+      "componentName": "IdCard",
+      "name": "ID card",
+      "category": "Users"
+    },
+    {
+      "id": "image",
+      "componentName": "ImageIcon",
+      "name": "Image",
+      "category": "Media"
+    },
+    {
+      "id": "image-down",
+      "componentName": "ImageDown",
+      "name": "Image down",
+      "category": "Media"
+    },
+    {
+      "id": "image-minus",
+      "componentName": "ImageMinus",
+      "name": "Image minus",
+      "category": "Media"
+    },
+    {
+      "id": "image-plus",
+      "componentName": "ImagePlus",
+      "name": "Image plus",
+      "category": "Media"
+    },
+    {
+      "id": "image-up",
+      "componentName": "ImageUp",
+      "name": "Image up",
+      "category": "Media"
+    },
+    {
+      "id": "images",
+      "componentName": "Images",
+      "name": "Images",
+      "category": "Media"
+    },
+    {
+      "id": "inbox",
+      "componentName": "Inbox",
+      "name": "Inbox",
+      "category": "Files"
+    },
+    {
+      "id": "incognito",
+      "componentName": "Incognito",
+      "name": "Incognito",
+      "category": "Security"
+    },
+    {
+      "id": "indent",
+      "componentName": "Indent",
+      "name": "Indent",
+      "category": "Editor"
+    },
+    {
+      "id": "indian-rupee",
+      "componentName": "IndianRupee",
+      "name": "Indian rupee",
+      "category": "Commerce"
+    },
+    {
+      "id": "infinity",
+      "componentName": "InfinityIcon",
+      "name": "Infinity",
+      "category": "Interface"
+    },
+    {
+      "id": "info",
+      "componentName": "Info",
+      "name": "Info",
+      "category": "Time & dates"
+    },
+    {
+      "id": "italic",
+      "componentName": "Italic",
+      "name": "Italic",
+      "category": "Editor"
+    },
+    {
+      "id": "iteration-ccw",
+      "componentName": "IterationCcw",
+      "name": "Iteration CCW",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "iteration-cw",
+      "componentName": "IterationCw",
+      "name": "Iteration CW",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "japanese-yen",
+      "componentName": "JapaneseYen",
+      "name": "Japanese yen",
+      "category": "Commerce"
+    },
+    {
+      "id": "joystick",
+      "componentName": "Joystick",
+      "name": "Joystick",
+      "category": "Devices"
+    },
+    {
+      "id": "kanban",
+      "componentName": "Kanban",
+      "name": "Kanban",
+      "category": "Data & charts"
+    },
+    {
+      "id": "key-round",
+      "componentName": "KeyRound",
+      "name": "Key round",
+      "category": "Security"
+    },
+    {
+      "id": "key-square",
+      "componentName": "KeySquare",
+      "name": "Key square",
+      "category": "Security"
+    },
+    {
+      "id": "keyboard",
+      "componentName": "KeyboardIcon",
+      "name": "Keyboard",
+      "category": "Devices"
+    },
+    {
+      "id": "keyboard-off",
+      "componentName": "KeyboardOff",
+      "name": "Keyboard off",
+      "category": "Devices"
+    },
+    {
+      "id": "kite",
+      "componentName": "Kite",
+      "name": "Kite",
+      "category": "Sports & games"
+    },
+    {
+      "id": "lamp",
+      "componentName": "Lamp",
+      "name": "Lamp",
+      "category": "Home & lifestyle"
+    },
+    {
+      "id": "lamp-desk",
+      "componentName": "LampDesk",
+      "name": "Lamp desk",
+      "category": "Home & lifestyle"
+    },
+    {
+      "id": "landmark",
+      "componentName": "Landmark",
+      "name": "Landmark",
+      "category": "Commerce"
+    },
+    {
+      "id": "languages",
+      "componentName": "Languages",
+      "name": "Languages",
+      "category": "Communication"
+    },
+    {
+      "id": "laptop-minimal",
+      "componentName": "LaptopMinimal",
+      "name": "Laptop minimal",
+      "category": "Devices"
+    },
+    {
+      "id": "laugh",
+      "componentName": "Laugh",
+      "name": "Laugh",
+      "category": "Users"
+    },
+    {
+      "id": "layers",
+      "componentName": "Layers",
+      "name": "Layers",
+      "category": "Design"
+    },
+    {
+      "id": "layout",
+      "componentName": "Layout",
+      "name": "Layout",
+      "category": "Layout"
+    },
+    {
+      "id": "layout-dashboard",
+      "componentName": "LayoutDashboard",
+      "name": "Layout dashboard",
+      "category": "Interface"
+    },
+    {
+      "id": "layout-grid",
+      "componentName": "LayoutGrid",
+      "name": "Layout grid",
+      "category": "Interface"
+    },
+    {
+      "id": "layout-list",
+      "componentName": "LayoutList",
+      "name": "Layout list",
+      "category": "Interface"
+    },
+    {
+      "id": "layout-template",
+      "componentName": "LayoutTemplate",
+      "name": "Layout template",
+      "category": "Layout"
+    },
+    {
+      "id": "lightbulb-off",
+      "componentName": "LightbulbOff",
+      "name": "Lightbulb off",
+      "category": "Interface"
+    },
+    {
+      "id": "line-chart",
+      "componentName": "LineChart",
+      "name": "Line chart",
+      "category": "Data & charts"
+    },
+    {
+      "id": "line-squiggle",
+      "componentName": "LineSquiggle",
+      "name": "Line squiggle",
+      "category": "Editor"
+    },
+    {
+      "id": "link",
+      "componentName": "Link",
+      "name": "Link",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "list",
+      "componentName": "List",
+      "name": "List",
+      "category": "Interface"
+    },
+    {
+      "id": "list-checks",
+      "componentName": "ListChecks",
+      "name": "List checks",
+      "category": "Editor"
+    },
+    {
+      "id": "list-collapse",
+      "componentName": "ListCollapse",
+      "name": "List collapse",
+      "category": "Layout"
+    },
+    {
+      "id": "list-end",
+      "componentName": "ListEnd",
+      "name": "List end",
+      "category": "Layout"
+    },
+    {
+      "id": "list-filter",
+      "componentName": "ListFilter",
+      "name": "List filter",
+      "category": "Editor"
+    },
+    {
+      "id": "list-music",
+      "componentName": "ListMusic",
+      "name": "List music",
+      "category": "Media"
+    },
+    {
+      "id": "list-ordered",
+      "componentName": "ListOrdered",
+      "name": "List ordered",
+      "category": "Editor"
+    },
+    {
+      "id": "list-plus",
+      "componentName": "ListPlus",
+      "name": "List plus",
+      "category": "Editor"
+    },
+    {
+      "id": "list-start",
+      "componentName": "ListStart",
+      "name": "List start",
+      "category": "Layout"
+    },
+    {
+      "id": "list-todo",
+      "componentName": "ListTodo",
+      "name": "List todo",
+      "category": "Editor"
+    },
+    {
+      "id": "list-video",
+      "componentName": "ListVideo",
+      "name": "List video",
+      "category": "Media"
+    },
+    {
+      "id": "list-x",
+      "componentName": "ListX",
+      "name": "List x",
+      "category": "Editor"
+    },
+    {
+      "id": "locate",
+      "componentName": "Locate",
+      "name": "Locate",
+      "category": "Travel"
+    },
+    {
+      "id": "locate-fixed",
+      "componentName": "LocateFixed",
+      "name": "Locate fixed",
+      "category": "Travel"
+    },
+    {
+      "id": "lock-keyhole",
+      "componentName": "LockKeyhole",
+      "name": "Lock keyhole",
+      "category": "Security"
+    },
+    {
+      "id": "lock-keyhole-open",
+      "componentName": "LockKeyholeOpen",
+      "name": "Lock keyhole open",
+      "category": "Security"
+    },
+    {
+      "id": "lock-open",
+      "componentName": "LockOpen",
+      "name": "Lock open",
+      "category": "Security"
+    },
+    {
+      "id": "log-in",
+      "componentName": "LogIn",
+      "name": "Log in",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "log-out",
+      "componentName": "LogOut",
+      "name": "Log out",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "lollipop",
+      "componentName": "Lollipop",
+      "name": "Lollipop",
+      "category": "Food & drink"
+    },
+    {
+      "id": "luggage",
+      "componentName": "Luggage",
+      "name": "Luggage",
+      "category": "Travel"
+    },
+    {
+      "id": "mail-check",
+      "componentName": "MailCheck",
+      "name": "Mail check",
+      "category": "Communication"
+    },
+    {
+      "id": "mail-open",
+      "componentName": "MailOpen",
+      "name": "Mail open",
+      "category": "Communication"
+    },
+    {
+      "id": "mail-plus",
+      "componentName": "MailPlus",
+      "name": "Mail plus",
+      "category": "Communication"
+    },
+    {
+      "id": "mail-search",
+      "componentName": "MailSearch",
+      "name": "Mail search",
+      "category": "Communication"
+    },
+    {
+      "id": "mail-warning",
+      "componentName": "MailWarning",
+      "name": "Mail warning",
+      "category": "Communication"
+    },
+    {
+      "id": "mail-x",
+      "componentName": "MailX",
+      "name": "Mail x",
+      "category": "Communication"
+    },
+    {
+      "id": "mailbox",
+      "componentName": "Mailbox",
+      "name": "Mailbox",
+      "category": "Home & lifestyle"
+    },
+    {
+      "id": "mails",
+      "componentName": "Mails",
+      "name": "Mails",
+      "category": "Communication"
+    },
+    {
+      "id": "map-pin",
+      "componentName": "MapPin",
+      "name": "Map pin",
+      "category": "Travel"
+    },
+    {
+      "id": "map-pin-check",
+      "componentName": "MapPinCheck",
+      "name": "Map pin check",
+      "category": "Travel"
+    },
+    {
+      "id": "map-pin-house",
+      "componentName": "MapPinHouse",
+      "name": "Map pin house",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "map-pin-minus",
+      "componentName": "MapPinMinus",
+      "name": "Map pin minus",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "map-pin-off",
+      "componentName": "MapPinOff",
+      "name": "Map pin off",
+      "category": "Travel"
+    },
+    {
+      "id": "map-pin-plus",
+      "componentName": "MapPinPlus",
+      "name": "Map pin plus",
+      "category": "Travel"
+    },
+    {
+      "id": "map-pin-x",
+      "componentName": "MapPinX",
+      "name": "Map pin x",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "map-pinned",
+      "componentName": "MapPinned",
+      "name": "Map pinned",
+      "category": "Travel"
+    },
+    {
+      "id": "map-plus",
+      "componentName": "MapPlus",
+      "name": "Map plus",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "martini",
+      "componentName": "Martini",
+      "name": "Martini",
+      "category": "Food & drink"
+    },
+    {
+      "id": "maximize",
+      "componentName": "Maximize",
+      "name": "Maximize",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "maximize-2",
+      "componentName": "Maximize2",
+      "name": "Maximize 2",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "medal",
+      "componentName": "Medal",
+      "name": "Medal",
+      "category": "Commerce"
+    },
+    {
+      "id": "meh",
+      "componentName": "Meh",
+      "name": "Meh",
+      "category": "Communication"
+    },
+    {
+      "id": "memory-stick",
+      "componentName": "MemoryStick",
+      "name": "Memory stick",
+      "category": "Devices"
+    },
+    {
+      "id": "menu",
+      "componentName": "Menu",
+      "name": "Menu",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "merge",
+      "componentName": "Merge",
+      "name": "Merge",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "message-check",
+      "componentName": "MessageCheck",
+      "name": "Message check",
+      "category": "Communication"
+    },
+    {
+      "id": "message-circle",
+      "componentName": "MessageCircle",
+      "name": "Message circle",
+      "category": "Communication"
+    },
+    {
+      "id": "message-plus",
+      "componentName": "MessagePlus",
+      "name": "Message plus",
+      "category": "Communication"
+    },
+    {
+      "id": "message-square",
+      "componentName": "MessageSquare",
+      "name": "Message square",
+      "category": "Communication"
+    },
+    {
+      "id": "message-x",
+      "componentName": "MessageX",
+      "name": "Message x",
+      "category": "Communication"
+    },
+    {
+      "id": "messages-square",
+      "componentName": "MessagesSquare",
+      "name": "Messages square",
+      "category": "Communication"
+    },
+    {
+      "id": "mic",
+      "componentName": "Mic",
+      "name": "Mic",
+      "category": "Media"
+    },
+    {
+      "id": "mic-2",
+      "componentName": "Mic2",
+      "name": "Mic 2",
+      "category": "Media"
+    },
+    {
+      "id": "mic-off",
+      "componentName": "MicOff",
+      "name": "Mic off",
+      "category": "Media"
+    },
+    {
+      "id": "mic-vocal",
+      "componentName": "MicVocal",
+      "name": "Mic vocal",
+      "category": "Media"
+    },
+    {
+      "id": "microchip",
+      "componentName": "Microchip",
+      "name": "Microchip",
+      "category": "Devices"
+    },
+    {
+      "id": "microscope",
+      "componentName": "Microscope",
+      "name": "Microscope",
+      "category": "Science"
+    },
+    {
+      "id": "microwave",
+      "componentName": "Microwave",
+      "name": "Microwave",
+      "category": "Home & lifestyle"
+    },
+    {
+      "id": "milestone",
+      "componentName": "Milestone",
+      "name": "Milestone",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "milk",
+      "componentName": "Milk",
+      "name": "Milk",
+      "category": "Food & drink"
+    },
+    {
+      "id": "minimize",
+      "componentName": "Minimize",
+      "name": "Minimize",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "minimize-2",
+      "componentName": "Minimize2",
+      "name": "Minimize 2",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "minus",
+      "componentName": "Minus",
+      "name": "Minus",
+      "category": "Interface"
+    },
+    {
+      "id": "minus-circle",
+      "componentName": "MinusCircle",
+      "name": "Minus circle",
+      "category": "Interface"
+    },
+    {
+      "id": "monitor",
+      "componentName": "Monitor",
+      "name": "Monitor",
+      "category": "Devices"
+    },
+    {
+      "id": "monitor-check",
+      "componentName": "MonitorCheck",
+      "name": "Monitor check",
+      "category": "Devices"
+    },
+    {
+      "id": "monitor-off",
+      "componentName": "MonitorOff",
+      "name": "Monitor off",
+      "category": "Devices"
+    },
+    {
+      "id": "monitor-play",
+      "componentName": "MonitorPlay",
+      "name": "Monitor play",
+      "category": "Devices"
+    },
+    {
+      "id": "moon-star",
+      "componentName": "MoonStar",
+      "name": "Moon star",
+      "category": "Weather"
+    },
+    {
+      "id": "more-horizontal",
+      "componentName": "MoreHorizontal",
+      "name": "More horizontal",
+      "category": "Interface"
+    },
+    {
+      "id": "more-vertical",
+      "componentName": "MoreVertical",
+      "name": "More vertical",
+      "category": "Interface"
+    },
+    {
+      "id": "mountain",
+      "componentName": "Mountain",
+      "name": "Mountain",
+      "category": "Nature"
+    },
+    {
+      "id": "mountain-snow",
+      "componentName": "MountainSnow",
+      "name": "Mountain snow",
+      "category": "Nature"
+    },
+    {
+      "id": "mouse",
+      "componentName": "Mouse",
+      "name": "Mouse",
+      "category": "Devices"
+    },
+    {
+      "id": "mouse-off",
+      "componentName": "MouseOff",
+      "name": "Mouse off",
+      "category": "Devices"
+    },
+    {
+      "id": "mouse-pointer",
+      "componentName": "MousePointer",
+      "name": "Mouse pointer",
+      "category": "Interface"
+    },
+    {
+      "id": "mouse-pointer-click",
+      "componentName": "MousePointerClick",
+      "name": "Mouse pointer click",
+      "category": "Interface"
+    },
+    {
+      "id": "move",
+      "componentName": "Move",
+      "name": "Move",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "move-diagonal",
+      "componentName": "MoveDiagonal",
+      "name": "Move diagonal",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "move-diagonal-2",
+      "componentName": "MoveDiagonal2",
+      "name": "Move diagonal 2",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "move-horizontal",
+      "componentName": "MoveHorizontal",
+      "name": "Move horizontal",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "move-vertical",
+      "componentName": "MoveVertical",
+      "name": "Move vertical",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "music",
+      "componentName": "Music",
+      "name": "Music",
+      "category": "Media"
+    },
+    {
+      "id": "music-2",
+      "componentName": "Music2",
+      "name": "Music 2",
+      "category": "Media"
+    },
+    {
+      "id": "navigation",
+      "componentName": "Navigation",
+      "name": "Navigation",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "navigation-2",
+      "componentName": "Navigation2",
+      "name": "Navigation 2",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "navigation-off",
+      "componentName": "NavigationOff",
+      "name": "Navigation off",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "network",
+      "componentName": "Network",
+      "name": "Network",
+      "category": "Development"
+    },
+    {
+      "id": "newspaper",
+      "componentName": "Newspaper",
+      "name": "Newspaper",
+      "category": "Files"
+    },
+    {
+      "id": "nfc",
+      "componentName": "Nfc",
+      "name": "NFC",
+      "category": "Communication"
+    },
+    {
+      "id": "notebook",
+      "componentName": "Notebook",
+      "name": "Notebook",
+      "category": "Files"
+    },
+    {
+      "id": "nut",
+      "componentName": "Nut",
+      "name": "Nut",
+      "category": "Tools"
+    },
+    {
+      "id": "octagon",
+      "componentName": "Octagon",
+      "name": "Octagon",
+      "category": "Design"
+    },
+    {
+      "id": "octagon-alert",
+      "componentName": "OctagonAlert",
+      "name": "Octagon alert",
+      "category": "Time & dates"
+    },
+    {
+      "id": "octagon-x",
+      "componentName": "OctagonX",
+      "name": "Octagon x",
+      "category": "Time & dates"
+    },
+    {
+      "id": "omega",
+      "componentName": "Omega",
+      "name": "Omega",
+      "category": "Interface"
+    },
+    {
+      "id": "option",
+      "componentName": "OptionIcon",
+      "name": "Option",
+      "category": "Development"
+    },
+    {
+      "id": "orbit",
+      "componentName": "Orbit",
+      "name": "Orbit",
+      "category": "Science"
+    },
+    {
+      "id": "origami",
+      "componentName": "Origami",
+      "name": "Origami",
+      "category": "Design"
+    },
+    {
+      "id": "outdent",
+      "componentName": "Outdent",
+      "name": "Outdent",
+      "category": "Editor"
+    },
+    {
+      "id": "package",
+      "componentName": "Package",
+      "name": "Package",
+      "category": "Commerce"
+    },
+    {
+      "id": "package-2",
+      "componentName": "Package2",
+      "name": "Package 2",
+      "category": "Commerce"
+    },
+    {
+      "id": "package-check",
+      "componentName": "PackageCheck",
+      "name": "Package check",
+      "category": "Commerce"
+    },
+    {
+      "id": "package-minus",
+      "componentName": "PackageMinus",
+      "name": "Package minus",
+      "category": "Commerce"
+    },
+    {
+      "id": "package-open",
+      "componentName": "PackageOpen",
+      "name": "Package open",
+      "category": "Commerce"
+    },
+    {
+      "id": "package-plus",
+      "componentName": "PackagePlus",
+      "name": "Package plus",
+      "category": "Commerce"
+    },
+    {
+      "id": "package-search",
+      "componentName": "PackageSearch",
+      "name": "Package search",
+      "category": "Commerce"
+    },
+    {
+      "id": "package-x",
+      "componentName": "PackageX",
+      "name": "Package x",
+      "category": "Commerce"
+    },
+    {
+      "id": "paint-bucket",
+      "componentName": "PaintBucket",
+      "name": "Paint bucket",
+      "category": "Editor"
+    },
+    {
+      "id": "paint-roller",
+      "componentName": "PaintRoller",
+      "name": "Paint roller",
+      "category": "Editor"
+    },
+    {
+      "id": "paintbrush",
+      "componentName": "Paintbrush",
+      "name": "Paintbrush",
+      "category": "Design"
+    },
+    {
+      "id": "palmtree",
+      "componentName": "Palmtree",
+      "name": "Palmtree",
+      "category": "Nature"
+    },
+    {
+      "id": "panel-bottom",
+      "componentName": "PanelBottom",
+      "name": "Panel bottom",
+      "category": "Layout"
+    },
+    {
+      "id": "panel-bottom-close",
+      "componentName": "PanelBottomClose",
+      "name": "Panel bottom close",
+      "category": "Layout"
+    },
+    {
+      "id": "panel-left",
+      "componentName": "PanelLeft",
+      "name": "Panel left",
+      "category": "Interface"
+    },
+    {
+      "id": "panel-left-close",
+      "componentName": "PanelLeftClose",
+      "name": "Panel left close",
+      "category": "Layout"
+    },
+    {
+      "id": "panel-right",
+      "componentName": "PanelRight",
+      "name": "Panel right",
+      "category": "Interface"
+    },
+    {
+      "id": "panel-right-close",
+      "componentName": "PanelRightClose",
+      "name": "Panel right close",
+      "category": "Layout"
+    },
+    {
+      "id": "panel-top",
+      "componentName": "PanelTop",
+      "name": "Panel top",
+      "category": "Interface"
+    },
+    {
+      "id": "paperclip",
+      "componentName": "Paperclip",
+      "name": "Paperclip",
+      "category": "Files"
+    },
+    {
+      "id": "parking-circle",
+      "componentName": "ParkingCircle",
+      "name": "Parking circle",
+      "category": "Travel"
+    },
+    {
+      "id": "party-popper",
+      "componentName": "PartyPopper",
+      "name": "Party popper",
+      "category": "Communication"
+    },
+    {
+      "id": "passport",
+      "componentName": "Passport",
+      "name": "Passport",
+      "category": "Travel"
+    },
+    {
+      "id": "pause",
+      "componentName": "Pause",
+      "name": "Pause",
+      "category": "Media"
+    },
+    {
+      "id": "paw-print",
+      "componentName": "PawPrint",
+      "name": "Paw print",
+      "category": "Nature"
+    },
+    {
+      "id": "pen",
+      "componentName": "Pen",
+      "name": "Pen",
+      "category": "Editor"
+    },
+    {
+      "id": "pen-tool",
+      "componentName": "PenTool",
+      "name": "Pen tool",
+      "category": "Editor"
+    },
+    {
+      "id": "pencil",
+      "componentName": "Pencil",
+      "name": "Pencil",
+      "category": "Editor"
+    },
+    {
+      "id": "pencil-ruler",
+      "componentName": "PencilRuler",
+      "name": "Pencil ruler",
+      "category": "Editor"
+    },
+    {
+      "id": "pentagon",
+      "componentName": "Pentagon",
+      "name": "Pentagon",
+      "category": "Design"
+    },
+    {
+      "id": "percent",
+      "componentName": "Percent",
+      "name": "Percent",
+      "category": "Commerce"
+    },
+    {
+      "id": "person-standing",
+      "componentName": "PersonStanding",
+      "name": "Person standing",
+      "category": "Users"
+    },
+    {
+      "id": "phone-call",
+      "componentName": "PhoneCall",
+      "name": "Phone call",
+      "category": "Communication"
+    },
+    {
+      "id": "phone-forwarded",
+      "componentName": "PhoneForwarded",
+      "name": "Phone forwarded",
+      "category": "Communication"
+    },
+    {
+      "id": "phone-incoming",
+      "componentName": "PhoneIncoming",
+      "name": "Phone incoming",
+      "category": "Communication"
+    },
+    {
+      "id": "phone-missed",
+      "componentName": "PhoneMissed",
+      "name": "Phone missed",
+      "category": "Communication"
+    },
+    {
+      "id": "phone-off",
+      "componentName": "PhoneOff",
+      "name": "Phone off",
+      "category": "Communication"
+    },
+    {
+      "id": "phone-outgoing",
+      "componentName": "PhoneOutgoing",
+      "name": "Phone outgoing",
+      "category": "Communication"
+    },
+    {
+      "id": "pi",
+      "componentName": "Pi",
+      "name": "Pi",
+      "category": "Interface"
+    },
+    {
+      "id": "piano",
+      "componentName": "Piano",
+      "name": "Piano",
+      "category": "Media"
+    },
+    {
+      "id": "picture-in-picture",
+      "componentName": "PictureInPicture",
+      "name": "Picture in picture",
+      "category": "Media"
+    },
+    {
+      "id": "pie-chart",
+      "componentName": "PieChart",
+      "name": "Pie chart",
+      "category": "Data & charts"
+    },
+    {
+      "id": "piggy-bank",
+      "componentName": "PiggyBank",
+      "name": "Piggy bank",
+      "category": "Commerce"
+    },
+    {
+      "id": "pilcrow",
+      "componentName": "Pilcrow",
+      "name": "Pilcrow",
+      "category": "Editor"
+    },
+    {
+      "id": "pill",
+      "componentName": "Pill",
+      "name": "Pill",
+      "category": "Health"
+    },
+    {
+      "id": "pill-bottle",
+      "componentName": "PillBottle",
+      "name": "Pill bottle",
+      "category": "Health"
+    },
+    {
+      "id": "pipette",
+      "componentName": "Pipette",
+      "name": "Pipette",
+      "category": "Editor"
+    },
+    {
+      "id": "pizza",
+      "componentName": "Pizza",
+      "name": "Pizza",
+      "category": "Food & drink"
+    },
+    {
+      "id": "plane-landing",
+      "componentName": "PlaneLanding",
+      "name": "Plane landing",
+      "category": "Travel"
+    },
+    {
+      "id": "plane-takeoff",
+      "componentName": "PlaneTakeoff",
+      "name": "Plane takeoff",
+      "category": "Travel"
+    },
+    {
+      "id": "play",
+      "componentName": "Play",
+      "name": "Play",
+      "category": "Media"
+    },
+    {
+      "id": "plug",
+      "componentName": "Plug",
+      "name": "Plug",
+      "category": "Devices"
+    },
+    {
+      "id": "plug-2",
+      "componentName": "Plug2",
+      "name": "Plug 2",
+      "category": "Interface"
+    },
+    {
+      "id": "plug-zap",
+      "componentName": "PlugZap",
+      "name": "Plug zap",
+      "category": "Devices"
+    },
+    {
+      "id": "plus",
+      "componentName": "Plus",
+      "name": "Plus",
+      "category": "Interface"
+    },
+    {
+      "id": "plus-circle",
+      "componentName": "PlusCircle",
+      "name": "Plus circle",
+      "category": "Interface"
+    },
+    {
+      "id": "podcast",
+      "componentName": "Podcast",
+      "name": "Podcast",
+      "category": "Media"
+    },
+    {
+      "id": "pointer",
+      "componentName": "Pointer",
+      "name": "Pointer",
+      "category": "Interface"
+    },
+    {
+      "id": "popcorn",
+      "componentName": "Popcorn",
+      "name": "Popcorn",
+      "category": "Food & drink"
+    },
+    {
+      "id": "pound-sterling",
+      "componentName": "PoundSterling",
+      "name": "Pound sterling",
+      "category": "Commerce"
+    },
+    {
+      "id": "power",
+      "componentName": "Power",
+      "name": "Power",
+      "category": "Interface"
+    },
+    {
+      "id": "power-off",
+      "componentName": "PowerOff",
+      "name": "Power off",
+      "category": "Interface"
+    },
+    {
+      "id": "presentation",
+      "componentName": "Presentation",
+      "name": "Presentation",
+      "category": "Data & charts"
+    },
+    {
+      "id": "printer",
+      "componentName": "Printer",
+      "name": "Printer",
+      "category": "Files"
+    },
+    {
+      "id": "printer-check",
+      "componentName": "PrinterCheck",
+      "name": "Printer check",
+      "category": "Devices"
+    },
+    {
+      "id": "projector",
+      "componentName": "Projector",
+      "name": "Projector",
+      "category": "Devices"
+    },
+    {
+      "id": "puzzle",
+      "componentName": "Puzzle",
+      "name": "Puzzle",
+      "category": "Sports & games"
+    },
+    {
+      "id": "pyramid",
+      "componentName": "Pyramid",
+      "name": "Pyramid",
+      "category": "Design"
+    },
+    {
+      "id": "qr-code",
+      "componentName": "QrCode",
+      "name": "QR code",
+      "category": "Commerce"
+    },
+    {
+      "id": "quote",
+      "componentName": "Quote",
+      "name": "Quote",
+      "category": "Editor"
+    },
+    {
+      "id": "radar",
+      "componentName": "Radar",
+      "name": "Radar",
+      "category": "Devices"
+    },
+    {
+      "id": "radiation",
+      "componentName": "Radiation",
+      "name": "Radiation",
+      "category": "Science"
+    },
+    {
+      "id": "radio",
+      "componentName": "Radio",
+      "name": "Radio",
+      "category": "Media"
+    },
+    {
+      "id": "radio-receiver",
+      "componentName": "RadioReceiver",
+      "name": "Radio receiver",
+      "category": "Devices"
+    },
+    {
+      "id": "radio-tower",
+      "componentName": "RadioTower",
+      "name": "Radio tower",
+      "category": "Communication"
+    },
+    {
+      "id": "rainbow",
+      "componentName": "Rainbow",
+      "name": "Rainbow",
+      "category": "Weather"
+    },
+    {
+      "id": "receipt-text",
+      "componentName": "ReceiptText",
+      "name": "Receipt text",
+      "category": "Commerce"
+    },
+    {
+      "id": "rectangle-ellipsis",
+      "componentName": "RectangleEllipsis",
+      "name": "Rectangle ellipsis",
+      "category": "Security"
+    },
+    {
+      "id": "redo",
+      "componentName": "Redo",
+      "name": "Redo",
+      "category": "Editor"
+    },
+    {
+      "id": "redo-2",
+      "componentName": "Redo2",
+      "name": "Redo 2",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "refresh",
+      "componentName": "Refresh",
+      "name": "Refresh",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "refresh-ccw-dot",
+      "componentName": "RefreshCcwDot",
+      "name": "Refresh CCW dot",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "refrigerator",
+      "componentName": "Refrigerator",
+      "name": "Refrigerator",
+      "category": "Home & lifestyle"
+    },
+    {
+      "id": "regex",
+      "componentName": "Regex",
+      "name": "Regex",
+      "category": "Development"
+    },
+    {
+      "id": "remove-formatting",
+      "componentName": "RemoveFormatting",
+      "name": "Remove formatting",
+      "category": "Editor"
+    },
+    {
+      "id": "repeat",
+      "componentName": "Repeat",
+      "name": "Repeat",
+      "category": "Media"
+    },
+    {
+      "id": "repeat-1",
+      "componentName": "Repeat1",
+      "name": "Repeat 1",
+      "category": "Media"
+    },
+    {
+      "id": "repeat-2",
+      "componentName": "Repeat2",
+      "name": "Repeat 2",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "reply",
+      "componentName": "Reply",
+      "name": "Reply",
+      "category": "Communication"
+    },
+    {
+      "id": "reply-all",
+      "componentName": "ReplyAll",
+      "name": "Reply all",
+      "category": "Communication"
+    },
+    {
+      "id": "rewind",
+      "componentName": "Rewind",
+      "name": "Rewind",
+      "category": "Media"
+    },
+    {
+      "id": "ribbon",
+      "componentName": "Ribbon",
+      "name": "Ribbon",
+      "category": "Commerce"
+    },
+    {
+      "id": "rocking-chair",
+      "componentName": "RockingChair",
+      "name": "Rocking chair",
+      "category": "Home & lifestyle"
+    },
+    {
+      "id": "rotate-3d",
+      "componentName": "Rotate3d",
+      "name": "Rotate 3d",
+      "category": "Editor"
+    },
+    {
+      "id": "rotate-ccw",
+      "componentName": "RotateCcw",
+      "name": "Rotate ccw",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "rotate-cw",
+      "componentName": "RotateCw",
+      "name": "Rotate cw",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "route",
+      "componentName": "Route",
+      "name": "Route",
+      "category": "Travel"
+    },
+    {
+      "id": "route-off",
+      "componentName": "RouteOff",
+      "name": "Route off",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "router",
+      "componentName": "Router",
+      "name": "Router",
+      "category": "Devices"
+    },
+    {
+      "id": "rows",
+      "componentName": "Rows",
+      "name": "Rows",
+      "category": "Interface"
+    },
+    {
+      "id": "rss",
+      "componentName": "Rss",
+      "name": "RSS",
+      "category": "Communication"
+    },
+    {
+      "id": "ruler",
+      "componentName": "Ruler",
+      "name": "Ruler",
+      "category": "Editor"
+    },
+    {
+      "id": "satellite-dish",
+      "componentName": "SatelliteDish",
+      "name": "Satellite dish",
+      "category": "Devices"
+    },
+    {
+      "id": "save",
+      "componentName": "Save",
+      "name": "Save",
+      "category": "Files"
+    },
+    {
+      "id": "scale",
+      "componentName": "Scale",
+      "name": "Scale",
+      "category": "Commerce"
+    },
+    {
+      "id": "scaling",
+      "componentName": "Scaling",
+      "name": "Scaling",
+      "category": "Editor"
+    },
+    {
+      "id": "scan",
+      "componentName": "Scan",
+      "name": "Scan",
+      "category": "Interface"
+    },
+    {
+      "id": "scan-barcode",
+      "componentName": "ScanBarcode",
+      "name": "Scan barcode",
+      "category": "Commerce"
+    },
+    {
+      "id": "scan-eye",
+      "componentName": "ScanEye",
+      "name": "Scan eye",
+      "category": "Security"
+    },
+    {
+      "id": "scan-face",
+      "componentName": "ScanFace",
+      "name": "Scan face",
+      "category": "Security"
+    },
+    {
+      "id": "scan-line",
+      "componentName": "ScanLine",
+      "name": "Scan line",
+      "category": "Interface"
+    },
+    {
+      "id": "scatter-chart",
+      "componentName": "ScatterChart",
+      "name": "Scatter chart",
+      "category": "Data & charts"
+    },
+    {
+      "id": "school",
+      "componentName": "School",
+      "name": "School",
+      "category": "Travel"
+    },
+    {
+      "id": "scissors",
+      "componentName": "Scissors",
+      "name": "Scissors",
+      "category": "Files"
+    },
+    {
+      "id": "screen-share",
+      "componentName": "ScreenShare",
+      "name": "Screen share",
+      "category": "Media"
+    },
+    {
+      "id": "scroll-text",
+      "componentName": "ScrollText",
+      "name": "Scroll text",
+      "category": "Files"
+    },
+    {
+      "id": "sd-card",
+      "componentName": "SdCard",
+      "name": "SD card",
+      "category": "Devices"
+    },
+    {
+      "id": "search",
+      "componentName": "Search",
+      "name": "Search",
+      "category": "Interface"
+    },
+    {
+      "id": "send-horizontal",
+      "componentName": "SendHorizontal",
+      "name": "Send horizontal",
+      "category": "Communication"
+    },
+    {
+      "id": "send-to-back",
+      "componentName": "SendToBack",
+      "name": "Send to back",
+      "category": "Design"
+    },
+    {
+      "id": "server",
+      "componentName": "Server",
+      "name": "Server",
+      "category": "Development"
+    },
+    {
+      "id": "server-cog",
+      "componentName": "ServerCog",
+      "name": "Server cog",
+      "category": "Development"
+    },
+    {
+      "id": "server-crash",
+      "componentName": "ServerCrash",
+      "name": "Server crash",
+      "category": "Development"
+    },
+    {
+      "id": "server-off",
+      "componentName": "ServerOff",
+      "name": "Server off",
+      "category": "Development"
+    },
+    {
+      "id": "settings",
+      "componentName": "Settings",
+      "name": "Settings",
+      "category": "Interface"
+    },
+    {
+      "id": "shapes",
+      "componentName": "Shapes",
+      "name": "Shapes",
+      "category": "Editor"
+    },
+    {
+      "id": "share",
+      "componentName": "Share",
+      "name": "Share",
+      "category": "Communication"
+    },
+    {
+      "id": "share-2",
+      "componentName": "Share2",
+      "name": "Share 2",
+      "category": "Communication"
+    },
+    {
+      "id": "shield",
+      "componentName": "Shield",
+      "name": "Shield",
+      "category": "Security"
+    },
+    {
+      "id": "shield-alert",
+      "componentName": "ShieldAlert",
+      "name": "Shield alert",
+      "category": "Security"
+    },
+    {
+      "id": "shield-ban",
+      "componentName": "ShieldBan",
+      "name": "Shield ban",
+      "category": "Security"
+    },
+    {
+      "id": "shield-check",
+      "componentName": "ShieldCheck",
+      "name": "Shield check",
+      "category": "Security"
+    },
+    {
+      "id": "shield-ellipsis",
+      "componentName": "ShieldEllipsis",
+      "name": "Shield ellipsis",
+      "category": "Security"
+    },
+    {
+      "id": "shield-minus",
+      "componentName": "ShieldMinus",
+      "name": "Shield minus",
+      "category": "Security"
+    },
+    {
+      "id": "shield-off",
+      "componentName": "ShieldOff",
+      "name": "Shield off",
+      "category": "Security"
+    },
+    {
+      "id": "shield-plus",
+      "componentName": "ShieldPlus",
+      "name": "Shield plus",
+      "category": "Health"
+    },
+    {
+      "id": "shield-question",
+      "componentName": "ShieldQuestion",
+      "name": "Shield question",
+      "category": "Security"
+    },
+    {
+      "id": "shield-x",
+      "componentName": "ShieldX",
+      "name": "Shield x",
+      "category": "Security"
+    },
+    {
+      "id": "ship",
+      "componentName": "Ship",
+      "name": "Ship",
+      "category": "Travel"
+    },
+    {
+      "id": "ship-wheel",
+      "componentName": "ShipWheel",
+      "name": "Ship wheel",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "shirt",
+      "componentName": "Shirt",
+      "name": "Shirt",
+      "category": "Commerce"
+    },
+    {
+      "id": "shopping-bag",
+      "componentName": "ShoppingBag",
+      "name": "Shopping bag",
+      "category": "Commerce"
+    },
+    {
+      "id": "shopping-basket",
+      "componentName": "ShoppingBasket",
+      "name": "Shopping basket",
+      "category": "Commerce"
+    },
+    {
+      "id": "shower-head",
+      "componentName": "ShowerHead",
+      "name": "Shower head",
+      "category": "Home & lifestyle"
+    },
+    {
+      "id": "shrink",
+      "componentName": "Shrink",
+      "name": "Shrink",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "shuffle",
+      "componentName": "Shuffle",
+      "name": "Shuffle",
+      "category": "Media"
+    },
+    {
+      "id": "sidebar",
+      "componentName": "Sidebar",
+      "name": "Sidebar",
+      "category": "Layout"
+    },
+    {
+      "id": "sigma",
+      "componentName": "Sigma",
+      "name": "Sigma",
+      "category": "Interface"
+    },
+    {
+      "id": "signal",
+      "componentName": "Signal",
+      "name": "Signal",
+      "category": "Devices"
+    },
+    {
+      "id": "signal-high",
+      "componentName": "SignalHigh",
+      "name": "Signal high",
+      "category": "Devices"
+    },
+    {
+      "id": "signal-low",
+      "componentName": "SignalLow",
+      "name": "Signal low",
+      "category": "Devices"
+    },
+    {
+      "id": "signature",
+      "componentName": "Signature",
+      "name": "Signature",
+      "category": "Editor"
+    },
+    {
+      "id": "signpost",
+      "componentName": "Signpost",
+      "name": "Signpost",
+      "category": "Travel"
+    },
+    {
+      "id": "signpost-big",
+      "componentName": "SignpostBig",
+      "name": "Signpost big",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "sim-card",
+      "componentName": "SimCard",
+      "name": "Sim card",
+      "category": "Devices"
+    },
+    {
+      "id": "siren",
+      "componentName": "Siren",
+      "name": "Siren",
+      "category": "Time & dates"
+    },
+    {
+      "id": "skateboard",
+      "componentName": "Skateboard",
+      "name": "Skateboard",
+      "category": "Sports & games"
+    },
+    {
+      "id": "skip-back",
+      "componentName": "SkipBack",
+      "name": "Skip back",
+      "category": "Media"
+    },
+    {
+      "id": "skip-forward",
+      "componentName": "SkipForward",
+      "name": "Skip forward",
+      "category": "Media"
+    },
+    {
+      "id": "skull",
+      "componentName": "Skull",
+      "name": "Skull",
+      "category": "Users"
+    },
+    {
+      "id": "slash",
+      "componentName": "Slash",
+      "name": "Slash",
+      "category": "Interface"
+    },
+    {
+      "id": "sliders",
+      "componentName": "Sliders",
+      "name": "Sliders",
+      "category": "Interface"
+    },
+    {
+      "id": "sliders-horizontal",
+      "componentName": "SlidersHorizontal",
+      "name": "Sliders horizontal",
+      "category": "Interface"
+    },
+    {
+      "id": "sliders-vertical",
+      "componentName": "SlidersVertical",
+      "name": "Sliders vertical",
+      "category": "Interface"
+    },
+    {
+      "id": "smartphone",
+      "componentName": "Smartphone",
+      "name": "Smartphone",
+      "category": "Devices"
+    },
+    {
+      "id": "smartphone-charging",
+      "componentName": "SmartphoneCharging",
+      "name": "Smartphone charging",
+      "category": "Devices"
+    },
+    {
+      "id": "smile",
+      "componentName": "Smile",
+      "name": "Smile",
+      "category": "Users"
+    },
+    {
+      "id": "smile-plus",
+      "componentName": "SmilePlus",
+      "name": "Smile plus",
+      "category": "Communication"
+    },
+    {
+      "id": "snowflake",
+      "componentName": "Snowflake",
+      "name": "Snowflake",
+      "category": "Weather"
+    },
+    {
+      "id": "sofa",
+      "componentName": "Sofa",
+      "name": "Sofa",
+      "category": "Home & lifestyle"
+    },
+    {
+      "id": "sort",
+      "componentName": "Sort",
+      "name": "Sort",
+      "category": "Interface"
+    },
+    {
+      "id": "spade",
+      "componentName": "Spade",
+      "name": "Spade",
+      "category": "Sports & games"
+    },
+    {
+      "id": "sparkles",
+      "componentName": "Sparkles",
+      "name": "Sparkles",
+      "category": "Interface"
+    },
+    {
+      "id": "speaker",
+      "componentName": "Speaker",
+      "name": "Speaker",
+      "category": "Media"
+    },
+    {
+      "id": "spell-check",
+      "componentName": "SpellCheck",
+      "name": "Spell check",
+      "category": "Editor"
+    },
+    {
+      "id": "spline",
+      "componentName": "Spline",
+      "name": "Spline",
+      "category": "Editor"
+    },
+    {
+      "id": "split",
+      "componentName": "Split",
+      "name": "Split",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "spray-can",
+      "componentName": "SprayCan",
+      "name": "Spray can",
+      "category": "Editor"
+    },
+    {
+      "id": "sprout",
+      "componentName": "Sprout",
+      "name": "Sprout",
+      "category": "Nature"
+    },
+    {
+      "id": "square",
+      "componentName": "Square",
+      "name": "Square",
+      "category": "Design"
+    },
+    {
+      "id": "square-asterisk",
+      "componentName": "SquareAsterisk",
+      "name": "Square asterisk",
+      "category": "Development"
+    },
+    {
+      "id": "square-check",
+      "componentName": "SquareCheck",
+      "name": "Square check",
+      "category": "Interface"
+    },
+    {
+      "id": "square-code",
+      "componentName": "SquareCode",
+      "name": "Square code",
+      "category": "Development"
+    },
+    {
+      "id": "square-dot",
+      "componentName": "SquareDot",
+      "name": "Square dot",
+      "category": "Interface"
+    },
+    {
+      "id": "square-function",
+      "componentName": "SquareFunction",
+      "name": "Square function",
+      "category": "Development"
+    },
+    {
+      "id": "square-minus",
+      "componentName": "SquareMinus",
+      "name": "Square minus",
+      "category": "Interface"
+    },
+    {
+      "id": "square-parking",
+      "componentName": "SquareParking",
+      "name": "Square parking",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "square-percent",
+      "componentName": "SquarePercent",
+      "name": "Square percent",
+      "category": "Commerce"
+    },
+    {
+      "id": "square-plus",
+      "componentName": "SquarePlus",
+      "name": "Square plus",
+      "category": "Interface"
+    },
+    {
+      "id": "square-slash",
+      "componentName": "SquareSlash",
+      "name": "Square slash",
+      "category": "Development"
+    },
+    {
+      "id": "square-terminal",
+      "componentName": "SquareTerminal",
+      "name": "Square terminal",
+      "category": "Development"
+    },
+    {
+      "id": "square-user",
+      "componentName": "SquareUser",
+      "name": "Square user",
+      "category": "Users"
+    },
+    {
+      "id": "square-x",
+      "componentName": "SquareX",
+      "name": "Square x",
+      "category": "Interface"
+    },
+    {
+      "id": "squares-intersect",
+      "componentName": "SquaresIntersect",
+      "name": "Squares intersect",
+      "category": "Design"
+    },
+    {
+      "id": "squares-unite",
+      "componentName": "SquaresUnite",
+      "name": "Squares unite",
+      "category": "Design"
+    },
+    {
+      "id": "squircle",
+      "componentName": "Squircle",
+      "name": "Squircle",
+      "category": "Design"
+    },
+    {
+      "id": "stamp",
+      "componentName": "Stamp",
+      "name": "Stamp",
+      "category": "Editor"
+    },
+    {
+      "id": "step-back",
+      "componentName": "StepBack",
+      "name": "Step back",
+      "category": "Media"
+    },
+    {
+      "id": "step-forward",
+      "componentName": "StepForward",
+      "name": "Step forward",
+      "category": "Media"
+    },
+    {
+      "id": "stethoscope",
+      "componentName": "Stethoscope",
+      "name": "Stethoscope",
+      "category": "Health"
+    },
+    {
+      "id": "sticker",
+      "componentName": "Sticker",
+      "name": "Sticker",
+      "category": "Editor"
+    },
+    {
+      "id": "sticky-note",
+      "componentName": "StickyNote",
+      "name": "Sticky note",
+      "category": "Files"
+    },
+    {
+      "id": "stop",
+      "componentName": "Stop",
+      "name": "Stop",
+      "category": "Media"
+    },
+    {
+      "id": "store",
+      "componentName": "Store",
+      "name": "Store",
+      "category": "Commerce"
+    },
+    {
+      "id": "strikethrough",
+      "componentName": "Strikethrough",
+      "name": "Strikethrough",
+      "category": "Editor"
+    },
+    {
+      "id": "subscript",
+      "componentName": "Subscript",
+      "name": "Subscript",
+      "category": "Editor"
+    },
+    {
+      "id": "subtitles",
+      "componentName": "Subtitles",
+      "name": "Subtitles",
+      "category": "Media"
+    },
+    {
+      "id": "sun",
+      "componentName": "Sun",
+      "name": "Sun",
+      "category": "Weather"
+    },
+    {
+      "id": "sun-dim",
+      "componentName": "SunDim",
+      "name": "Sun dim",
+      "category": "Weather"
+    },
+    {
+      "id": "sun-moon",
+      "componentName": "SunMoon",
+      "name": "Sun moon",
+      "category": "Weather"
+    },
+    {
+      "id": "sun-snow",
+      "componentName": "SunSnow",
+      "name": "Sun snow",
+      "category": "Weather"
+    },
+    {
+      "id": "sunrise",
+      "componentName": "Sunrise",
+      "name": "Sunrise",
+      "category": "Weather"
+    },
+    {
+      "id": "sunset",
+      "componentName": "Sunset",
+      "name": "Sunset",
+      "category": "Weather"
+    },
+    {
+      "id": "superscript",
+      "componentName": "Superscript",
+      "name": "Superscript",
+      "category": "Editor"
+    },
+    {
+      "id": "swatch-book",
+      "componentName": "SwatchBook",
+      "name": "Swatch book",
+      "category": "Editor"
+    },
+    {
+      "id": "switch-camera",
+      "componentName": "SwitchCamera",
+      "name": "Switch camera",
+      "category": "Media"
+    },
+    {
+      "id": "sword",
+      "componentName": "Sword",
+      "name": "Sword",
+      "category": "Tools"
+    },
+    {
+      "id": "swords",
+      "componentName": "Swords",
+      "name": "Swords",
+      "category": "Sports & games"
+    },
+    {
+      "id": "syringe",
+      "componentName": "Syringe",
+      "name": "Syringe",
+      "category": "Health"
+    },
+    {
+      "id": "table",
+      "componentName": "Table",
+      "name": "Table",
+      "category": "Data & charts"
+    },
+    {
+      "id": "table-2",
+      "componentName": "Table2",
+      "name": "Table 2",
+      "category": "Data & charts"
+    },
+    {
+      "id": "table-properties",
+      "componentName": "TableProperties",
+      "name": "Table properties",
+      "category": "Data & charts"
+    },
+    {
+      "id": "tablet",
+      "componentName": "Tablet",
+      "name": "Tablet",
+      "category": "Devices"
+    },
+    {
+      "id": "tablet-smartphone",
+      "componentName": "TabletSmartphone",
+      "name": "Tablet smartphone",
+      "category": "Devices"
+    },
+    {
+      "id": "tag",
+      "componentName": "Tag",
+      "name": "Tag",
+      "category": "Commerce"
+    },
+    {
+      "id": "tags",
+      "componentName": "Tags",
+      "name": "Tags",
+      "category": "Commerce"
+    },
+    {
+      "id": "target",
+      "componentName": "Target",
+      "name": "Target",
+      "category": "Interface"
+    },
+    {
+      "id": "telescope",
+      "componentName": "Telescope",
+      "name": "Telescope",
+      "category": "Science"
+    },
+    {
+      "id": "tennis-ball",
+      "componentName": "TennisBall",
+      "name": "Tennis ball",
+      "category": "Sports & games"
+    },
+    {
+      "id": "tent",
+      "componentName": "Tent",
+      "name": "Tent",
+      "category": "Travel"
+    },
+    {
+      "id": "tent-tree",
+      "componentName": "TentTree",
+      "name": "Tent tree",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "terminal",
+      "componentName": "Terminal",
+      "name": "Terminal",
+      "category": "Development"
+    },
+    {
+      "id": "test-tube",
+      "componentName": "TestTube",
+      "name": "Test tube",
+      "category": "Science"
+    },
+    {
+      "id": "test-tubes",
+      "componentName": "TestTubes",
+      "name": "Test tubes",
+      "category": "Science"
+    },
+    {
+      "id": "text-cursor-input",
+      "componentName": "TextCursorInput",
+      "name": "Text cursor input",
+      "category": "Editor"
+    },
+    {
+      "id": "text-quote",
+      "componentName": "TextQuote",
+      "name": "Text quote",
+      "category": "Editor"
+    },
+    {
+      "id": "thermometer",
+      "componentName": "Thermometer",
+      "name": "Thermometer",
+      "category": "Weather"
+    },
+    {
+      "id": "thermometer-snowflake",
+      "componentName": "ThermometerSnowflake",
+      "name": "Thermometer snowflake",
+      "category": "Weather"
+    },
+    {
+      "id": "thermometer-sun",
+      "componentName": "ThermometerSun",
+      "name": "Thermometer sun",
+      "category": "Weather"
+    },
+    {
+      "id": "thumbs-down",
+      "componentName": "ThumbsDown",
+      "name": "Thumbs down",
+      "category": "Communication"
+    },
+    {
+      "id": "thumbs-up",
+      "componentName": "ThumbsUp",
+      "name": "Thumbs up",
+      "category": "Communication"
+    },
+    {
+      "id": "ticket",
+      "componentName": "Ticket",
+      "name": "Ticket",
+      "category": "Commerce"
+    },
+    {
+      "id": "ticket-check",
+      "componentName": "TicketCheck",
+      "name": "Ticket check",
+      "category": "Commerce"
+    },
+    {
+      "id": "ticket-percent",
+      "componentName": "TicketPercent",
+      "name": "Ticket percent",
+      "category": "Commerce"
+    },
+    {
+      "id": "timer",
+      "componentName": "Timer",
+      "name": "Timer",
+      "category": "Time & dates"
+    },
+    {
+      "id": "timer-off",
+      "componentName": "TimerOff",
+      "name": "Timer off",
+      "category": "Time & dates"
+    },
+    {
+      "id": "timer-reset",
+      "componentName": "TimerReset",
+      "name": "Timer reset",
+      "category": "Time & dates"
+    },
+    {
+      "id": "toggle-right",
+      "componentName": "ToggleRight",
+      "name": "Toggle right",
+      "category": "Interface"
+    },
+    {
+      "id": "toilet",
+      "componentName": "Toilet",
+      "name": "Toilet",
+      "category": "Home & lifestyle"
+    },
+    {
+      "id": "tornado",
+      "componentName": "Tornado",
+      "name": "Tornado",
+      "category": "Weather"
+    },
+    {
+      "id": "torus",
+      "componentName": "Torus",
+      "name": "Torus",
+      "category": "Design"
+    },
+    {
+      "id": "touchpad",
+      "componentName": "Touchpad",
+      "name": "Touchpad",
+      "category": "Devices"
+    },
+    {
+      "id": "traffic-cone",
+      "componentName": "TrafficCone",
+      "name": "Traffic cone",
+      "category": "Travel"
+    },
+    {
+      "id": "train",
+      "componentName": "Train",
+      "name": "Train",
+      "category": "Travel"
+    },
+    {
+      "id": "train-front",
+      "componentName": "TrainFront",
+      "name": "Train front",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "tram-front",
+      "componentName": "TramFront",
+      "name": "Tram front",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "trash",
+      "componentName": "Trash",
+      "name": "Trash",
+      "category": "Interface"
+    },
+    {
+      "id": "tree-deciduous",
+      "componentName": "TreeDeciduous",
+      "name": "Tree deciduous",
+      "category": "Nature"
+    },
+    {
+      "id": "tree-pine",
+      "componentName": "TreePine",
+      "name": "Tree pine",
+      "category": "Nature"
+    },
+    {
+      "id": "trees",
+      "componentName": "Trees",
+      "name": "Trees",
+      "category": "Nature"
+    },
+    {
+      "id": "trending-down",
+      "componentName": "TrendingDown",
+      "name": "Trending down",
+      "category": "Data & charts"
+    },
+    {
+      "id": "trending-up",
+      "componentName": "TrendingUp",
+      "name": "Trending up",
+      "category": "Data & charts"
+    },
+    {
+      "id": "triangle",
+      "componentName": "Triangle",
+      "name": "Triangle",
+      "category": "Design"
+    },
+    {
+      "id": "truck",
+      "componentName": "Truck",
+      "name": "Truck",
+      "category": "Commerce"
+    },
+    {
+      "id": "tv",
+      "componentName": "Tv",
+      "name": "TV",
+      "category": "Media"
+    },
+    {
+      "id": "tv-minimal",
+      "componentName": "TvMinimal",
+      "name": "TV minimal",
+      "category": "Devices"
+    },
+    {
+      "id": "tv-minimal-play",
+      "componentName": "TvMinimalPlay",
+      "name": "TV minimal play",
+      "category": "Media"
+    },
+    {
+      "id": "type",
+      "componentName": "Type",
+      "name": "Type",
+      "category": "Editor"
+    },
+    {
+      "id": "umbrella-off",
+      "componentName": "UmbrellaOff",
+      "name": "Umbrella off",
+      "category": "Weather"
+    },
+    {
+      "id": "underline",
+      "componentName": "Underline",
+      "name": "Underline",
+      "category": "Editor"
+    },
+    {
+      "id": "undo",
+      "componentName": "Undo",
+      "name": "Undo",
+      "category": "Editor"
+    },
+    {
+      "id": "undo-2",
+      "componentName": "Undo2",
+      "name": "Undo 2",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "ungroup",
+      "componentName": "Ungroup",
+      "name": "Ungroup",
+      "category": "Design"
+    },
+    {
+      "id": "unlink",
+      "componentName": "Unlink",
+      "name": "Unlink",
+      "category": "Arrows & navigation"
+    },
+    {
+      "id": "unlock",
+      "componentName": "Unlock",
+      "name": "Unlock",
+      "category": "Security"
+    },
+    {
+      "id": "usb",
+      "componentName": "Usb",
+      "name": "USB",
+      "category": "Devices"
+    },
+    {
+      "id": "user",
+      "componentName": "User",
+      "name": "User",
+      "category": "Users"
+    },
+    {
+      "id": "user-check",
+      "componentName": "UserCheck",
+      "name": "User check",
+      "category": "Users"
+    },
+    {
+      "id": "user-cog",
+      "componentName": "UserCog",
+      "name": "User cog",
+      "category": "Users"
+    },
+    {
+      "id": "user-lock",
+      "componentName": "UserLock",
+      "name": "User lock",
+      "category": "Users"
+    },
+    {
+      "id": "user-minus",
+      "componentName": "UserMinus",
+      "name": "User minus",
+      "category": "Users"
+    },
+    {
+      "id": "user-pen",
+      "componentName": "UserPen",
+      "name": "User pen",
+      "category": "Users"
+    },
+    {
+      "id": "user-plus",
+      "componentName": "UserPlus",
+      "name": "User plus",
+      "category": "Users"
+    },
+    {
+      "id": "user-round",
+      "componentName": "UserRound",
+      "name": "User round",
+      "category": "Users"
+    },
+    {
+      "id": "user-round-check",
+      "componentName": "UserRoundCheck",
+      "name": "User round check",
+      "category": "Users"
+    },
+    {
+      "id": "user-round-cog",
+      "componentName": "UserRoundCog",
+      "name": "User round cog",
+      "category": "Users"
+    },
+    {
+      "id": "user-round-minus",
+      "componentName": "UserRoundMinus",
+      "name": "User round minus",
+      "category": "Users"
+    },
+    {
+      "id": "user-round-pen",
+      "componentName": "UserRoundPen",
+      "name": "User round pen",
+      "category": "Users"
+    },
+    {
+      "id": "user-round-plus",
+      "componentName": "UserRoundPlus",
+      "name": "User round plus",
+      "category": "Users"
+    },
+    {
+      "id": "user-round-search",
+      "componentName": "UserRoundSearch",
+      "name": "User round search",
+      "category": "Users"
+    },
+    {
+      "id": "user-round-x",
+      "componentName": "UserRoundX",
+      "name": "User round x",
+      "category": "Users"
+    },
+    {
+      "id": "user-search",
+      "componentName": "UserSearch",
+      "name": "User search",
+      "category": "Users"
+    },
+    {
+      "id": "user-shield",
+      "componentName": "UserShield",
+      "name": "User shield",
+      "category": "Users"
+    },
+    {
+      "id": "user-x",
+      "componentName": "UserX",
+      "name": "User x",
+      "category": "Users"
+    },
+    {
+      "id": "users",
+      "componentName": "Users",
+      "name": "Users",
+      "category": "Users"
+    },
+    {
+      "id": "users-round",
+      "componentName": "UsersRound",
+      "name": "Users round",
+      "category": "Users"
+    },
+    {
+      "id": "utensils",
+      "componentName": "Utensils",
+      "name": "Utensils",
+      "category": "Food & drink"
+    },
+    {
+      "id": "utensils-crossed",
+      "componentName": "UtensilsCrossed",
+      "name": "Utensils crossed",
+      "category": "Food & drink"
+    },
+    {
+      "id": "vault",
+      "componentName": "Vault",
+      "name": "Vault",
+      "category": "Security"
+    },
+    {
+      "id": "venetian-mask",
+      "componentName": "VenetianMask",
+      "name": "Venetian mask",
+      "category": "Security"
+    },
+    {
+      "id": "vibrate",
+      "componentName": "Vibrate",
+      "name": "Vibrate",
+      "category": "Devices"
+    },
+    {
+      "id": "video",
+      "componentName": "Video",
+      "name": "Video",
+      "category": "Media"
+    },
+    {
+      "id": "video-off",
+      "componentName": "VideoOff",
+      "name": "Video off",
+      "category": "Media"
+    },
+    {
+      "id": "videotape",
+      "componentName": "Videotape",
+      "name": "Videotape",
+      "category": "Media"
+    },
+    {
+      "id": "voicemail",
+      "componentName": "Voicemail",
+      "name": "Voicemail",
+      "category": "Communication"
+    },
+    {
+      "id": "volleyball",
+      "componentName": "Volleyball",
+      "name": "Volleyball",
+      "category": "Sports & games"
+    },
+    {
+      "id": "volume",
+      "componentName": "Volume",
+      "name": "Volume",
+      "category": "Media"
+    },
+    {
+      "id": "volume-1",
+      "componentName": "Volume1",
+      "name": "Volume 1",
+      "category": "Media"
+    },
+    {
+      "id": "volume-2",
+      "componentName": "Volume2",
+      "name": "Volume 2",
+      "category": "Media"
+    },
+    {
+      "id": "volume-high",
+      "componentName": "VolumeHigh",
+      "name": "Volume high",
+      "category": "Media"
+    },
+    {
+      "id": "volume-off",
+      "componentName": "VolumeOff",
+      "name": "Volume off",
+      "category": "Media"
+    },
+    {
+      "id": "volume-x",
+      "componentName": "VolumeX",
+      "name": "Volume x",
+      "category": "Media"
+    },
+    {
+      "id": "wallet",
+      "componentName": "Wallet",
+      "name": "Wallet",
+      "category": "Commerce"
+    },
+    {
+      "id": "wallet-cards",
+      "componentName": "WalletCards",
+      "name": "Wallet cards",
+      "category": "Commerce"
+    },
+    {
+      "id": "wallet-minimal",
+      "componentName": "WalletMinimal",
+      "name": "Wallet minimal",
+      "category": "Commerce"
+    },
+    {
+      "id": "wand",
+      "componentName": "Wand",
+      "name": "Wand",
+      "category": "Editor"
+    },
+    {
+      "id": "wand-sparkles",
+      "componentName": "WandSparkles",
+      "name": "Wand sparkles",
+      "category": "Editor"
+    },
+    {
+      "id": "warehouse",
+      "componentName": "Warehouse",
+      "name": "Warehouse",
+      "category": "Commerce"
+    },
+    {
+      "id": "washing-machine",
+      "componentName": "WashingMachine",
+      "name": "Washing machine",
+      "category": "Home & lifestyle"
+    },
+    {
+      "id": "watch",
+      "componentName": "Watch",
+      "name": "Watch",
+      "category": "Devices"
+    },
+    {
+      "id": "waves",
+      "componentName": "Waves",
+      "name": "Waves",
+      "category": "Weather"
+    },
+    {
+      "id": "waves-ladder",
+      "componentName": "WavesLadder",
+      "name": "Waves ladder",
+      "category": "Sports & games"
+    },
+    {
+      "id": "waypoints",
+      "componentName": "Waypoints",
+      "name": "Waypoints",
+      "category": "Development"
+    },
+    {
+      "id": "webcam",
+      "componentName": "Webcam",
+      "name": "Webcam",
+      "category": "Devices"
+    },
+    {
+      "id": "webhook",
+      "componentName": "Webhook",
+      "name": "Webhook",
+      "category": "Development"
+    },
+    {
+      "id": "weight",
+      "componentName": "Weight",
+      "name": "Weight",
+      "category": "Sports & games"
+    },
+    {
+      "id": "wifi",
+      "componentName": "Wifi",
+      "name": "Wi-Fi",
+      "category": "Devices"
+    },
+    {
+      "id": "wifi-high",
+      "componentName": "WifiHigh",
+      "name": "Wifi high",
+      "category": "Communication"
+    },
+    {
+      "id": "wifi-low",
+      "componentName": "WifiLow",
+      "name": "Wifi low",
+      "category": "Communication"
+    },
+    {
+      "id": "wifi-off",
+      "componentName": "WifiOff",
+      "name": "Wi-Fi off",
+      "category": "Devices"
+    },
+    {
+      "id": "wifi-zero",
+      "componentName": "WifiZero",
+      "name": "Wifi zero",
+      "category": "Devices"
+    },
+    {
+      "id": "wind",
+      "componentName": "Wind",
+      "name": "Wind",
+      "category": "Weather"
+    },
+    {
+      "id": "wine",
+      "componentName": "Wine",
+      "name": "Wine",
+      "category": "Food & drink"
+    },
+    {
+      "id": "workflow",
+      "componentName": "Workflow",
+      "name": "Workflow",
+      "category": "Development"
+    },
+    {
+      "id": "wrap-text",
+      "componentName": "WrapText",
+      "name": "Wrap text",
+      "category": "Editor"
+    },
+    {
+      "id": "wrench",
+      "componentName": "Wrench",
+      "name": "Wrench",
+      "category": "Tools"
+    },
+    {
+      "id": "x",
+      "componentName": "X",
+      "name": "X",
+      "category": "Interface"
+    },
+    {
+      "id": "x-circle",
+      "componentName": "XCircle",
+      "name": "X circle",
+      "category": "Time & dates"
+    },
+    {
+      "id": "zap-off",
+      "componentName": "ZapOff",
+      "name": "Zap off",
+      "category": "Weather"
+    },
+    {
+      "id": "zoom-in",
+      "componentName": "ZoomIn",
+      "name": "Zoom in",
+      "category": "Interface"
+    },
+    {
+      "id": "zoom-out",
+      "componentName": "ZoomOut",
+      "name": "Zoom out",
+      "category": "Interface"
+    }
+  ]
+}

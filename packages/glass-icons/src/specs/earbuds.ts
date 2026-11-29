@@ -1,0 +1,182 @@
+import type { IconSpec } from '../types';
+
+export const spec: IconSpec = {
+  id: 'earbuds',
+  name: 'Earbuds',
+  category: 'Media',
+  viewBox: '0 0 24 24',
+  defs: [
+    {
+      tag: 'filter',
+      id: 'gicon-earbuds-glass-blur',
+      x: '-50%',
+      y: '-50%',
+      width: '200%',
+      height: '200%',
+      filterUnits: 'objectBoundingBox',
+      stdDeviation: 1.6,
+    },
+    {
+      tag: 'mask',
+      id: 'gicon-earbuds-glass-out',
+      maskUnits: 'userSpaceOnUse',
+      x: -12,
+      y: -12,
+      width: 48,
+      height: 48,
+      children: [
+        { tag: 'rect', x: -12, y: -12, width: 48, height: 48, fill: '#fff' },
+        {
+          tag: 'path',
+          d: 'M 4.20 8.16 Q 4.20 6.00 6.00 5.19 L 6.40 5.01 Q 8.20 4.20 9.28 5.64 L 9.52 5.96 Q 10.60 7.40 10.51 10.00 L 10.25 18.10 Q 10.20 19.60 8.76 19.60 L 8.44 19.60 Q 7.00 19.60 7.00 18.10 L 7.00 13.20 Q 7.00 12.20 6.11 11.75 L 5.46 11.43 Q 4.20 10.80 4.20 8.64 Z',
+          fill: '#000',
+          fillRule: 'evenodd',
+        },
+        {
+          tag: 'path',
+          d: 'M 19.80 8.64 Q 19.80 10.80 18.54 11.43 L 17.89 11.75 Q 17.00 12.20 17.00 13.20 L 17.00 18.10 Q 17.00 19.60 15.56 19.60 L 15.24 19.60 Q 13.80 19.60 13.75 18.10 L 13.49 10.00 Q 13.40 7.40 14.48 5.96 L 14.72 5.64 Q 15.80 4.20 17.60 5.01 L 18.00 5.19 Q 19.80 6.00 19.80 8.16 Z',
+          fill: '#000',
+          fillRule: 'evenodd',
+        },
+      ],
+    },
+    {
+      tag: 'mask',
+      id: 'gicon-earbuds-glass-in',
+      maskUnits: 'userSpaceOnUse',
+      x: -12,
+      y: -12,
+      width: 48,
+      height: 48,
+      children: [
+        {
+          tag: 'path',
+          d: 'M 4.20 8.16 Q 4.20 6.00 6.00 5.19 L 6.40 5.01 Q 8.20 4.20 9.28 5.64 L 9.52 5.96 Q 10.60 7.40 10.51 10.00 L 10.25 18.10 Q 10.20 19.60 8.76 19.60 L 8.44 19.60 Q 7.00 19.60 7.00 18.10 L 7.00 13.20 Q 7.00 12.20 6.11 11.75 L 5.46 11.43 Q 4.20 10.80 4.20 8.64 Z',
+          fill: '#fff',
+          fillRule: 'evenodd',
+        },
+        {
+          tag: 'path',
+          d: 'M 19.80 8.64 Q 19.80 10.80 18.54 11.43 L 17.89 11.75 Q 17.00 12.20 17.00 13.20 L 17.00 18.10 Q 17.00 19.60 15.56 19.60 L 15.24 19.60 Q 13.80 19.60 13.75 18.10 L 13.49 10.00 Q 13.40 7.40 14.48 5.96 L 14.72 5.64 Q 15.80 4.20 17.60 5.01 L 18.00 5.19 Q 19.80 6.00 19.80 8.16 Z',
+          fill: '#fff',
+          fillRule: 'evenodd',
+        },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'gicon-earbuds-glass-b0',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 4.2,
+      x2: 0,
+      y2: 20.4,
+      stops: [
+        { stopColor: '#5b5b5e', stopOpacity: 1 },
+        { offset: '1', stopColor: '#161617', stopOpacity: 1 },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'gicon-earbuds-glass-g0',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 4.2,
+      x2: 0,
+      y2: 19.6,
+      stops: [
+        { stopColor: '#e3e3e5', stopOpacity: 0.62 },
+        { offset: '1', stopColor: '#bbbbc0', stopOpacity: 0.62 },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'gicon-earbuds-glass-r0',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 4.2,
+      x2: 0,
+      y2: 13.75,
+      stops: [{ stopColor: '#fff' }, { offset: '1', stopColor: '#fff', stopOpacity: 0 }],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'gicon-earbuds-glass-g1',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 4.2,
+      x2: 0,
+      y2: 19.6,
+      stops: [
+        { stopColor: '#e3e3e5', stopOpacity: 0.62 },
+        { offset: '1', stopColor: '#bbbbc0', stopOpacity: 0.62 },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'gicon-earbuds-glass-r1',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 4.2,
+      x2: 0,
+      y2: 13.75,
+      stops: [{ stopColor: '#fff' }, { offset: '1', stopColor: '#fff', stopOpacity: 0 }],
+    },
+  ],
+  body: [
+    {
+      tag: 'g',
+      mask: 'url(#gicon-earbuds-glass-out)',
+      children: [
+        {
+          tag: 'path',
+          d: 'M 2.20 8.20 A 2.40 2.40 0 1 1 7.00 8.20 A 2.40 2.40 0 1 1 2.20 8.20 Z M 17.00 8.20 A 2.40 2.40 0 1 1 21.80 8.20 A 2.40 2.40 0 1 1 17.00 8.20 Z M 4.85 8.91 Q 4.85 6.75 6.65 5.94 L 7.05 5.76 Q 8.85 4.95 9.93 6.39 L 10.17 6.71 Q 11.25 8.15 11.16 10.75 L 10.90 18.85 Q 10.85 20.35 9.41 20.35 L 9.09 20.35 Q 7.65 20.35 7.65 18.85 L 7.65 13.95 Q 7.65 12.95 6.76 12.50 L 6.11 12.18 Q 4.85 11.55 4.85 9.39 Z M 20.45 9.39 Q 20.45 11.55 19.19 12.18 L 18.54 12.50 Q 17.65 12.95 17.65 13.95 L 17.65 18.85 Q 17.65 20.35 16.21 20.35 L 15.89 20.35 Q 14.45 20.35 14.40 18.85 L 14.14 10.75 Q 14.05 8.15 15.13 6.71 L 15.37 6.39 Q 16.45 4.95 18.25 5.76 L 18.65 5.94 Q 20.45 6.75 20.45 8.91 Z',
+          fill: 'url(#gicon-earbuds-glass-b0)',
+          fillRule: 'nonzero',
+        },
+      ],
+    },
+    {
+      tag: 'g',
+      mask: 'url(#gicon-earbuds-glass-in)',
+      children: [
+        {
+          tag: 'g',
+          filter: 'url(#gicon-earbuds-glass-blur)',
+          children: [
+            {
+              tag: 'path',
+              d: 'M 2.20 8.20 A 2.40 2.40 0 1 1 7.00 8.20 A 2.40 2.40 0 1 1 2.20 8.20 Z M 17.00 8.20 A 2.40 2.40 0 1 1 21.80 8.20 A 2.40 2.40 0 1 1 17.00 8.20 Z M 4.85 8.91 Q 4.85 6.75 6.65 5.94 L 7.05 5.76 Q 8.85 4.95 9.93 6.39 L 10.17 6.71 Q 11.25 8.15 11.16 10.75 L 10.90 18.85 Q 10.85 20.35 9.41 20.35 L 9.09 20.35 Q 7.65 20.35 7.65 18.85 L 7.65 13.95 Q 7.65 12.95 6.76 12.50 L 6.11 12.18 Q 4.85 11.55 4.85 9.39 Z M 20.45 9.39 Q 20.45 11.55 19.19 12.18 L 18.54 12.50 Q 17.65 12.95 17.65 13.95 L 17.65 18.85 Q 17.65 20.35 16.21 20.35 L 15.89 20.35 Q 14.45 20.35 14.40 18.85 L 14.14 10.75 Q 14.05 8.15 15.13 6.71 L 15.37 6.39 Q 16.45 4.95 18.25 5.76 L 18.65 5.94 Q 20.45 6.75 20.45 8.91 Z',
+              fill: 'url(#gicon-earbuds-glass-b0)',
+              fillRule: 'nonzero',
+            },
+          ],
+        },
+      ],
+    },
+    {
+      tag: 'path',
+      d: 'M 4.20 8.16 Q 4.20 6.00 6.00 5.19 L 6.40 5.01 Q 8.20 4.20 9.28 5.64 L 9.52 5.96 Q 10.60 7.40 10.51 10.00 L 10.25 18.10 Q 10.20 19.60 8.76 19.60 L 8.44 19.60 Q 7.00 19.60 7.00 18.10 L 7.00 13.20 Q 7.00 12.20 6.11 11.75 L 5.46 11.43 Q 4.20 10.80 4.20 8.64 Z',
+      fill: 'url(#gicon-earbuds-glass-g0)',
+      fillRule: 'evenodd',
+    },
+    {
+      tag: 'path',
+      d: 'M 4.20 8.16 Q 4.20 6.00 6.00 5.19 L 6.40 5.01 Q 8.20 4.20 9.28 5.64 L 9.52 5.96 Q 10.60 7.40 10.51 10.00 L 10.25 18.10 Q 10.20 19.60 8.76 19.60 L 8.44 19.60 Q 7.00 19.60 7.00 18.10 L 7.00 13.20 Q 7.00 12.20 6.11 11.75 L 5.46 11.43 Q 4.20 10.80 4.20 8.64 Z M 4.95 8.66 Q 4.95 10.34 6.21 10.97 L 7.33 11.52 Q 7.75 11.74 7.75 12.21 L 7.75 17.88 Q 7.75 18.85 8.53 18.85 L 8.70 18.85 Q 9.47 18.85 9.51 17.88 L 9.77 9.71 Q 9.84 7.64 9.00 6.51 L 8.81 6.26 Q 7.96 5.13 6.61 5.74 L 6.30 5.88 Q 4.95 6.48 4.95 8.16 Z',
+      fill: 'url(#gicon-earbuds-glass-r0)',
+      fillRule: 'evenodd',
+    },
+    {
+      tag: 'path',
+      d: 'M 19.80 8.64 Q 19.80 10.80 18.54 11.43 L 17.89 11.75 Q 17.00 12.20 17.00 13.20 L 17.00 18.10 Q 17.00 19.60 15.56 19.60 L 15.24 19.60 Q 13.80 19.60 13.75 18.10 L 13.49 10.00 Q 13.40 7.40 14.48 5.96 L 14.72 5.64 Q 15.80 4.20 17.60 5.01 L 18.00 5.19 Q 19.80 6.00 19.80 8.16 Z',
+      fill: 'url(#gicon-earbuds-glass-g1)',
+      fillRule: 'evenodd',
+    },
+    {
+      tag: 'path',
+      d: 'M 19.80 8.64 Q 19.80 10.80 18.54 11.43 L 17.89 11.75 Q 17.00 12.20 17.00 13.20 L 17.00 18.10 Q 17.00 19.60 15.56 19.60 L 15.24 19.60 Q 13.80 19.60 13.75 18.10 L 13.49 10.00 Q 13.40 7.40 14.48 5.96 L 14.72 5.64 Q 15.80 4.20 17.60 5.01 L 18.00 5.19 Q 19.80 6.00 19.80 8.16 Z M 19.05 8.16 Q 19.05 6.48 17.70 5.88 L 17.39 5.74 Q 16.04 5.13 15.19 6.26 L 15.00 6.51 Q 14.16 7.64 14.23 9.71 L 14.49 17.88 Q 14.53 18.85 15.30 18.85 L 15.47 18.85 Q 16.25 18.85 16.25 17.88 L 16.25 12.21 Q 16.25 11.74 16.67 11.52 L 17.79 10.97 Q 19.05 10.34 19.05 8.66 Z',
+      fill: 'url(#gicon-earbuds-glass-r1)',
+      fillRule: 'evenodd',
+    },
+  ],
+};

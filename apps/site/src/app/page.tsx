@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Arrow } from '@/components/arrow';
 import { BarWall } from '@/components/bar-wall';
 import { CodeBlock } from '@/components/code-block';
+import { GlassIconsPreview } from '@/components/glass-icons-preview';
 import { Hero } from '@/components/hero';
 import { InstallCommand } from '@/components/install-command';
 import { LegacyGalleryLink } from '@/components/legacy-gallery-link';
@@ -64,6 +65,8 @@ export default function Home() {
           <Arrow direction="right" className="btn-arrow size-3.5" />
         </Link>
       </section>
+
+      <GlassIconsPreview />
 
       <section
         id="how"

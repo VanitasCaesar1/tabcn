@@ -49,6 +49,10 @@ export default function RootLayout() {
             <Stack.Screen name="index" options={{ title: 'tabcn', headerShown: false }} />
             <Stack.Screen name="designs/[id]" options={{ title: '', headerShown: false }} />
             <Stack.Screen name="menu" options={{ title: 'Menu', headerShown: false }} />
+            <Stack.Screen
+              name="glass-icons"
+              options={{ title: 'Glass Icons', headerShown: false }}
+            />
           </Stack>
         </PanelThemeProvider>
       </ThemeProvider>

@@ -1,0 +1,192 @@
+import type { IconSpec } from '../types';
+
+export const spec: IconSpec = {
+  id: 'pill-bottle',
+  name: 'Pill bottle',
+  category: 'Health',
+  viewBox: '0 0 24 24',
+  defs: [
+    {
+      tag: 'filter',
+      id: 'gicon-pill-bottle-glass-blur',
+      x: '-50%',
+      y: '-50%',
+      width: '200%',
+      height: '200%',
+      filterUnits: 'objectBoundingBox',
+      stdDeviation: 1.6,
+    },
+    {
+      tag: 'mask',
+      id: 'gicon-pill-bottle-glass-out',
+      maskUnits: 'userSpaceOnUse',
+      x: -12,
+      y: -12,
+      width: 48,
+      height: 48,
+      children: [
+        { tag: 'rect', x: -12, y: -12, width: 48, height: 48, fill: '#fff' },
+        {
+          tag: 'path',
+          d: 'M 8.00 6.40 L 16.00 6.40 A 2.80 2.80 0 0 1 18.80 9.20 L 18.80 18.00 A 2.80 2.80 0 0 1 16.00 20.80 L 8.00 20.80 A 2.80 2.80 0 0 1 5.20 18.00 L 5.20 9.20 A 2.80 2.80 0 0 1 8.00 6.40 Z',
+          fill: '#000',
+          fillRule: 'evenodd',
+        },
+      ],
+    },
+    {
+      tag: 'mask',
+      id: 'gicon-pill-bottle-glass-in',
+      maskUnits: 'userSpaceOnUse',
+      x: -12,
+      y: -12,
+      width: 48,
+      height: 48,
+      children: [
+        {
+          tag: 'path',
+          d: 'M 8.00 6.40 L 16.00 6.40 A 2.80 2.80 0 0 1 18.80 9.20 L 18.80 18.00 A 2.80 2.80 0 0 1 16.00 20.80 L 8.00 20.80 A 2.80 2.80 0 0 1 5.20 18.00 L 5.20 9.20 A 2.80 2.80 0 0 1 8.00 6.40 Z',
+          fill: '#fff',
+          fillRule: 'evenodd',
+        },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'gicon-pill-bottle-glass-b0',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 2.4,
+      x2: 0,
+      y2: 21.4,
+      stops: [
+        { stopColor: '#6c6c72', stopOpacity: 1 },
+        { offset: '1', stopColor: '#2d2d32', stopOpacity: 1 },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'gicon-pill-bottle-glass-g0',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 6.4,
+      x2: 0,
+      y2: 20.8,
+      stops: [
+        { stopColor: '#e3e3e5', stopOpacity: 0.62 },
+        { offset: '1', stopColor: '#bbbbc0', stopOpacity: 0.62 },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'gicon-pill-bottle-glass-r0',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 6.4,
+      x2: 0,
+      y2: 15.33,
+      stops: [{ stopColor: '#fff' }, { offset: '1', stopColor: '#fff', stopOpacity: 0 }],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'gicon-pill-bottle-glass-f0',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 3.2,
+      x2: 0,
+      y2: 5.2,
+      stops: [
+        { stopColor: '#fbfbfc', stopOpacity: 0.96 },
+        { offset: '1', stopColor: '#d9d9de', stopOpacity: 0.96 },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'gicon-pill-bottle-glass-f1',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 9.4,
+      x2: 0,
+      y2: 18,
+      stops: [
+        { stopColor: '#5b5b5e', stopOpacity: 1 },
+        { offset: '1', stopColor: '#161617', stopOpacity: 1 },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'gicon-pill-bottle-glass-f2',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 11,
+      x2: 0,
+      y2: 16.4,
+      stops: [
+        { stopColor: '#fbfbfc', stopOpacity: 0.96 },
+        { offset: '1', stopColor: '#d9d9de', stopOpacity: 0.96 },
+      ],
+    },
+  ],
+  body: [
+    {
+      tag: 'g',
+      mask: 'url(#gicon-pill-bottle-glass-out)',
+      children: [
+        {
+          tag: 'path',
+          d: 'M 7.80 2.40 L 16.20 2.40 A 1.40 1.40 0 0 1 17.60 3.80 L 17.60 4.60 A 1.40 1.40 0 0 1 16.20 6.00 L 7.80 6.00 A 1.40 1.40 0 0 1 6.40 4.60 L 6.40 3.80 A 1.40 1.40 0 0 1 7.80 2.40 Z M 8.60 7.00 L 16.60 7.00 A 2.80 2.80 0 0 1 19.40 9.80 L 19.40 18.60 A 2.80 2.80 0 0 1 16.60 21.40 L 8.60 21.40 A 2.80 2.80 0 0 1 5.80 18.60 L 5.80 9.80 A 2.80 2.80 0 0 1 8.60 7.00 Z',
+          fill: 'url(#gicon-pill-bottle-glass-b0)',
+          fillRule: 'nonzero',
+        },
+      ],
+    },
+    {
+      tag: 'g',
+      mask: 'url(#gicon-pill-bottle-glass-in)',
+      children: [
+        {
+          tag: 'g',
+          filter: 'url(#gicon-pill-bottle-glass-blur)',
+          children: [
+            {
+              tag: 'path',
+              d: 'M 7.80 2.40 L 16.20 2.40 A 1.40 1.40 0 0 1 17.60 3.80 L 17.60 4.60 A 1.40 1.40 0 0 1 16.20 6.00 L 7.80 6.00 A 1.40 1.40 0 0 1 6.40 4.60 L 6.40 3.80 A 1.40 1.40 0 0 1 7.80 2.40 Z M 8.60 7.00 L 16.60 7.00 A 2.80 2.80 0 0 1 19.40 9.80 L 19.40 18.60 A 2.80 2.80 0 0 1 16.60 21.40 L 8.60 21.40 A 2.80 2.80 0 0 1 5.80 18.60 L 5.80 9.80 A 2.80 2.80 0 0 1 8.60 7.00 Z',
+              fill: 'url(#gicon-pill-bottle-glass-b0)',
+              fillRule: 'nonzero',
+            },
+          ],
+        },
+      ],
+    },
+    {
+      tag: 'path',
+      d: 'M 8.00 6.40 L 16.00 6.40 A 2.80 2.80 0 0 1 18.80 9.20 L 18.80 18.00 A 2.80 2.80 0 0 1 16.00 20.80 L 8.00 20.80 A 2.80 2.80 0 0 1 5.20 18.00 L 5.20 9.20 A 2.80 2.80 0 0 1 8.00 6.40 Z',
+      fill: 'url(#gicon-pill-bottle-glass-g0)',
+      fillRule: 'evenodd',
+    },
+    {
+      tag: 'path',
+      d: 'M 8.00 6.40 L 16.00 6.40 A 2.80 2.80 0 0 1 18.80 9.20 L 18.80 18.00 A 2.80 2.80 0 0 1 16.00 20.80 L 8.00 20.80 A 2.80 2.80 0 0 1 5.20 18.00 L 5.20 9.20 A 2.80 2.80 0 0 1 8.00 6.40 Z M 8.00 7.15 A 2.05 2.05 0 0 0 5.95 9.20 L 5.95 18.00 A 2.05 2.05 0 0 0 8.00 20.05 L 16.00 20.05 A 2.05 2.05 0 0 0 18.05 18.00 L 18.05 9.20 A 2.05 2.05 0 0 0 16.00 7.15 Z',
+      fill: 'url(#gicon-pill-bottle-glass-r0)',
+      fillRule: 'evenodd',
+    },
+    {
+      tag: 'path',
+      d: 'M 9.10 3.20 L 9.10 3.20 A 0.70 0.70 0 0 1 9.80 3.90 L 9.80 4.50 A 0.70 0.70 0 0 1 9.10 5.20 L 9.10 5.20 A 0.70 0.70 0 0 1 8.40 4.50 L 8.40 3.90 A 0.70 0.70 0 0 1 9.10 3.20 Z M 12.00 3.20 L 12.00 3.20 A 0.70 0.70 0 0 1 12.70 3.90 L 12.70 4.50 A 0.70 0.70 0 0 1 12.00 5.20 L 12.00 5.20 A 0.70 0.70 0 0 1 11.30 4.50 L 11.30 3.90 A 0.70 0.70 0 0 1 12.00 3.20 Z M 14.90 3.20 L 14.90 3.20 A 0.70 0.70 0 0 1 15.60 3.90 L 15.60 4.50 A 0.70 0.70 0 0 1 14.90 5.20 L 14.90 5.20 A 0.70 0.70 0 0 1 14.20 4.50 L 14.20 3.90 A 0.70 0.70 0 0 1 14.90 3.20 Z',
+      fill: 'url(#gicon-pill-bottle-glass-f0)',
+      fillRule: 'evenodd',
+    },
+    {
+      tag: 'path',
+      d: 'M 9.20 9.40 L 14.80 9.40 A 1.80 1.80 0 0 1 16.60 11.20 L 16.60 16.20 A 1.80 1.80 0 0 1 14.80 18.00 L 9.20 18.00 A 1.80 1.80 0 0 1 7.40 16.20 L 7.40 11.20 A 1.80 1.80 0 0 1 9.20 9.40 Z',
+      fill: 'url(#gicon-pill-bottle-glass-f1)',
+      fillRule: 'evenodd',
+    },
+    {
+      tag: 'path',
+      d: 'M 11.05 11.00 A 0.95 0.95 0 0 1 12.95 11.00 L 12.95 12.75 L 14.70 12.75 A 0.95 0.95 0 0 1 14.70 14.65 L 12.95 14.65 L 12.95 16.40 A 0.95 0.95 0 0 1 11.05 16.40 L 11.05 14.65 L 9.30 14.65 A 0.95 0.95 0 0 1 9.30 12.75 L 11.05 12.75 Z',
+      fill: 'url(#gicon-pill-bottle-glass-f2)',
+      fillRule: 'evenodd',
+    },
+  ],
+};

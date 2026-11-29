@@ -1,0 +1,182 @@
+import type { IconSpec } from '../types';
+
+export const spec: IconSpec = {
+  id: 'columns',
+  name: 'Columns',
+  category: 'Layout',
+  viewBox: '0 0 24 24',
+  defs: [
+    {
+      tag: 'filter',
+      id: 'gicon-columns-glass-blur',
+      x: '-50%',
+      y: '-50%',
+      width: '200%',
+      height: '200%',
+      filterUnits: 'objectBoundingBox',
+      stdDeviation: 1.6,
+    },
+    {
+      tag: 'mask',
+      id: 'gicon-columns-glass-out',
+      maskUnits: 'userSpaceOnUse',
+      x: -12,
+      y: -12,
+      width: 48,
+      height: 48,
+      children: [
+        { tag: 'rect', x: -12, y: -12, width: 48, height: 48, fill: '#fff' },
+        {
+          tag: 'path',
+          d: 'M 6.20 5.20 L 9.30 5.20 A 1.80 1.80 0 0 1 11.10 7.00 L 11.10 17.00 A 1.80 1.80 0 0 1 9.30 18.80 L 6.20 18.80 A 1.80 1.80 0 0 1 4.40 17.00 L 4.40 7.00 A 1.80 1.80 0 0 1 6.20 5.20 Z',
+          fill: '#000',
+          fillRule: 'evenodd',
+        },
+        {
+          tag: 'path',
+          d: 'M 14.70 5.20 L 17.80 5.20 A 1.80 1.80 0 0 1 19.60 7.00 L 19.60 17.00 A 1.80 1.80 0 0 1 17.80 18.80 L 14.70 18.80 A 1.80 1.80 0 0 1 12.90 17.00 L 12.90 7.00 A 1.80 1.80 0 0 1 14.70 5.20 Z',
+          fill: '#000',
+          fillRule: 'evenodd',
+        },
+      ],
+    },
+    {
+      tag: 'mask',
+      id: 'gicon-columns-glass-in',
+      maskUnits: 'userSpaceOnUse',
+      x: -12,
+      y: -12,
+      width: 48,
+      height: 48,
+      children: [
+        {
+          tag: 'path',
+          d: 'M 6.20 5.20 L 9.30 5.20 A 1.80 1.80 0 0 1 11.10 7.00 L 11.10 17.00 A 1.80 1.80 0 0 1 9.30 18.80 L 6.20 18.80 A 1.80 1.80 0 0 1 4.40 17.00 L 4.40 7.00 A 1.80 1.80 0 0 1 6.20 5.20 Z',
+          fill: '#fff',
+          fillRule: 'evenodd',
+        },
+        {
+          tag: 'path',
+          d: 'M 14.70 5.20 L 17.80 5.20 A 1.80 1.80 0 0 1 19.60 7.00 L 19.60 17.00 A 1.80 1.80 0 0 1 17.80 18.80 L 14.70 18.80 A 1.80 1.80 0 0 1 12.90 17.00 L 12.90 7.00 A 1.80 1.80 0 0 1 14.70 5.20 Z',
+          fill: '#fff',
+          fillRule: 'evenodd',
+        },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'gicon-columns-glass-b0',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 3,
+      x2: 0,
+      y2: 21,
+      stops: [
+        { stopColor: '#5b5b5e', stopOpacity: 1 },
+        { offset: '1', stopColor: '#161617', stopOpacity: 1 },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'gicon-columns-glass-g0',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 5.2,
+      x2: 0,
+      y2: 18.8,
+      stops: [
+        { stopColor: '#e3e3e5', stopOpacity: 0.62 },
+        { offset: '1', stopColor: '#bbbbc0', stopOpacity: 0.62 },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'gicon-columns-glass-r0',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 5.2,
+      x2: 0,
+      y2: 13.63,
+      stops: [{ stopColor: '#fff' }, { offset: '1', stopColor: '#fff', stopOpacity: 0 }],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'gicon-columns-glass-g1',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 5.2,
+      x2: 0,
+      y2: 18.8,
+      stops: [
+        { stopColor: '#e3e3e5', stopOpacity: 0.62 },
+        { offset: '1', stopColor: '#bbbbc0', stopOpacity: 0.62 },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'gicon-columns-glass-r1',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 5.2,
+      x2: 0,
+      y2: 13.63,
+      stops: [{ stopColor: '#fff' }, { offset: '1', stopColor: '#fff', stopOpacity: 0 }],
+    },
+  ],
+  body: [
+    {
+      tag: 'g',
+      mask: 'url(#gicon-columns-glass-out)',
+      children: [
+        {
+          tag: 'path',
+          d: 'M 5.60 3.00 L 18.40 3.00 A 3.40 3.40 0 0 1 21.80 6.40 L 21.80 17.60 A 3.40 3.40 0 0 1 18.40 21.00 L 5.60 21.00 A 3.40 3.40 0 0 1 2.20 17.60 L 2.20 6.40 A 3.40 3.40 0 0 1 5.60 3.00 Z',
+          fill: 'url(#gicon-columns-glass-b0)',
+          fillRule: 'evenodd',
+        },
+      ],
+    },
+    {
+      tag: 'g',
+      mask: 'url(#gicon-columns-glass-in)',
+      children: [
+        {
+          tag: 'g',
+          filter: 'url(#gicon-columns-glass-blur)',
+          children: [
+            {
+              tag: 'path',
+              d: 'M 5.60 3.00 L 18.40 3.00 A 3.40 3.40 0 0 1 21.80 6.40 L 21.80 17.60 A 3.40 3.40 0 0 1 18.40 21.00 L 5.60 21.00 A 3.40 3.40 0 0 1 2.20 17.60 L 2.20 6.40 A 3.40 3.40 0 0 1 5.60 3.00 Z',
+              fill: 'url(#gicon-columns-glass-b0)',
+              fillRule: 'evenodd',
+            },
+          ],
+        },
+      ],
+    },
+    {
+      tag: 'path',
+      d: 'M 6.20 5.20 L 9.30 5.20 A 1.80 1.80 0 0 1 11.10 7.00 L 11.10 17.00 A 1.80 1.80 0 0 1 9.30 18.80 L 6.20 18.80 A 1.80 1.80 0 0 1 4.40 17.00 L 4.40 7.00 A 1.80 1.80 0 0 1 6.20 5.20 Z',
+      fill: 'url(#gicon-columns-glass-g0)',
+      fillRule: 'evenodd',
+    },
+    {
+      tag: 'path',
+      d: 'M 6.20 5.20 L 9.30 5.20 A 1.80 1.80 0 0 1 11.10 7.00 L 11.10 17.00 A 1.80 1.80 0 0 1 9.30 18.80 L 6.20 18.80 A 1.80 1.80 0 0 1 4.40 17.00 L 4.40 7.00 A 1.80 1.80 0 0 1 6.20 5.20 Z M 6.20 5.95 A 1.05 1.05 0 0 0 5.15 7.00 L 5.15 17.00 A 1.05 1.05 0 0 0 6.20 18.05 L 9.30 18.05 A 1.05 1.05 0 0 0 10.35 17.00 L 10.35 7.00 A 1.05 1.05 0 0 0 9.30 5.95 Z',
+      fill: 'url(#gicon-columns-glass-r0)',
+      fillRule: 'evenodd',
+    },
+    {
+      tag: 'path',
+      d: 'M 14.70 5.20 L 17.80 5.20 A 1.80 1.80 0 0 1 19.60 7.00 L 19.60 17.00 A 1.80 1.80 0 0 1 17.80 18.80 L 14.70 18.80 A 1.80 1.80 0 0 1 12.90 17.00 L 12.90 7.00 A 1.80 1.80 0 0 1 14.70 5.20 Z',
+      fill: 'url(#gicon-columns-glass-g1)',
+      fillRule: 'evenodd',
+    },
+    {
+      tag: 'path',
+      d: 'M 14.70 5.20 L 17.80 5.20 A 1.80 1.80 0 0 1 19.60 7.00 L 19.60 17.00 A 1.80 1.80 0 0 1 17.80 18.80 L 14.70 18.80 A 1.80 1.80 0 0 1 12.90 17.00 L 12.90 7.00 A 1.80 1.80 0 0 1 14.70 5.20 Z M 14.70 5.95 A 1.05 1.05 0 0 0 13.65 7.00 L 13.65 17.00 A 1.05 1.05 0 0 0 14.70 18.05 L 17.80 18.05 A 1.05 1.05 0 0 0 18.85 17.00 L 18.85 7.00 A 1.05 1.05 0 0 0 17.80 5.95 Z',
+      fill: 'url(#gicon-columns-glass-r1)',
+      fillRule: 'evenodd',
+    },
+  ],
+};

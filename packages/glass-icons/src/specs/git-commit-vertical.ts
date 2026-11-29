@@ -1,0 +1,154 @@
+import type { IconSpec } from '../types';
+
+export const spec: IconSpec = {
+  id: 'git-commit-vertical',
+  name: 'Git commit vertical',
+  category: 'Development',
+  viewBox: '0 0 24 24',
+  defs: [
+    {
+      tag: 'filter',
+      id: 'gicon-git-commit-vertical-glass-blur',
+      x: '-50%',
+      y: '-50%',
+      width: '200%',
+      height: '200%',
+      filterUnits: 'objectBoundingBox',
+      stdDeviation: 1.6,
+    },
+    {
+      tag: 'mask',
+      id: 'gicon-git-commit-vertical-glass-out',
+      maskUnits: 'userSpaceOnUse',
+      x: -12,
+      y: -12,
+      width: 48,
+      height: 48,
+      children: [
+        { tag: 'rect', x: -12, y: -12, width: 48, height: 48, fill: '#fff' },
+        {
+          tag: 'path',
+          d: 'M 7.90 12.00 A 4.10 4.10 0 1 1 16.10 12.00 A 4.10 4.10 0 1 1 7.90 12.00 Z',
+          fill: '#000',
+          fillRule: 'evenodd',
+        },
+      ],
+    },
+    {
+      tag: 'mask',
+      id: 'gicon-git-commit-vertical-glass-in',
+      maskUnits: 'userSpaceOnUse',
+      x: -12,
+      y: -12,
+      width: 48,
+      height: 48,
+      children: [
+        {
+          tag: 'path',
+          d: 'M 7.90 12.00 A 4.10 4.10 0 1 1 16.10 12.00 A 4.10 4.10 0 1 1 7.90 12.00 Z',
+          fill: '#fff',
+          fillRule: 'evenodd',
+        },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'gicon-git-commit-vertical-glass-b0',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 2.6,
+      x2: 0,
+      y2: 21.4,
+      stops: [
+        { stopColor: '#6c6c72', stopOpacity: 1 },
+        { offset: '1', stopColor: '#2d2d32', stopOpacity: 1 },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'gicon-git-commit-vertical-glass-g0',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 7.9,
+      x2: 0,
+      y2: 16.1,
+      stops: [
+        { stopColor: '#e3e3e5', stopOpacity: 0.62 },
+        { offset: '1', stopColor: '#bbbbc0', stopOpacity: 0.62 },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'gicon-git-commit-vertical-glass-r0',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 7.9,
+      x2: 0,
+      y2: 12.98,
+      stops: [{ stopColor: '#fff' }, { offset: '1', stopColor: '#fff', stopOpacity: 0 }],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'gicon-git-commit-vertical-glass-f0',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 10.35,
+      x2: 0,
+      y2: 13.65,
+      stops: [
+        { stopColor: '#5b5b5e', stopOpacity: 1 },
+        { offset: '1', stopColor: '#161617', stopOpacity: 1 },
+      ],
+    },
+  ],
+  body: [
+    {
+      tag: 'g',
+      mask: 'url(#gicon-git-commit-vertical-glass-out)',
+      children: [
+        {
+          tag: 'path',
+          d: 'M 12.00 2.60 L 12.00 2.60 A 1.20 1.20 0 0 1 13.20 3.80 L 13.20 20.20 A 1.20 1.20 0 0 1 12.00 21.40 L 12.00 21.40 A 1.20 1.20 0 0 1 10.80 20.20 L 10.80 3.80 A 1.20 1.20 0 0 1 12.00 2.60 Z M 8.40 12.60 A 4.10 4.10 0 1 1 16.60 12.60 A 4.10 4.10 0 1 1 8.40 12.60 Z',
+          fill: 'url(#gicon-git-commit-vertical-glass-b0)',
+          fillRule: 'nonzero',
+        },
+      ],
+    },
+    {
+      tag: 'g',
+      mask: 'url(#gicon-git-commit-vertical-glass-in)',
+      children: [
+        {
+          tag: 'g',
+          filter: 'url(#gicon-git-commit-vertical-glass-blur)',
+          children: [
+            {
+              tag: 'path',
+              d: 'M 12.00 2.60 L 12.00 2.60 A 1.20 1.20 0 0 1 13.20 3.80 L 13.20 20.20 A 1.20 1.20 0 0 1 12.00 21.40 L 12.00 21.40 A 1.20 1.20 0 0 1 10.80 20.20 L 10.80 3.80 A 1.20 1.20 0 0 1 12.00 2.60 Z M 8.40 12.60 A 4.10 4.10 0 1 1 16.60 12.60 A 4.10 4.10 0 1 1 8.40 12.60 Z',
+              fill: 'url(#gicon-git-commit-vertical-glass-b0)',
+              fillRule: 'nonzero',
+            },
+          ],
+        },
+      ],
+    },
+    {
+      tag: 'path',
+      d: 'M 7.90 12.00 A 4.10 4.10 0 1 1 16.10 12.00 A 4.10 4.10 0 1 1 7.90 12.00 Z',
+      fill: 'url(#gicon-git-commit-vertical-glass-g0)',
+      fillRule: 'evenodd',
+    },
+    {
+      tag: 'path',
+      d: 'M 7.90 12.00 A 4.10 4.10 0 1 1 16.10 12.00 A 4.10 4.10 0 1 1 7.90 12.00 Z M 8.65 12.00 A 3.35 3.35 0 1 0 15.35 12.00 A 3.35 3.35 0 1 0 8.65 12.00 Z',
+      fill: 'url(#gicon-git-commit-vertical-glass-r0)',
+      fillRule: 'evenodd',
+    },
+    {
+      tag: 'path',
+      d: 'M 10.35 12.00 A 1.65 1.65 0 1 1 13.65 12.00 A 1.65 1.65 0 1 1 10.35 12.00 Z',
+      fill: 'url(#gicon-git-commit-vertical-glass-f0)',
+      fillRule: 'evenodd',
+    },
+  ],
+};

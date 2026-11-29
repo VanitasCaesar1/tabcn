@@ -12,6 +12,7 @@
     "preview": "bun scripts/build-preview.ts"
   },
   "dependencies": {
+    "react-native-tabcn-glass-icons": "workspace:*",
     "clsx": "^2.1.1",
     "motion": "^13.5.1",
     "next": "16.4.6",

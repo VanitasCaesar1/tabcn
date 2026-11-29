@@ -1,0 +1,192 @@
+import type { IconSpec } from '../types';
+
+export const spec: IconSpec = {
+  id: 'clock-arrow-up',
+  name: 'Clock arrow up',
+  category: 'Time & dates',
+  viewBox: '0 0 24 24',
+  defs: [
+    {
+      tag: 'filter',
+      id: 'gicon-clock-arrow-up-glass-blur',
+      x: '-50%',
+      y: '-50%',
+      width: '200%',
+      height: '200%',
+      filterUnits: 'objectBoundingBox',
+      stdDeviation: 1.6,
+    },
+    {
+      tag: 'mask',
+      id: 'gicon-clock-arrow-up-glass-out',
+      maskUnits: 'userSpaceOnUse',
+      x: -12,
+      y: -12,
+      width: 48,
+      height: 48,
+      children: [
+        { tag: 'rect', x: -12, y: -12, width: 48, height: 48, fill: '#fff' },
+        {
+          tag: 'path',
+          d: 'M 2.60 11.40 A 8.80 8.80 0 1 1 20.20 11.40 A 8.80 8.80 0 1 1 2.60 11.40 Z',
+          fill: '#000',
+          fillRule: 'evenodd',
+        },
+      ],
+    },
+    {
+      tag: 'mask',
+      id: 'gicon-clock-arrow-up-glass-in',
+      maskUnits: 'userSpaceOnUse',
+      x: -12,
+      y: -12,
+      width: 48,
+      height: 48,
+      children: [
+        {
+          tag: 'path',
+          d: 'M 2.60 11.40 A 8.80 8.80 0 1 1 20.20 11.40 A 8.80 8.80 0 1 1 2.60 11.40 Z',
+          fill: '#fff',
+          fillRule: 'evenodd',
+        },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'gicon-clock-arrow-up-glass-b0',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 3.4,
+      x2: 0,
+      y2: 21,
+      stops: [
+        { stopColor: '#6c6c72', stopOpacity: 1 },
+        { offset: '1', stopColor: '#2d2d32', stopOpacity: 1 },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'gicon-clock-arrow-up-glass-g0',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 2.6,
+      x2: 0,
+      y2: 20.2,
+      stops: [
+        { stopColor: '#e3e3e5', stopOpacity: 0.62 },
+        { offset: '1', stopColor: '#bbbbc0', stopOpacity: 0.62 },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'gicon-clock-arrow-up-glass-r0',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 2.6,
+      x2: 0,
+      y2: 13.51,
+      stops: [{ stopColor: '#fff' }, { offset: '1', stopColor: '#fff', stopOpacity: 0 }],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'gicon-clock-arrow-up-glass-f0',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 6.2,
+      x2: 0,
+      y2: 13.8,
+      stops: [
+        { stopColor: '#5b5b5e', stopOpacity: 1 },
+        { offset: '1', stopColor: '#161617', stopOpacity: 1 },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'gicon-clock-arrow-up-glass-f1',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 14.2,
+      x2: 0,
+      y2: 21.8,
+      stops: [
+        { stopColor: '#6c6c72', stopOpacity: 1 },
+        { offset: '1', stopColor: '#2d2d32', stopOpacity: 1 },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'gicon-clock-arrow-up-glass-f2',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 15.6,
+      x2: 0,
+      y2: 20.2,
+      stops: [
+        { stopColor: '#fbfbfc', stopOpacity: 0.96 },
+        { offset: '1', stopColor: '#d9d9de', stopOpacity: 0.96 },
+      ],
+    },
+  ],
+  body: [
+    {
+      tag: 'g',
+      mask: 'url(#gicon-clock-arrow-up-glass-out)',
+      children: [
+        {
+          tag: 'path',
+          d: 'M 3.30 12.20 A 8.80 8.80 0 1 1 20.90 12.20 A 8.80 8.80 0 1 1 3.30 12.20 Z',
+          fill: 'url(#gicon-clock-arrow-up-glass-b0)',
+          fillRule: 'evenodd',
+        },
+      ],
+    },
+    {
+      tag: 'g',
+      mask: 'url(#gicon-clock-arrow-up-glass-in)',
+      children: [
+        {
+          tag: 'g',
+          filter: 'url(#gicon-clock-arrow-up-glass-blur)',
+          children: [
+            {
+              tag: 'path',
+              d: 'M 3.30 12.20 A 8.80 8.80 0 1 1 20.90 12.20 A 8.80 8.80 0 1 1 3.30 12.20 Z',
+              fill: 'url(#gicon-clock-arrow-up-glass-b0)',
+              fillRule: 'evenodd',
+            },
+          ],
+        },
+      ],
+    },
+    {
+      tag: 'path',
+      d: 'M 2.60 11.40 A 8.80 8.80 0 1 1 20.20 11.40 A 8.80 8.80 0 1 1 2.60 11.40 Z',
+      fill: 'url(#gicon-clock-arrow-up-glass-g0)',
+      fillRule: 'evenodd',
+    },
+    {
+      tag: 'path',
+      d: 'M 2.60 11.40 A 8.80 8.80 0 1 1 20.20 11.40 A 8.80 8.80 0 1 1 2.60 11.40 Z M 3.35 11.40 A 8.05 8.05 0 1 0 19.45 11.40 A 8.05 8.05 0 1 0 3.35 11.40 Z',
+      fill: 'url(#gicon-clock-arrow-up-glass-r0)',
+      fillRule: 'evenodd',
+    },
+    {
+      tag: 'path',
+      d: 'M 12.25 7.00 L 12.25 10.89 L 14.80 12.25 A 0.85 0.85 0 0 1 14.00 13.75 L 10.55 11.91 L 10.55 7.00 A 0.85 0.85 0 0 1 12.25 7.00 Z',
+      fill: 'url(#gicon-clock-arrow-up-glass-f0)',
+      fillRule: 'evenodd',
+    },
+    {
+      tag: 'path',
+      d: 'M 14.20 18.00 A 3.80 3.80 0 1 1 21.80 18.00 A 3.80 3.80 0 1 1 14.20 18.00 Z',
+      fill: 'url(#gicon-clock-arrow-up-glass-f1)',
+      fillRule: 'evenodd',
+    },
+    {
+      tag: 'path',
+      d: 'M 18.07 20.20 Q 18.72 20.20 18.72 19.55 L 18.72 17.95 Q 18.72 17.50 19.17 17.50 L 19.37 17.50 Q 19.90 17.50 19.37 16.97 L 18.53 16.13 Q 18.00 15.60 17.47 16.13 L 16.63 16.97 Q 16.10 17.50 16.63 17.50 L 16.83 17.50 Q 17.28 17.50 17.28 17.95 L 17.28 19.55 Q 17.28 20.20 17.93 20.20 Z',
+      fill: 'url(#gicon-clock-arrow-up-glass-f2)',
+      fillRule: 'evenodd',
+    },
+  ],
+};

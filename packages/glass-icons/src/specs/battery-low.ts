@@ -1,0 +1,154 @@
+import type { IconSpec } from '../types';
+
+export const spec: IconSpec = {
+  id: 'battery-low',
+  name: 'Battery low',
+  category: 'Devices',
+  viewBox: '0 0 24 24',
+  defs: [
+    {
+      tag: 'filter',
+      id: 'gicon-battery-low-glass-blur',
+      x: '-50%',
+      y: '-50%',
+      width: '200%',
+      height: '200%',
+      filterUnits: 'objectBoundingBox',
+      stdDeviation: 1.6,
+    },
+    {
+      tag: 'mask',
+      id: 'gicon-battery-low-glass-out',
+      maskUnits: 'userSpaceOnUse',
+      x: -12,
+      y: -12,
+      width: 48,
+      height: 48,
+      children: [
+        { tag: 'rect', x: -12, y: -12, width: 48, height: 48, fill: '#fff' },
+        {
+          tag: 'path',
+          d: 'M 5.45 5.65 L 16.15 5.65 A 3.45 3.45 0 0 1 19.60 9.10 L 19.60 14.90 A 3.45 3.45 0 0 1 16.15 18.35 L 5.45 18.35 A 3.45 3.45 0 0 1 2.00 14.90 L 2.00 9.10 A 3.45 3.45 0 0 1 5.45 5.65 Z',
+          fill: '#000',
+          fillRule: 'evenodd',
+        },
+      ],
+    },
+    {
+      tag: 'mask',
+      id: 'gicon-battery-low-glass-in',
+      maskUnits: 'userSpaceOnUse',
+      x: -12,
+      y: -12,
+      width: 48,
+      height: 48,
+      children: [
+        {
+          tag: 'path',
+          d: 'M 5.45 5.65 L 16.15 5.65 A 3.45 3.45 0 0 1 19.60 9.10 L 19.60 14.90 A 3.45 3.45 0 0 1 16.15 18.35 L 5.45 18.35 A 3.45 3.45 0 0 1 2.00 14.90 L 2.00 9.10 A 3.45 3.45 0 0 1 5.45 5.65 Z',
+          fill: '#fff',
+          fillRule: 'evenodd',
+        },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'gicon-battery-low-glass-b0',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 9.4,
+      x2: 0,
+      y2: 14.6,
+      stops: [
+        { stopColor: '#5b5b5e', stopOpacity: 1 },
+        { offset: '1', stopColor: '#161617', stopOpacity: 1 },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'gicon-battery-low-glass-g0',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 5.65,
+      x2: 0,
+      y2: 18.35,
+      stops: [
+        { stopColor: '#e3e3e5', stopOpacity: 0.62 },
+        { offset: '1', stopColor: '#bbbbc0', stopOpacity: 0.62 },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'gicon-battery-low-glass-r0',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 5.65,
+      x2: 0,
+      y2: 13.52,
+      stops: [{ stopColor: '#fff' }, { offset: '1', stopColor: '#fff', stopOpacity: 0 }],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'gicon-battery-low-glass-f0',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 8.7,
+      x2: 0,
+      y2: 15.3,
+      stops: [
+        { stopColor: '#5b5b5e', stopOpacity: 1 },
+        { offset: '1', stopColor: '#161617', stopOpacity: 1 },
+      ],
+    },
+  ],
+  body: [
+    {
+      tag: 'g',
+      mask: 'url(#gicon-battery-low-glass-out)',
+      children: [
+        {
+          tag: 'path',
+          d: 'M 19.95 9.40 L 20.65 9.40 A 1.35 1.35 0 0 1 22.00 10.75 L 22.00 13.25 A 1.35 1.35 0 0 1 20.65 14.60 L 19.95 14.60 A 1.35 1.35 0 0 1 18.60 13.25 L 18.60 10.75 A 1.35 1.35 0 0 1 19.95 9.40 Z',
+          fill: 'url(#gicon-battery-low-glass-b0)',
+          fillRule: 'evenodd',
+        },
+      ],
+    },
+    {
+      tag: 'g',
+      mask: 'url(#gicon-battery-low-glass-in)',
+      children: [
+        {
+          tag: 'g',
+          filter: 'url(#gicon-battery-low-glass-blur)',
+          children: [
+            {
+              tag: 'path',
+              d: 'M 19.95 9.40 L 20.65 9.40 A 1.35 1.35 0 0 1 22.00 10.75 L 22.00 13.25 A 1.35 1.35 0 0 1 20.65 14.60 L 19.95 14.60 A 1.35 1.35 0 0 1 18.60 13.25 L 18.60 10.75 A 1.35 1.35 0 0 1 19.95 9.40 Z',
+              fill: 'url(#gicon-battery-low-glass-b0)',
+              fillRule: 'evenodd',
+            },
+          ],
+        },
+      ],
+    },
+    {
+      tag: 'path',
+      d: 'M 5.45 5.65 L 16.15 5.65 A 3.45 3.45 0 0 1 19.60 9.10 L 19.60 14.90 A 3.45 3.45 0 0 1 16.15 18.35 L 5.45 18.35 A 3.45 3.45 0 0 1 2.00 14.90 L 2.00 9.10 A 3.45 3.45 0 0 1 5.45 5.65 Z',
+      fill: 'url(#gicon-battery-low-glass-g0)',
+      fillRule: 'evenodd',
+    },
+    {
+      tag: 'path',
+      d: 'M 5.45 5.65 L 16.15 5.65 A 3.45 3.45 0 0 1 19.60 9.10 L 19.60 14.90 A 3.45 3.45 0 0 1 16.15 18.35 L 5.45 18.35 A 3.45 3.45 0 0 1 2.00 14.90 L 2.00 9.10 A 3.45 3.45 0 0 1 5.45 5.65 Z M 5.45 6.40 A 2.70 2.70 0 0 0 2.75 9.10 L 2.75 14.90 A 2.70 2.70 0 0 0 5.45 17.60 L 16.15 17.60 A 2.70 2.70 0 0 0 18.85 14.90 L 18.85 9.10 A 2.70 2.70 0 0 0 16.15 6.40 Z',
+      fill: 'url(#gicon-battery-low-glass-r0)',
+      fillRule: 'evenodd',
+    },
+    {
+      tag: 'path',
+      d: 'M 5.80 8.70 L 6.30 8.70 A 1.10 1.10 0 0 1 7.40 9.80 L 7.40 14.20 A 1.10 1.10 0 0 1 6.30 15.30 L 5.80 15.30 A 1.10 1.10 0 0 1 4.70 14.20 L 4.70 9.80 A 1.10 1.10 0 0 1 5.80 8.70 Z',
+      fill: 'url(#gicon-battery-low-glass-f0)',
+      fillRule: 'evenodd',
+    },
+  ],
+};

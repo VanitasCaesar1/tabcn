@@ -1,0 +1,192 @@
+import type { IconSpec } from '../types';
+
+export const spec: IconSpec = {
+  id: 'ship-wheel',
+  name: 'Ship wheel',
+  category: 'Arrows & navigation',
+  viewBox: '0 0 24 24',
+  defs: [
+    {
+      tag: 'filter',
+      id: 'gicon-ship-wheel-glass-blur',
+      x: '-50%',
+      y: '-50%',
+      width: '200%',
+      height: '200%',
+      filterUnits: 'objectBoundingBox',
+      stdDeviation: 1.6,
+    },
+    {
+      tag: 'mask',
+      id: 'gicon-ship-wheel-glass-out',
+      maskUnits: 'userSpaceOnUse',
+      x: -12,
+      y: -12,
+      width: 48,
+      height: 48,
+      children: [
+        { tag: 'rect', x: -12, y: -12, width: 48, height: 48, fill: '#fff' },
+        {
+          tag: 'path',
+          d: 'M 4.40 12.00 A 7.60 7.60 0 1 1 19.60 12.00 A 7.60 7.60 0 1 1 4.40 12.00 Z',
+          fill: '#000',
+          fillRule: 'evenodd',
+        },
+      ],
+    },
+    {
+      tag: 'mask',
+      id: 'gicon-ship-wheel-glass-in',
+      maskUnits: 'userSpaceOnUse',
+      x: -12,
+      y: -12,
+      width: 48,
+      height: 48,
+      children: [
+        {
+          tag: 'path',
+          d: 'M 4.40 12.00 A 7.60 7.60 0 1 1 19.60 12.00 A 7.60 7.60 0 1 1 4.40 12.00 Z',
+          fill: '#fff',
+          fillRule: 'evenodd',
+        },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'gicon-ship-wheel-glass-b0',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 1.7,
+      x2: 0,
+      y2: 22.3,
+      stops: [
+        { stopColor: '#6c6c72', stopOpacity: 1 },
+        { offset: '1', stopColor: '#2d2d32', stopOpacity: 1 },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'gicon-ship-wheel-glass-g0',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 4.4,
+      x2: 0,
+      y2: 19.6,
+      stops: [
+        { stopColor: '#e3e3e5', stopOpacity: 0.62 },
+        { offset: '1', stopColor: '#bbbbc0', stopOpacity: 0.62 },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'gicon-ship-wheel-glass-r0',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 4.4,
+      x2: 0,
+      y2: 13.82,
+      stops: [{ stopColor: '#fff' }, { offset: '1', stopColor: '#fff', stopOpacity: 0 }],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'gicon-ship-wheel-glass-f0',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 7.1,
+      x2: 0,
+      y2: 16.9,
+      stops: [
+        { stopColor: '#6c6c72', stopOpacity: 1 },
+        { offset: '1', stopColor: '#2d2d32', stopOpacity: 1 },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'gicon-ship-wheel-glass-f1',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 7.1,
+      x2: 0,
+      y2: 16.9,
+      stops: [
+        { stopColor: '#fbfbfc', stopOpacity: 0.96 },
+        { offset: '1', stopColor: '#d9d9de', stopOpacity: 0.96 },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'gicon-ship-wheel-glass-f2',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 10.65,
+      x2: 0,
+      y2: 13.35,
+      stops: [
+        { stopColor: '#5b5b5e', stopOpacity: 1 },
+        { offset: '1', stopColor: '#161617', stopOpacity: 1 },
+      ],
+    },
+  ],
+  body: [
+    {
+      tag: 'g',
+      mask: 'url(#gicon-ship-wheel-glass-out)',
+      children: [
+        {
+          tag: 'path',
+          d: 'M 19.20 11.05 L 22.30 11.05 A 0.95 0.95 0 0 1 22.30 12.95 L 19.20 12.95 A 0.95 0.95 0 0 1 19.20 11.05 Z M 17.76 16.42 L 19.95 18.61 A 0.95 0.95 0 0 1 18.61 19.95 L 16.42 17.76 A 0.95 0.95 0 0 1 17.76 16.42 Z M 12.95 19.20 L 12.95 22.30 A 0.95 0.95 0 0 1 11.05 22.30 L 11.05 19.20 A 0.95 0.95 0 0 1 12.95 19.20 Z M 7.58 17.76 L 5.39 19.95 A 0.95 0.95 0 0 1 4.05 18.61 L 6.24 16.42 A 0.95 0.95 0 0 1 7.58 17.76 Z M 4.80 12.95 L 1.70 12.95 A 0.95 0.95 0 0 1 1.70 11.05 L 4.80 11.05 A 0.95 0.95 0 0 1 4.80 12.95 Z M 6.24 7.58 L 4.05 5.39 A 0.95 0.95 0 0 1 5.39 4.05 L 7.58 6.24 A 0.95 0.95 0 0 1 6.24 7.58 Z M 11.05 4.80 L 11.05 1.70 A 0.95 0.95 0 0 1 12.95 1.70 L 12.95 4.80 A 0.95 0.95 0 0 1 11.05 4.80 Z M 16.42 6.24 L 18.61 4.05 A 0.95 0.95 0 0 1 19.95 5.39 L 17.76 7.58 A 0.95 0.95 0 0 1 16.42 6.24 Z M 4.90 12.60 A 7.60 7.60 0 1 1 20.10 12.60 A 7.60 7.60 0 1 1 4.90 12.60 Z',
+          fill: 'url(#gicon-ship-wheel-glass-b0)',
+          fillRule: 'nonzero',
+        },
+      ],
+    },
+    {
+      tag: 'g',
+      mask: 'url(#gicon-ship-wheel-glass-in)',
+      children: [
+        {
+          tag: 'g',
+          filter: 'url(#gicon-ship-wheel-glass-blur)',
+          children: [
+            {
+              tag: 'path',
+              d: 'M 19.20 11.05 L 22.30 11.05 A 0.95 0.95 0 0 1 22.30 12.95 L 19.20 12.95 A 0.95 0.95 0 0 1 19.20 11.05 Z M 17.76 16.42 L 19.95 18.61 A 0.95 0.95 0 0 1 18.61 19.95 L 16.42 17.76 A 0.95 0.95 0 0 1 17.76 16.42 Z M 12.95 19.20 L 12.95 22.30 A 0.95 0.95 0 0 1 11.05 22.30 L 11.05 19.20 A 0.95 0.95 0 0 1 12.95 19.20 Z M 7.58 17.76 L 5.39 19.95 A 0.95 0.95 0 0 1 4.05 18.61 L 6.24 16.42 A 0.95 0.95 0 0 1 7.58 17.76 Z M 4.80 12.95 L 1.70 12.95 A 0.95 0.95 0 0 1 1.70 11.05 L 4.80 11.05 A 0.95 0.95 0 0 1 4.80 12.95 Z M 6.24 7.58 L 4.05 5.39 A 0.95 0.95 0 0 1 5.39 4.05 L 7.58 6.24 A 0.95 0.95 0 0 1 6.24 7.58 Z M 11.05 4.80 L 11.05 1.70 A 0.95 0.95 0 0 1 12.95 1.70 L 12.95 4.80 A 0.95 0.95 0 0 1 11.05 4.80 Z M 16.42 6.24 L 18.61 4.05 A 0.95 0.95 0 0 1 19.95 5.39 L 17.76 7.58 A 0.95 0.95 0 0 1 16.42 6.24 Z M 4.90 12.60 A 7.60 7.60 0 1 1 20.10 12.60 A 7.60 7.60 0 1 1 4.90 12.60 Z',
+              fill: 'url(#gicon-ship-wheel-glass-b0)',
+              fillRule: 'nonzero',
+            },
+          ],
+        },
+      ],
+    },
+    {
+      tag: 'path',
+      d: 'M 4.40 12.00 A 7.60 7.60 0 1 1 19.60 12.00 A 7.60 7.60 0 1 1 4.40 12.00 Z',
+      fill: 'url(#gicon-ship-wheel-glass-g0)',
+      fillRule: 'evenodd',
+    },
+    {
+      tag: 'path',
+      d: 'M 4.40 12.00 A 7.60 7.60 0 1 1 19.60 12.00 A 7.60 7.60 0 1 1 4.40 12.00 Z M 5.15 12.00 A 6.85 6.85 0 1 0 18.85 12.00 A 6.85 6.85 0 1 0 5.15 12.00 Z',
+      fill: 'url(#gicon-ship-wheel-glass-r0)',
+      fillRule: 'evenodd',
+    },
+    {
+      tag: 'path',
+      d: 'M 7.10 12.00 A 4.90 4.90 0 1 1 16.90 12.00 A 4.90 4.90 0 1 1 7.10 12.00 Z',
+      fill: 'url(#gicon-ship-wheel-glass-f0)',
+      fillRule: 'evenodd',
+    },
+    {
+      tag: 'path',
+      d: 'M 12.00 11.45 L 16.90 11.45 A 0.55 0.55 0 0 1 16.90 12.55 L 12.00 12.55 A 0.55 0.55 0 0 1 12.00 11.45 Z M 12.39 11.61 L 15.85 15.08 A 0.55 0.55 0 0 1 15.08 15.85 L 11.61 12.39 A 0.55 0.55 0 0 1 12.39 11.61 Z M 12.55 12.00 L 12.55 16.90 A 0.55 0.55 0 0 1 11.45 16.90 L 11.45 12.00 A 0.55 0.55 0 0 1 12.55 12.00 Z M 12.39 12.39 L 8.92 15.85 A 0.55 0.55 0 0 1 8.15 15.08 L 11.61 11.61 A 0.55 0.55 0 0 1 12.39 12.39 Z M 12.00 12.55 L 7.10 12.55 A 0.55 0.55 0 0 1 7.10 11.45 L 12.00 11.45 A 0.55 0.55 0 0 1 12.00 12.55 Z M 11.61 12.39 L 8.15 8.92 A 0.55 0.55 0 0 1 8.92 8.15 L 12.39 11.61 A 0.55 0.55 0 0 1 11.61 12.39 Z M 11.45 12.00 L 11.45 7.10 A 0.55 0.55 0 0 1 12.55 7.10 L 12.55 12.00 A 0.55 0.55 0 0 1 11.45 12.00 Z M 11.61 11.61 L 15.08 8.15 A 0.55 0.55 0 0 1 15.85 8.92 L 12.39 12.39 A 0.55 0.55 0 0 1 11.61 11.61 Z',
+      fill: 'url(#gicon-ship-wheel-glass-f1)',
+      fillRule: 'nonzero',
+    },
+    {
+      tag: 'path',
+      d: 'M 10.65 12.00 A 1.35 1.35 0 1 1 13.35 12.00 A 1.35 1.35 0 1 1 10.65 12.00 Z',
+      fill: 'url(#gicon-ship-wheel-glass-f2)',
+      fillRule: 'evenodd',
+    },
+  ],
+};

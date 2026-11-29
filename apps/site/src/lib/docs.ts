@@ -92,6 +92,13 @@ export const docs: readonly DocPage[] = [
     description:
       'One menu written with PanelUI’s parts: Apple’s menu on iOS, a Liquid Glass menu on Android 13+, and PanelUI’s everywhere else.',
   },
+  {
+    href: '/components/glass-icons/',
+    group: 'Components',
+    title: 'Glass Icons',
+    description:
+      '910 frosted glass icons for React Native and the web, drawn as SVG and free to share under CC BY-SA.',
+  },
 ];
 
 export const DOC_GROUPS: readonly DocGroup[] = ['Getting started', 'Guides', 'Components'];

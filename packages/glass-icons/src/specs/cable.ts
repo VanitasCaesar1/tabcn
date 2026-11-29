@@ -1,0 +1,182 @@
+import type { IconSpec } from '../types';
+
+export const spec: IconSpec = {
+  id: 'cable',
+  name: 'Cable',
+  category: 'Devices',
+  viewBox: '0 0 24 24',
+  defs: [
+    {
+      tag: 'filter',
+      id: 'gicon-cable-glass-blur',
+      x: '-50%',
+      y: '-50%',
+      width: '200%',
+      height: '200%',
+      filterUnits: 'objectBoundingBox',
+      stdDeviation: 1.6,
+    },
+    {
+      tag: 'mask',
+      id: 'gicon-cable-glass-out',
+      maskUnits: 'userSpaceOnUse',
+      x: -12,
+      y: -12,
+      width: 48,
+      height: 48,
+      children: [
+        { tag: 'rect', x: -12, y: -12, width: 48, height: 48, fill: '#fff' },
+        {
+          tag: 'path',
+          d: 'M 4.40 4.80 L 6.40 4.80 A 1.20 1.20 0 0 1 7.60 6.00 L 7.60 9.20 A 1.20 1.20 0 0 1 6.40 10.40 L 4.40 10.40 A 1.20 1.20 0 0 1 3.20 9.20 L 3.20 6.00 A 1.20 1.20 0 0 1 4.40 4.80 Z',
+          fill: '#000',
+          fillRule: 'evenodd',
+        },
+        {
+          tag: 'path',
+          d: 'M 17.60 13.40 L 19.60 13.40 A 1.20 1.20 0 0 1 20.80 14.60 L 20.80 17.80 A 1.20 1.20 0 0 1 19.60 19.00 L 17.60 19.00 A 1.20 1.20 0 0 1 16.40 17.80 L 16.40 14.60 A 1.20 1.20 0 0 1 17.60 13.40 Z',
+          fill: '#000',
+          fillRule: 'evenodd',
+        },
+      ],
+    },
+    {
+      tag: 'mask',
+      id: 'gicon-cable-glass-in',
+      maskUnits: 'userSpaceOnUse',
+      x: -12,
+      y: -12,
+      width: 48,
+      height: 48,
+      children: [
+        {
+          tag: 'path',
+          d: 'M 4.40 4.80 L 6.40 4.80 A 1.20 1.20 0 0 1 7.60 6.00 L 7.60 9.20 A 1.20 1.20 0 0 1 6.40 10.40 L 4.40 10.40 A 1.20 1.20 0 0 1 3.20 9.20 L 3.20 6.00 A 1.20 1.20 0 0 1 4.40 4.80 Z',
+          fill: '#fff',
+          fillRule: 'evenodd',
+        },
+        {
+          tag: 'path',
+          d: 'M 17.60 13.40 L 19.60 13.40 A 1.20 1.20 0 0 1 20.80 14.60 L 20.80 17.80 A 1.20 1.20 0 0 1 19.60 19.00 L 17.60 19.00 A 1.20 1.20 0 0 1 16.40 17.80 L 16.40 14.60 A 1.20 1.20 0 0 1 17.60 13.40 Z',
+          fill: '#fff',
+          fillRule: 'evenodd',
+        },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'gicon-cable-glass-b0',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 2.4,
+      x2: 0,
+      y2: 21.6,
+      stops: [
+        { stopColor: '#6c6c72', stopOpacity: 1 },
+        { offset: '1', stopColor: '#2d2d32', stopOpacity: 1 },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'gicon-cable-glass-g0',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 4.8,
+      x2: 0,
+      y2: 10.4,
+      stops: [
+        { stopColor: '#e3e3e5', stopOpacity: 0.62 },
+        { offset: '1', stopColor: '#bbbbc0', stopOpacity: 0.62 },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'gicon-cable-glass-r0',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 4.8,
+      x2: 0,
+      y2: 8.27,
+      stops: [{ stopColor: '#fff' }, { offset: '1', stopColor: '#fff', stopOpacity: 0 }],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'gicon-cable-glass-g1',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 13.4,
+      x2: 0,
+      y2: 19,
+      stops: [
+        { stopColor: '#e3e3e5', stopOpacity: 0.62 },
+        { offset: '1', stopColor: '#bbbbc0', stopOpacity: 0.62 },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'gicon-cable-glass-r1',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 13.4,
+      x2: 0,
+      y2: 16.87,
+      stops: [{ stopColor: '#fff' }, { offset: '1', stopColor: '#fff', stopOpacity: 0 }],
+    },
+  ],
+  body: [
+    {
+      tag: 'g',
+      mask: 'url(#gicon-cable-glass-out)',
+      children: [
+        {
+          tag: 'path',
+          d: 'M 5.10 2.40 L 5.70 2.40 A 0.70 0.70 0 0 1 6.40 3.10 L 6.40 4.90 A 0.70 0.70 0 0 1 5.70 5.60 L 5.10 5.60 A 0.70 0.70 0 0 1 4.40 4.90 L 4.40 3.10 A 0.70 0.70 0 0 1 5.10 2.40 Z M 18.30 18.40 L 18.90 18.40 A 0.70 0.70 0 0 1 19.60 19.10 L 19.60 20.90 A 0.70 0.70 0 0 1 18.90 21.60 L 18.30 21.60 A 0.70 0.70 0 0 1 17.60 20.90 L 17.60 19.10 A 0.70 0.70 0 0 1 18.30 18.40 Z M 6.45 10.60 L 6.45 16.95 L 8.75 16.95 L 8.75 4.95 L 15.25 4.95 L 15.25 16.95 L 17.55 16.95 L 17.55 13.80 A 1.05 1.05 0 0 1 19.65 13.80 L 19.65 19.05 L 13.15 19.05 L 13.15 7.05 L 10.85 7.05 L 10.85 19.05 L 4.35 19.05 L 4.35 10.60 A 1.05 1.05 0 0 1 6.45 10.60 Z M 4.80 5.40 L 6.80 5.40 A 1.20 1.20 0 0 1 8.00 6.60 L 8.00 9.80 A 1.20 1.20 0 0 1 6.80 11.00 L 4.80 11.00 A 1.20 1.20 0 0 1 3.60 9.80 L 3.60 6.60 A 1.20 1.20 0 0 1 4.80 5.40 Z M 18.20 14.00 L 20.20 14.00 A 1.20 1.20 0 0 1 21.40 15.20 L 21.40 18.40 A 1.20 1.20 0 0 1 20.20 19.60 L 18.20 19.60 A 1.20 1.20 0 0 1 17.00 18.40 L 17.00 15.20 A 1.20 1.20 0 0 1 18.20 14.00 Z',
+          fill: 'url(#gicon-cable-glass-b0)',
+          fillRule: 'nonzero',
+        },
+      ],
+    },
+    {
+      tag: 'g',
+      mask: 'url(#gicon-cable-glass-in)',
+      children: [
+        {
+          tag: 'g',
+          filter: 'url(#gicon-cable-glass-blur)',
+          children: [
+            {
+              tag: 'path',
+              d: 'M 5.10 2.40 L 5.70 2.40 A 0.70 0.70 0 0 1 6.40 3.10 L 6.40 4.90 A 0.70 0.70 0 0 1 5.70 5.60 L 5.10 5.60 A 0.70 0.70 0 0 1 4.40 4.90 L 4.40 3.10 A 0.70 0.70 0 0 1 5.10 2.40 Z M 18.30 18.40 L 18.90 18.40 A 0.70 0.70 0 0 1 19.60 19.10 L 19.60 20.90 A 0.70 0.70 0 0 1 18.90 21.60 L 18.30 21.60 A 0.70 0.70 0 0 1 17.60 20.90 L 17.60 19.10 A 0.70 0.70 0 0 1 18.30 18.40 Z M 6.45 10.60 L 6.45 16.95 L 8.75 16.95 L 8.75 4.95 L 15.25 4.95 L 15.25 16.95 L 17.55 16.95 L 17.55 13.80 A 1.05 1.05 0 0 1 19.65 13.80 L 19.65 19.05 L 13.15 19.05 L 13.15 7.05 L 10.85 7.05 L 10.85 19.05 L 4.35 19.05 L 4.35 10.60 A 1.05 1.05 0 0 1 6.45 10.60 Z M 4.80 5.40 L 6.80 5.40 A 1.20 1.20 0 0 1 8.00 6.60 L 8.00 9.80 A 1.20 1.20 0 0 1 6.80 11.00 L 4.80 11.00 A 1.20 1.20 0 0 1 3.60 9.80 L 3.60 6.60 A 1.20 1.20 0 0 1 4.80 5.40 Z M 18.20 14.00 L 20.20 14.00 A 1.20 1.20 0 0 1 21.40 15.20 L 21.40 18.40 A 1.20 1.20 0 0 1 20.20 19.60 L 18.20 19.60 A 1.20 1.20 0 0 1 17.00 18.40 L 17.00 15.20 A 1.20 1.20 0 0 1 18.20 14.00 Z',
+              fill: 'url(#gicon-cable-glass-b0)',
+              fillRule: 'nonzero',
+            },
+          ],
+        },
+      ],
+    },
+    {
+      tag: 'path',
+      d: 'M 4.40 4.80 L 6.40 4.80 A 1.20 1.20 0 0 1 7.60 6.00 L 7.60 9.20 A 1.20 1.20 0 0 1 6.40 10.40 L 4.40 10.40 A 1.20 1.20 0 0 1 3.20 9.20 L 3.20 6.00 A 1.20 1.20 0 0 1 4.40 4.80 Z',
+      fill: 'url(#gicon-cable-glass-g0)',
+      fillRule: 'evenodd',
+    },
+    {
+      tag: 'path',
+      d: 'M 4.40 4.80 L 6.40 4.80 A 1.20 1.20 0 0 1 7.60 6.00 L 7.60 9.20 A 1.20 1.20 0 0 1 6.40 10.40 L 4.40 10.40 A 1.20 1.20 0 0 1 3.20 9.20 L 3.20 6.00 A 1.20 1.20 0 0 1 4.40 4.80 Z M 4.40 5.55 A 0.45 0.45 0 0 0 3.95 6.00 L 3.95 9.20 A 0.45 0.45 0 0 0 4.40 9.65 L 6.40 9.65 A 0.45 0.45 0 0 0 6.85 9.20 L 6.85 6.00 A 0.45 0.45 0 0 0 6.40 5.55 Z',
+      fill: 'url(#gicon-cable-glass-r0)',
+      fillRule: 'evenodd',
+    },
+    {
+      tag: 'path',
+      d: 'M 17.60 13.40 L 19.60 13.40 A 1.20 1.20 0 0 1 20.80 14.60 L 20.80 17.80 A 1.20 1.20 0 0 1 19.60 19.00 L 17.60 19.00 A 1.20 1.20 0 0 1 16.40 17.80 L 16.40 14.60 A 1.20 1.20 0 0 1 17.60 13.40 Z',
+      fill: 'url(#gicon-cable-glass-g1)',
+      fillRule: 'evenodd',
+    },
+    {
+      tag: 'path',
+      d: 'M 17.60 13.40 L 19.60 13.40 A 1.20 1.20 0 0 1 20.80 14.60 L 20.80 17.80 A 1.20 1.20 0 0 1 19.60 19.00 L 17.60 19.00 A 1.20 1.20 0 0 1 16.40 17.80 L 16.40 14.60 A 1.20 1.20 0 0 1 17.60 13.40 Z M 17.60 14.15 A 0.45 0.45 0 0 0 17.15 14.60 L 17.15 17.80 A 0.45 0.45 0 0 0 17.60 18.25 L 19.60 18.25 A 0.45 0.45 0 0 0 20.05 17.80 L 20.05 14.60 A 0.45 0.45 0 0 0 19.60 14.15 Z',
+      fill: 'url(#gicon-cable-glass-r1)',
+      fillRule: 'evenodd',
+    },
+  ],
+};

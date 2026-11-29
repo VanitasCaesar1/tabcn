@@ -1,0 +1,154 @@
+import type { IconSpec } from '../types';
+
+export const spec: IconSpec = {
+  id: 'lollipop',
+  name: 'Lollipop',
+  category: 'Food & drink',
+  viewBox: '0 0 24 24',
+  defs: [
+    {
+      tag: 'filter',
+      id: 'gicon-lollipop-glass-blur',
+      x: '-50%',
+      y: '-50%',
+      width: '200%',
+      height: '200%',
+      filterUnits: 'objectBoundingBox',
+      stdDeviation: 1.6,
+    },
+    {
+      tag: 'mask',
+      id: 'gicon-lollipop-glass-out',
+      maskUnits: 'userSpaceOnUse',
+      x: -12,
+      y: -12,
+      width: 48,
+      height: 48,
+      children: [
+        { tag: 'rect', x: -12, y: -12, width: 48, height: 48, fill: '#fff' },
+        {
+          tag: 'path',
+          d: 'M 5.60 8.60 A 6.40 6.40 0 1 1 18.40 8.60 A 6.40 6.40 0 1 1 5.60 8.60 Z',
+          fill: '#000',
+          fillRule: 'evenodd',
+        },
+      ],
+    },
+    {
+      tag: 'mask',
+      id: 'gicon-lollipop-glass-in',
+      maskUnits: 'userSpaceOnUse',
+      x: -12,
+      y: -12,
+      width: 48,
+      height: 48,
+      children: [
+        {
+          tag: 'path',
+          d: 'M 5.60 8.60 A 6.40 6.40 0 1 1 18.40 8.60 A 6.40 6.40 0 1 1 5.60 8.60 Z',
+          fill: '#fff',
+          fillRule: 'evenodd',
+        },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'gicon-lollipop-glass-b0',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 2.9,
+      x2: 0,
+      y2: 21.8,
+      stops: [
+        { stopColor: '#6c6c72', stopOpacity: 1 },
+        { offset: '1', stopColor: '#2d2d32', stopOpacity: 1 },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'gicon-lollipop-glass-g0',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 2.2,
+      x2: 0,
+      y2: 15,
+      stops: [
+        { stopColor: '#e3e3e5', stopOpacity: 0.62 },
+        { offset: '1', stopColor: '#bbbbc0', stopOpacity: 0.62 },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'gicon-lollipop-glass-r0',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 2.2,
+      x2: 0,
+      y2: 10.14,
+      stops: [{ stopColor: '#fff' }, { offset: '1', stopColor: '#fff', stopOpacity: 0 }],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'gicon-lollipop-glass-f0',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 4.6,
+      x2: 0,
+      y2: 12.6,
+      stops: [
+        { stopColor: '#5b5b5e', stopOpacity: 1 },
+        { offset: '1', stopColor: '#161617', stopOpacity: 1 },
+      ],
+    },
+  ],
+  body: [
+    {
+      tag: 'g',
+      mask: 'url(#gicon-lollipop-glass-out)',
+      children: [
+        {
+          tag: 'path',
+          d: 'M 12.00 12.80 L 12.00 12.80 A 1.20 1.20 0 0 1 13.20 14.00 L 13.20 20.60 A 1.20 1.20 0 0 1 12.00 21.80 L 12.00 21.80 A 1.20 1.20 0 0 1 10.80 20.60 L 10.80 14.00 A 1.20 1.20 0 0 1 12.00 12.80 Z M 6.20 9.30 A 6.40 6.40 0 1 1 19.00 9.30 A 6.40 6.40 0 1 1 6.20 9.30 Z',
+          fill: 'url(#gicon-lollipop-glass-b0)',
+          fillRule: 'nonzero',
+        },
+      ],
+    },
+    {
+      tag: 'g',
+      mask: 'url(#gicon-lollipop-glass-in)',
+      children: [
+        {
+          tag: 'g',
+          filter: 'url(#gicon-lollipop-glass-blur)',
+          children: [
+            {
+              tag: 'path',
+              d: 'M 12.00 12.80 L 12.00 12.80 A 1.20 1.20 0 0 1 13.20 14.00 L 13.20 20.60 A 1.20 1.20 0 0 1 12.00 21.80 L 12.00 21.80 A 1.20 1.20 0 0 1 10.80 20.60 L 10.80 14.00 A 1.20 1.20 0 0 1 12.00 12.80 Z M 6.20 9.30 A 6.40 6.40 0 1 1 19.00 9.30 A 6.40 6.40 0 1 1 6.20 9.30 Z',
+              fill: 'url(#gicon-lollipop-glass-b0)',
+              fillRule: 'nonzero',
+            },
+          ],
+        },
+      ],
+    },
+    {
+      tag: 'path',
+      d: 'M 5.60 8.60 A 6.40 6.40 0 1 1 18.40 8.60 A 6.40 6.40 0 1 1 5.60 8.60 Z',
+      fill: 'url(#gicon-lollipop-glass-g0)',
+      fillRule: 'evenodd',
+    },
+    {
+      tag: 'path',
+      d: 'M 5.60 8.60 A 6.40 6.40 0 1 1 18.40 8.60 A 6.40 6.40 0 1 1 5.60 8.60 Z M 6.35 8.60 A 5.65 5.65 0 1 0 17.65 8.60 A 5.65 5.65 0 1 0 6.35 8.60 Z',
+      fill: 'url(#gicon-lollipop-glass-r0)',
+      fillRule: 'evenodd',
+    },
+    {
+      tag: 'path',
+      d: 'M 15.45 6.61 A 3.98 3.98 0 1 1 8.55 6.61 A 0.78 0.78 0 0 1 9.90 7.39 A 2.42 2.42 0 1 0 14.10 7.39 A 0.78 0.78 0 0 1 15.45 6.61 Z M 10.90 8.60 A 1.10 1.10 0 1 1 13.10 8.60 A 1.10 1.10 0 1 1 10.90 8.60 Z',
+      fill: 'url(#gicon-lollipop-glass-f0)',
+      fillRule: 'nonzero',
+    },
+  ],
+};

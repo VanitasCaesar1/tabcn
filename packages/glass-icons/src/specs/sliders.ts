@@ -1,0 +1,213 @@
+import type { IconSpec } from '../types';
+
+export const spec: IconSpec = {
+  id: 'sliders',
+  name: 'Sliders',
+  category: 'Interface',
+  viewBox: '0 0 24 24',
+  defs: [
+    {
+      tag: 'filter',
+      id: 'custom-sliders-glass-blur',
+      x: '-50%',
+      y: '-50%',
+      width: '200%',
+      height: '200%',
+      filterUnits: 'objectBoundingBox',
+      stdDeviation: 1.6,
+    },
+    {
+      tag: 'mask',
+      id: 'custom-sliders-glass-out',
+      maskUnits: 'userSpaceOnUse',
+      x: -12,
+      y: -12,
+      width: 48,
+      height: 48,
+      children: [
+        { tag: 'rect', x: -12, y: -12, width: 48, height: 48, fill: '#fff' },
+        {
+          tag: 'path',
+          d: 'M 12.00 7.50 A 3.50 3.50 0 1 1 19.00 7.50 A 3.50 3.50 0 1 1 12.00 7.50 Z',
+          fill: '#000',
+          fillRule: 'evenodd',
+        },
+        {
+          tag: 'path',
+          d: 'M 5.00 16.50 A 3.50 3.50 0 1 1 12.00 16.50 A 3.50 3.50 0 1 1 5.00 16.50 Z',
+          fill: '#000',
+          fillRule: 'evenodd',
+        },
+      ],
+    },
+    {
+      tag: 'mask',
+      id: 'custom-sliders-glass-in',
+      maskUnits: 'userSpaceOnUse',
+      x: -12,
+      y: -12,
+      width: 48,
+      height: 48,
+      children: [
+        {
+          tag: 'path',
+          d: 'M 12.00 7.50 A 3.50 3.50 0 1 1 19.00 7.50 A 3.50 3.50 0 1 1 12.00 7.50 Z',
+          fill: '#fff',
+          fillRule: 'evenodd',
+        },
+        {
+          tag: 'path',
+          d: 'M 5.00 16.50 A 3.50 3.50 0 1 1 12.00 16.50 A 3.50 3.50 0 1 1 5.00 16.50 Z',
+          fill: '#fff',
+          fillRule: 'evenodd',
+        },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'custom-sliders-glass-b0',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 6.45,
+      x2: 0,
+      y2: 8.55,
+      stops: [
+        { stopColor: '#5b5b5e', stopOpacity: 1 },
+        { offset: '1', stopColor: '#161617', stopOpacity: 1 },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'custom-sliders-glass-b1',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 15.45,
+      x2: 0,
+      y2: 17.55,
+      stops: [
+        { stopColor: '#5b5b5e', stopOpacity: 1 },
+        { offset: '1', stopColor: '#161617', stopOpacity: 1 },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'custom-sliders-glass-g0',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 4,
+      x2: 0,
+      y2: 11,
+      stops: [
+        { stopColor: '#e3e3e5', stopOpacity: 0.62 },
+        { offset: '1', stopColor: '#bbbbc0', stopOpacity: 0.62 },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'custom-sliders-glass-r0',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 4,
+      x2: 0,
+      y2: 8.34,
+      stops: [{ stopColor: '#fff' }, { offset: '1', stopColor: '#fff', stopOpacity: 0 }],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'custom-sliders-glass-g1',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 13,
+      x2: 0,
+      y2: 20,
+      stops: [
+        { stopColor: '#e3e3e5', stopOpacity: 0.62 },
+        { offset: '1', stopColor: '#bbbbc0', stopOpacity: 0.62 },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'custom-sliders-glass-r1',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 13,
+      x2: 0,
+      y2: 17.34,
+      stops: [{ stopColor: '#fff' }, { offset: '1', stopColor: '#fff', stopOpacity: 0 }],
+    },
+  ],
+  body: [
+    {
+      tag: 'g',
+      mask: 'url(#custom-sliders-glass-out)',
+      children: [
+        {
+          tag: 'path',
+          d: 'M 3.30 6.45 L 20.70 6.45 A 1.05 1.05 0 0 1 21.75 7.50 L 21.75 7.50 A 1.05 1.05 0 0 1 20.70 8.55 L 3.30 8.55 A 1.05 1.05 0 0 1 2.25 7.50 L 2.25 7.50 A 1.05 1.05 0 0 1 3.30 6.45 Z',
+          fill: 'url(#custom-sliders-glass-b0)',
+          fillRule: 'evenodd',
+        },
+      ],
+    },
+    {
+      tag: 'g',
+      mask: 'url(#custom-sliders-glass-out)',
+      children: [
+        {
+          tag: 'path',
+          d: 'M 3.30 15.45 L 20.70 15.45 A 1.05 1.05 0 0 1 21.75 16.50 L 21.75 16.50 A 1.05 1.05 0 0 1 20.70 17.55 L 3.30 17.55 A 1.05 1.05 0 0 1 2.25 16.50 L 2.25 16.50 A 1.05 1.05 0 0 1 3.30 15.45 Z',
+          fill: 'url(#custom-sliders-glass-b1)',
+          fillRule: 'evenodd',
+        },
+      ],
+    },
+    {
+      tag: 'g',
+      mask: 'url(#custom-sliders-glass-in)',
+      children: [
+        {
+          tag: 'g',
+          filter: 'url(#custom-sliders-glass-blur)',
+          children: [
+            {
+              tag: 'path',
+              d: 'M 3.30 6.45 L 20.70 6.45 A 1.05 1.05 0 0 1 21.75 7.50 L 21.75 7.50 A 1.05 1.05 0 0 1 20.70 8.55 L 3.30 8.55 A 1.05 1.05 0 0 1 2.25 7.50 L 2.25 7.50 A 1.05 1.05 0 0 1 3.30 6.45 Z',
+              fill: 'url(#custom-sliders-glass-b0)',
+              fillRule: 'evenodd',
+            },
+            {
+              tag: 'path',
+              d: 'M 3.30 15.45 L 20.70 15.45 A 1.05 1.05 0 0 1 21.75 16.50 L 21.75 16.50 A 1.05 1.05 0 0 1 20.70 17.55 L 3.30 17.55 A 1.05 1.05 0 0 1 2.25 16.50 L 2.25 16.50 A 1.05 1.05 0 0 1 3.30 15.45 Z',
+              fill: 'url(#custom-sliders-glass-b1)',
+              fillRule: 'evenodd',
+            },
+          ],
+        },
+      ],
+    },
+    {
+      tag: 'path',
+      d: 'M 12.00 7.50 A 3.50 3.50 0 1 1 19.00 7.50 A 3.50 3.50 0 1 1 12.00 7.50 Z',
+      fill: 'url(#custom-sliders-glass-g0)',
+      fillRule: 'evenodd',
+    },
+    {
+      tag: 'path',
+      d: 'M 12.00 7.50 A 3.50 3.50 0 1 1 19.00 7.50 A 3.50 3.50 0 1 1 12.00 7.50 Z M 12.75 7.50 A 2.75 2.75 0 1 0 18.25 7.50 A 2.75 2.75 0 1 0 12.75 7.50 Z',
+      fill: 'url(#custom-sliders-glass-r0)',
+      fillRule: 'evenodd',
+    },
+    {
+      tag: 'path',
+      d: 'M 5.00 16.50 A 3.50 3.50 0 1 1 12.00 16.50 A 3.50 3.50 0 1 1 5.00 16.50 Z',
+      fill: 'url(#custom-sliders-glass-g1)',
+      fillRule: 'evenodd',
+    },
+    {
+      tag: 'path',
+      d: 'M 5.00 16.50 A 3.50 3.50 0 1 1 12.00 16.50 A 3.50 3.50 0 1 1 5.00 16.50 Z M 5.75 16.50 A 2.75 2.75 0 1 0 11.25 16.50 A 2.75 2.75 0 1 0 5.75 16.50 Z',
+      fill: 'url(#custom-sliders-glass-r1)',
+      fillRule: 'evenodd',
+    },
+  ],
+};

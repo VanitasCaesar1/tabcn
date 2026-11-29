@@ -1,0 +1,208 @@
+import type { IconSpec } from '../types';
+
+export const spec: IconSpec = {
+  id: 'refresh-ccw-dot',
+  name: 'Refresh CCW dot',
+  category: 'Arrows & navigation',
+  viewBox: '0 0 24 24',
+  defs: [
+    {
+      tag: 'filter',
+      id: 'gicon-refresh-ccw-dot-glass-blur',
+      x: '-50%',
+      y: '-50%',
+      width: '200%',
+      height: '200%',
+      filterUnits: 'objectBoundingBox',
+      stdDeviation: 1.6,
+    },
+    {
+      tag: 'mask',
+      id: 'gicon-refresh-ccw-dot-glass-out',
+      maskUnits: 'userSpaceOnUse',
+      x: -12,
+      y: -12,
+      width: 48,
+      height: 48,
+      children: [
+        { tag: 'rect', x: -12, y: -12, width: 48, height: 48, fill: '#fff' },
+        {
+          tag: 'path',
+          d: 'M 18.73 18.06 A 9.05 9.05 0 1 0 3.87 8.03 L 2.56 7.40 L 4.47 13.06 L 7.78 9.94 L 6.47 9.30 A 6.15 6.15 0 1 1 16.57 16.12 A 1.45 1.45 0 0 0 18.73 18.06 Z',
+          fill: '#000',
+          fillRule: 'evenodd',
+        },
+        {
+          tag: 'path',
+          d: 'M 9.65 12.00 A 2.35 2.35 0 1 1 14.35 12.00 A 2.35 2.35 0 1 1 9.65 12.00 Z',
+          fill: '#000',
+          fillRule: 'evenodd',
+        },
+      ],
+    },
+    {
+      tag: 'mask',
+      id: 'gicon-refresh-ccw-dot-glass-in',
+      maskUnits: 'userSpaceOnUse',
+      x: -12,
+      y: -12,
+      width: 48,
+      height: 48,
+      children: [
+        {
+          tag: 'path',
+          d: 'M 18.73 18.06 A 9.05 9.05 0 1 0 3.87 8.03 L 2.56 7.40 L 4.47 13.06 L 7.78 9.94 L 6.47 9.30 A 6.15 6.15 0 1 1 16.57 16.12 A 1.45 1.45 0 0 0 18.73 18.06 Z',
+          fill: '#fff',
+          fillRule: 'evenodd',
+        },
+        {
+          tag: 'path',
+          d: 'M 9.65 12.00 A 2.35 2.35 0 1 1 14.35 12.00 A 2.35 2.35 0 1 1 9.65 12.00 Z',
+          fill: '#fff',
+          fillRule: 'evenodd',
+        },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'gicon-refresh-ccw-dot-glass-b0',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 2.9,
+      x2: 0,
+      y2: 21.7,
+      stops: [
+        { stopColor: '#6c6c72', stopOpacity: 1 },
+        { offset: '1', stopColor: '#2d2d32', stopOpacity: 1 },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'gicon-refresh-ccw-dot-glass-g0',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 2.2,
+      x2: 0,
+      y2: 21,
+      stops: [
+        { stopColor: '#e3e3e5', stopOpacity: 0.62 },
+        { offset: '1', stopColor: '#bbbbc0', stopOpacity: 0.62 },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'gicon-refresh-ccw-dot-glass-r0',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 2.2,
+      x2: 0,
+      y2: 13.86,
+      stops: [{ stopColor: '#fff' }, { offset: '1', stopColor: '#fff', stopOpacity: 0 }],
+    },
+    {
+      tag: 'mask',
+      id: 'gicon-refresh-ccw-dot-glass-rimmask-0',
+      maskUnits: 'userSpaceOnUse',
+      x: -12,
+      y: -12,
+      width: 48,
+      height: 48,
+      children: [
+        {
+          tag: 'path',
+          d: 'M 18.73 18.06 A 9.05 9.05 0 1 0 3.87 8.03 L 2.56 7.40 L 4.47 13.06 L 7.78 9.94 L 6.47 9.30 A 6.15 6.15 0 1 1 16.57 16.12 A 1.45 1.45 0 0 0 18.73 18.06 Z',
+          fill: '#fff',
+          fillRule: 'evenodd',
+        },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'gicon-refresh-ccw-dot-glass-g1',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 9.65,
+      x2: 0,
+      y2: 14.35,
+      stops: [
+        { stopColor: '#e3e3e5', stopOpacity: 0.62 },
+        { offset: '1', stopColor: '#bbbbc0', stopOpacity: 0.62 },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'gicon-refresh-ccw-dot-glass-r1',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 9.65,
+      x2: 0,
+      y2: 12.56,
+      stops: [{ stopColor: '#fff' }, { offset: '1', stopColor: '#fff', stopOpacity: 0 }],
+    },
+  ],
+  body: [
+    {
+      tag: 'g',
+      mask: 'url(#gicon-refresh-ccw-dot-glass-out)',
+      children: [
+        {
+          tag: 'path',
+          d: 'M 19.28 18.71 A 9.05 9.05 0 1 0 4.42 8.68 L 3.11 8.05 L 5.02 13.71 L 8.33 10.59 L 7.02 9.95 A 6.15 6.15 0 1 1 17.12 16.77 A 1.45 1.45 0 0 0 19.28 18.71 Z M 10.20 12.65 A 2.35 2.35 0 1 1 14.90 12.65 A 2.35 2.35 0 1 1 10.20 12.65 Z',
+          fill: 'url(#gicon-refresh-ccw-dot-glass-b0)',
+          fillRule: 'nonzero',
+        },
+      ],
+    },
+    {
+      tag: 'g',
+      mask: 'url(#gicon-refresh-ccw-dot-glass-in)',
+      children: [
+        {
+          tag: 'g',
+          filter: 'url(#gicon-refresh-ccw-dot-glass-blur)',
+          children: [
+            {
+              tag: 'path',
+              d: 'M 19.28 18.71 A 9.05 9.05 0 1 0 4.42 8.68 L 3.11 8.05 L 5.02 13.71 L 8.33 10.59 L 7.02 9.95 A 6.15 6.15 0 1 1 17.12 16.77 A 1.45 1.45 0 0 0 19.28 18.71 Z M 10.20 12.65 A 2.35 2.35 0 1 1 14.90 12.65 A 2.35 2.35 0 1 1 10.20 12.65 Z',
+              fill: 'url(#gicon-refresh-ccw-dot-glass-b0)',
+              fillRule: 'nonzero',
+            },
+          ],
+        },
+      ],
+    },
+    {
+      tag: 'path',
+      d: 'M 18.73 18.06 A 9.05 9.05 0 1 0 3.87 8.03 L 2.56 7.40 L 4.47 13.06 L 7.78 9.94 L 6.47 9.30 A 6.15 6.15 0 1 1 16.57 16.12 A 1.45 1.45 0 0 0 18.73 18.06 Z',
+      fill: 'url(#gicon-refresh-ccw-dot-glass-g0)',
+      fillRule: 'evenodd',
+    },
+    {
+      tag: 'g',
+      mask: 'url(#gicon-refresh-ccw-dot-glass-rimmask-0)',
+      children: [
+        {
+          tag: 'path',
+          d: 'M 18.73 18.06 A 9.05 9.05 0 1 0 3.87 8.03 L 2.56 7.40 L 4.47 13.06 L 7.78 9.94 L 6.47 9.30 A 6.15 6.15 0 1 1 16.57 16.12 A 1.45 1.45 0 0 0 18.73 18.06 Z',
+          fill: 'none',
+          stroke: 'url(#gicon-refresh-ccw-dot-glass-r0)',
+          strokeWidth: 1.5,
+          strokeLinecap: 'round',
+          strokeLinejoin: 'round',
+        },
+      ],
+    },
+    {
+      tag: 'path',
+      d: 'M 9.65 12.00 A 2.35 2.35 0 1 1 14.35 12.00 A 2.35 2.35 0 1 1 9.65 12.00 Z',
+      fill: 'url(#gicon-refresh-ccw-dot-glass-g1)',
+      fillRule: 'evenodd',
+    },
+    {
+      tag: 'path',
+      d: 'M 9.65 12.00 A 2.35 2.35 0 1 1 14.35 12.00 A 2.35 2.35 0 1 1 9.65 12.00 Z M 10.27 12.00 A 1.73 1.73 0 1 0 13.73 12.00 A 1.73 1.73 0 1 0 10.27 12.00 Z',
+      fill: 'url(#gicon-refresh-ccw-dot-glass-r1)',
+      fillRule: 'evenodd',
+    },
+  ],
+};

@@ -1,0 +1,235 @@
+import type { IconSpec } from '../types';
+
+export const spec: IconSpec = {
+  id: 'trash',
+  name: 'Trash',
+  category: 'Interface',
+  viewBox: '0 0 24 24',
+  defs: [
+    {
+      tag: 'filter',
+      id: 'custom-trash-glass-blur',
+      x: '-50%',
+      y: '-50%',
+      width: '200%',
+      height: '200%',
+      filterUnits: 'objectBoundingBox',
+      stdDeviation: 1.6,
+    },
+    {
+      tag: 'mask',
+      id: 'custom-trash-glass-out',
+      maskUnits: 'userSpaceOnUse',
+      x: -12,
+      y: -12,
+      width: 48,
+      height: 48,
+      children: [
+        { tag: 'rect', x: -12, y: -12, width: 48, height: 48, fill: '#fff' },
+        {
+          tag: 'path',
+          d: 'M 5.04 9.39 Q 4.90 7.65 6.65 7.65 L 17.35 7.65 Q 19.10 7.65 18.96 9.39 L 18.20 18.71 Q 17.95 21.75 14.90 21.75 L 9.10 21.75 Q 6.05 21.75 5.80 18.71 Z',
+          fill: '#000',
+          fillRule: 'evenodd',
+        },
+      ],
+    },
+    {
+      tag: 'mask',
+      id: 'custom-trash-glass-in',
+      maskUnits: 'userSpaceOnUse',
+      x: -12,
+      y: -12,
+      width: 48,
+      height: 48,
+      children: [
+        {
+          tag: 'path',
+          d: 'M 5.04 9.39 Q 4.90 7.65 6.65 7.65 L 17.35 7.65 Q 19.10 7.65 18.96 9.39 L 18.20 18.71 Q 17.95 21.75 14.90 21.75 L 9.10 21.75 Q 6.05 21.75 5.80 18.71 Z',
+          fill: '#fff',
+          fillRule: 'evenodd',
+        },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'custom-trash-glass-b0',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 2,
+      x2: 0,
+      y2: 5.05,
+      stops: [
+        { stopColor: '#5b5b5e', stopOpacity: 1 },
+        { offset: '1', stopColor: '#161617', stopOpacity: 1 },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'custom-trash-glass-b1',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 4.6,
+      x2: 0,
+      y2: 7.05,
+      stops: [
+        { stopColor: '#5b5b5e', stopOpacity: 1 },
+        { offset: '1', stopColor: '#161617', stopOpacity: 1 },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'custom-trash-glass-b2',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 6.2,
+      x2: 0,
+      y2: 9.6,
+      stops: [
+        { stopColor: '#5b5b5e', stopOpacity: 1 },
+        { offset: '1', stopColor: '#161617', stopOpacity: 1 },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'custom-trash-glass-g0',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 7.65,
+      x2: 0,
+      y2: 21.75,
+      stops: [
+        { stopColor: '#e3e3e5', stopOpacity: 0.62 },
+        { offset: '1', stopColor: '#bbbbc0', stopOpacity: 0.62 },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'custom-trash-glass-r0',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 7.65,
+      x2: 0,
+      y2: 16.39,
+      stops: [{ stopColor: '#fff' }, { offset: '1', stopColor: '#fff', stopOpacity: 0 }],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'custom-trash-glass-f0',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 11.45,
+      x2: 0,
+      y2: 18.05,
+      stops: [
+        { stopColor: '#5b5b5e', stopOpacity: 1 },
+        { offset: '1', stopColor: '#161617', stopOpacity: 1 },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'custom-trash-glass-f1',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 11.45,
+      x2: 0,
+      y2: 18.05,
+      stops: [
+        { stopColor: '#5b5b5e', stopOpacity: 1 },
+        { offset: '1', stopColor: '#161617', stopOpacity: 1 },
+      ],
+    },
+  ],
+  body: [
+    {
+      tag: 'g',
+      mask: 'url(#custom-trash-glass-out)',
+      children: [
+        {
+          tag: 'path',
+          d: 'M 8.65 5.05 L 8.65 4.15 A 2.15 2.15 0 0 1 10.80 2.00 L 13.20 2.00 A 2.15 2.15 0 0 1 15.35 4.15 L 15.35 5.05 L 13.75 5.05 L 13.75 4.15 A 0.55 0.55 0 0 0 13.20 3.60 L 10.80 3.60 A 0.55 0.55 0 0 0 10.25 4.15 L 10.25 5.05 Z',
+          fill: 'url(#custom-trash-glass-b0)',
+          fillRule: 'evenodd',
+        },
+      ],
+    },
+    {
+      tag: 'g',
+      mask: 'url(#custom-trash-glass-out)',
+      children: [
+        {
+          tag: 'path',
+          d: 'M 4.72 4.60 L 19.28 4.60 A 1.22 1.22 0 0 1 20.50 5.82 L 20.50 5.83 A 1.22 1.22 0 0 1 19.28 7.05 L 4.72 7.05 A 1.22 1.22 0 0 1 3.50 5.83 L 3.50 5.82 A 1.22 1.22 0 0 1 4.72 4.60 Z',
+          fill: 'url(#custom-trash-glass-b1)',
+          fillRule: 'evenodd',
+        },
+      ],
+    },
+    {
+      tag: 'g',
+      mask: 'url(#custom-trash-glass-out)',
+      children: [
+        {
+          tag: 'path',
+          d: 'M 7.20 6.20 L 16.80 6.20 A 1.10 1.10 0 0 1 17.90 7.30 L 17.90 8.50 A 1.10 1.10 0 0 1 16.80 9.60 L 7.20 9.60 A 1.10 1.10 0 0 1 6.10 8.50 L 6.10 7.30 A 1.10 1.10 0 0 1 7.20 6.20 Z',
+          fill: 'url(#custom-trash-glass-b2)',
+          fillRule: 'evenodd',
+        },
+      ],
+    },
+    {
+      tag: 'g',
+      mask: 'url(#custom-trash-glass-in)',
+      children: [
+        {
+          tag: 'g',
+          filter: 'url(#custom-trash-glass-blur)',
+          children: [
+            {
+              tag: 'path',
+              d: 'M 8.65 5.05 L 8.65 4.15 A 2.15 2.15 0 0 1 10.80 2.00 L 13.20 2.00 A 2.15 2.15 0 0 1 15.35 4.15 L 15.35 5.05 L 13.75 5.05 L 13.75 4.15 A 0.55 0.55 0 0 0 13.20 3.60 L 10.80 3.60 A 0.55 0.55 0 0 0 10.25 4.15 L 10.25 5.05 Z',
+              fill: 'url(#custom-trash-glass-b0)',
+              fillRule: 'evenodd',
+            },
+            {
+              tag: 'path',
+              d: 'M 4.72 4.60 L 19.28 4.60 A 1.22 1.22 0 0 1 20.50 5.82 L 20.50 5.83 A 1.22 1.22 0 0 1 19.28 7.05 L 4.72 7.05 A 1.22 1.22 0 0 1 3.50 5.83 L 3.50 5.82 A 1.22 1.22 0 0 1 4.72 4.60 Z',
+              fill: 'url(#custom-trash-glass-b1)',
+              fillRule: 'evenodd',
+            },
+            {
+              tag: 'path',
+              d: 'M 7.20 6.20 L 16.80 6.20 A 1.10 1.10 0 0 1 17.90 7.30 L 17.90 8.50 A 1.10 1.10 0 0 1 16.80 9.60 L 7.20 9.60 A 1.10 1.10 0 0 1 6.10 8.50 L 6.10 7.30 A 1.10 1.10 0 0 1 7.20 6.20 Z',
+              fill: 'url(#custom-trash-glass-b2)',
+              fillRule: 'evenodd',
+            },
+          ],
+        },
+      ],
+    },
+    {
+      tag: 'path',
+      d: 'M 5.04 9.39 Q 4.90 7.65 6.65 7.65 L 17.35 7.65 Q 19.10 7.65 18.96 9.39 L 18.20 18.71 Q 17.95 21.75 14.90 21.75 L 9.10 21.75 Q 6.05 21.75 5.80 18.71 Z',
+      fill: 'url(#custom-trash-glass-g0)',
+      fillRule: 'evenodd',
+    },
+    {
+      tag: 'path',
+      d: 'M 5.04 9.39 Q 4.90 7.65 6.65 7.65 L 17.35 7.65 Q 19.10 7.65 18.96 9.39 L 18.20 18.71 Q 17.95 21.75 14.90 21.75 L 9.10 21.75 Q 6.05 21.75 5.80 18.71 Z M 6.54 18.48 Q 6.74 21.00 9.27 21.00 L 14.73 21.00 Q 17.26 21.00 17.46 18.48 L 18.19 9.62 Q 18.29 8.40 17.06 8.40 L 6.94 8.40 Q 5.71 8.40 5.81 9.62 Z',
+      fill: 'url(#custom-trash-glass-r0)',
+      fillRule: 'evenodd',
+    },
+    {
+      tag: 'path',
+      d: 'M 9.97 11.45 L 9.98 11.45 A 0.82 0.82 0 0 1 10.80 12.27 L 10.80 17.23 A 0.82 0.82 0 0 1 9.98 18.05 L 9.97 18.05 A 0.82 0.82 0 0 1 9.15 17.23 L 9.15 12.27 A 0.82 0.82 0 0 1 9.97 11.45 Z',
+      fill: 'url(#custom-trash-glass-f0)',
+      fillRule: 'evenodd',
+    },
+    {
+      tag: 'path',
+      d: 'M 14.02 11.45 L 14.03 11.45 A 0.82 0.82 0 0 1 14.85 12.27 L 14.85 17.23 A 0.82 0.82 0 0 1 14.03 18.05 L 14.02 18.05 A 0.82 0.82 0 0 1 13.20 17.23 L 13.20 12.27 A 0.82 0.82 0 0 1 14.02 11.45 Z',
+      fill: 'url(#custom-trash-glass-f1)',
+      fillRule: 'evenodd',
+    },
+  ],
+};
