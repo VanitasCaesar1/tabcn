@@ -169,19 +169,22 @@ function IosTrueSheet({
   const { ref, onDidDismiss } = usePresentation(open, true, setOpen);
   const bodyRef = useRef<unknown>(null);
   const { dismissible = true, showGrabber = true, children, style } = content;
+  const detents = detentsFor(snapPoints, content.size, height - insets.top);
+  const sized = detents[0] !== 'auto';
   return (
     <Sheet
       ref={ref}
-      detents={detentsFor(snapPoints, content.size, height - insets.top)}
+      detents={detents}
       dismissible={dismissible}
       grabber={showGrabber}
       onDidDismiss={onDidDismiss}
       scrollableRef={bodyRef as TrueSheetProps['scrollableRef']}
+      // A fixed-height sheet's content fills it, so a `Body` inside takes what the header leaves.
+      style={sized ? styles.fill : undefined}
     >
-      <TrueBodyContext
-        value={{ ref: bodyRef, sized: detentsFor(snapPoints, content.size, 1)[0] !== 'auto' }}
-      >
-        <View style={[styles.iosContent, { paddingBottom: Math.max(insets.bottom, 16) }, style]}>
+      <TrueBodyContext value={{ ref: bodyRef, sized }}>
+        {/* TrueSheet adds the bottom safe area itself (`insetAdjustment="automatic"`). */}
+        <View style={[styles.iosContent, sized && styles.fill, style]}>
           {textChildren(children)}
         </View>
       </TrueBodyContext>
@@ -336,7 +339,7 @@ function AndroidTrueSheet({
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   content: { flex: 0 },
-  iosContent: { paddingHorizontal: 20, paddingTop: 24, gap: 8 },
+  iosContent: { paddingHorizontal: 20, paddingTop: 24, paddingBottom: 16, gap: 8 },
   glass: { paddingHorizontal: 20 },
   grabberRow: {
     height: SHEET.grabberTop + SHEET.grabberHeight + 12,

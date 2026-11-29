@@ -562,6 +562,8 @@ Checked on the Android 16 emulator (Pixel, 3-button navigation), with TrueSheet 
 | Half → full                         | a drag up snaps to full and the glass docks; a drag down from the list's top returns to half |
 | Scrolling at full height            | the list scrolls; the sheet stays put                                                        |
 
+Checked on the iOS 26.5 simulator with the example's development build (TrueSheet linked): the menu opens at half height as Apple's floating glass with its list, a drag up docks it opaque at full height with the list scrolling, and House rules sizes to its text. Two fixes came out of it: a fixed-height sheet's content now fills it (`style={{ flex: 1 }}` on TrueSheet, as on Android), without which the list had no height; and the content's own bottom padding no longer stacks on TrueSheet's safe-area inset.
+
 ## Non-Functional Requirements
 
 -   **Performance:** Goal 3's numbers, measured with `dumpsys gfxinfo` on the emulator during
