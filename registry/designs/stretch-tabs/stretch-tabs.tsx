@@ -155,6 +155,7 @@ export function StretchTabs({
   // new count (its frame may not change, so no layout event would move it).
   const count = tabs.length;
   const mounted = useRef(false);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: resets whenever scrubbing is turned on or off.
   useEffect(() => {
     frames.current.length = count;
     const last = frames.current[count - 1];
