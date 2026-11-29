@@ -47,6 +47,7 @@
  *
  * Built on tabcn: https://github.com/VanitasCaesar1/tabcn
  */
+import { useMemo } from 'react';
 import {
   type ImageSourcePropType,
   Platform,
@@ -175,7 +176,12 @@ export function TrackDock({
     BOTTOM,
     Platform.OS === 'ios' ? insets.bottom - INSIDE_HOME_INDICATOR : insets.bottom + 8,
   );
-  const accent = track?.accent ?? colors.accent;
+  // An accent is the app's choice for a dark dock (the clip's). On the light dock a light accent
+  // fades out, so each track's accent is darkened there, keeping its hue, until it reads.
+  const shown = useMemo(() => forTint(track, tint), [track, tint]);
+  const shownPrevious = useMemo(() => forTint(previous, tint), [previous, tint]);
+  const shownNext = useMemo(() => forTint(next, tint), [next, tint]);
+  const accent = shown?.accent ?? colors.accent;
 
   return (
     // The offset is from the safe area, so subtract the inset to measure from the screen edge.
@@ -195,11 +201,11 @@ export function TrackDock({
           )}
           <TabCapsule look={look} accent={accent} haptics={haptics} />
         </View>
-        {track ? (
+        {shown ? (
           <NowPlayingPill
-            track={track}
-            previous={previous}
-            next={next}
+            track={shown}
+            previous={shownPrevious}
+            next={shownNext}
             playing={playing}
             width={width}
             {...look}
@@ -228,3 +234,83 @@ const styles = StyleSheet.create({
   column: { gap: GAP },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
 });
+
+/** `track` as drawn on a dock of `tint`: on a light dock, its accent darkened to read there. */
+function forTint(track: TrackDockTrack | undefined, tint: 'light' | 'dark') {
+  if (!track || tint === 'dark') return track;
+  const accent = darkenForLight(track.accent);
+  return accent === track.accent ? track : { ...track, accent };
+}
+
+/**
+ * A colour, its lightness lowered (hue and saturation kept) until it has at least 3:1 contrast
+ * against the light dock at its darkest: WCAG's minimum for large text and glyphs. Colours it
+ * cannot parse (names, rgb()) come back unchanged.
+ */
+function darkenForLight(color: string) {
+  const m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(color.trim());
+  if (!m) return color;
+  const hex = m[1] as string;
+  const full = hex.length === 3 ? [...hex].map((c) => c + c).join('') : hex;
+  const [r, g, b] = [0, 2, 4].map((i) => Number.parseInt(full.slice(i, i + 2), 16) / 255) as [
+    number,
+    number,
+    number,
+  ];
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  let h = 0;
+  const d = max - min;
+  if (d > 0) {
+    if (max === r) h = ((g - b) / d) % 6;
+    else if (max === g) h = (b - r) / d + 2;
+    else h = (r - g) / d + 4;
+    h *= 60;
+    if (h < 0) h += 360;
+  }
+  let l = (max + min) / 2;
+  const s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
+  // The light dock's relative luminance where it is darkest: its tinted glass over black artwork
+  // measures about #b9b9b9. Over a light page it is lighter, and the colour reads better still.
+  const DOCK = 0.48;
+  for (let i = 0; i < 50; i++) {
+    const rgb = hslToRgb(h, s, l);
+    if ((DOCK + 0.05) / (luminance(rgb) + 0.05) >= 3) return i === 0 ? color : toHex(rgb);
+    l = Math.max(0, l - 0.02);
+  }
+  return toHex(hslToRgb(h, s, 0));
+}
+
+function hslToRgb(h: number, s: number, l: number): [number, number, number] {
+  const c = (1 - Math.abs(2 * l - 1)) * s;
+  const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+  const m = l - c / 2;
+  const [r, g, b] =
+    h < 60
+      ? [c, x, 0]
+      : h < 120
+        ? [x, c, 0]
+        : h < 180
+          ? [0, c, x]
+          : h < 240
+            ? [0, x, c]
+            : h < 300
+              ? [x, 0, c]
+              : [c, 0, x];
+  return [r + m, g + m, b + m];
+}
+
+function luminance([r, g, b]: [number, number, number]) {
+  const lin = (v: number) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+}
+
+function toHex(rgb: [number, number, number]) {
+  return `#${rgb
+    .map((v) =>
+      Math.round(Math.min(1, Math.max(0, v)) * 255)
+        .toString(16)
+        .padStart(2, '0'),
+    )
+    .join('')}`;
+}

@@ -37,6 +37,10 @@ export function Glass({
         pointerEvents="none"
         glassEffectStyle="regular"
         colorScheme={tint}
+        // Liquid Glass takes the brightness of what is behind it, so a light dock over dark
+        // artwork would turn dark under its dark text. The light tint keeps it light enough for
+        // that text whatever scrolls behind. The dark dock needs none: it is the clip's look.
+        tintColor={tint === 'light' ? LIGHT_GLASS_TINT : undefined}
         style={[StyleSheet.absoluteFill, styles.round]}
       />
     );
@@ -67,6 +71,9 @@ export function Glass({
     </View>
   );
 }
+
+/** White enough that the light dock stays light over the darkest artwork. */
+const LIGHT_GLASS_TINT = 'rgba(255, 255, 255, 0.72)';
 
 const styles = StyleSheet.create({
   round: { borderRadius: 999, borderCurve: 'continuous' },

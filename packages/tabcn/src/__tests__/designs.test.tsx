@@ -1379,6 +1379,7 @@ describe('track-dock', () => {
       onArtistPress?: () => void;
       onBack?: () => void;
       haptics?: boolean;
+      tint?: 'light' | 'dark';
     }>;
   };
   const make = (id: string, title: string, artist: string): Track => ({
@@ -1413,6 +1414,21 @@ describe('track-dock', () => {
       pan.end({ translationX: dx, velocityX: vx });
     });
   };
+
+  it("keeps a track's accent on the dark dock and darkens a light one on the light dock", async () => {
+    const titleColor = () =>
+      StyleSheet.flatten(screen.getAllByText('Paper Planes')[0]?.props.style)?.color as string;
+    const view = await render(bar({ track: now, tint: 'dark' }));
+    expect(titleColor()).toBe('#ffb98c');
+    await view.rerender(bar({ track: now, tint: 'light' }));
+    const light = titleColor();
+    expect(light).not.toBe('#ffb98c');
+    // The same hue, darker: red stays the strongest channel and every channel drops.
+    const [r, g, b] = [1, 3, 5].map((i) => Number.parseInt(light.slice(i, i + 2), 16));
+    expect(r).toBeGreaterThan(g as number);
+    expect(r).toBeLessThan(0xff);
+    expect(b).toBeLessThan(0x8c);
+  });
 
   it('draws the tabs, the pill and its buttons, and presses through to the handlers', async () => {
     const onPlayPause = jest.fn();
