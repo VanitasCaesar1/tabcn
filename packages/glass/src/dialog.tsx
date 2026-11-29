@@ -52,6 +52,7 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GlassSurface } from './glass';
 import { useGlassScheme } from './scheme';
+import { DIM_OPACITY, GlassDim } from './sheet-style';
 
 export interface DialogContentProps extends PanelDialogContentProps {
   /** Draw the panel in Liquid Glass, as iOS 26's alert. */
@@ -84,7 +85,6 @@ const COLORS = {
     actionPressed: 'rgba(118, 118, 118, 0.38)',
     label: '#000000',
     destructive: '#FF383C',
-    dim: 'rgba(0, 0, 0, 0.2)',
   },
   dark: {
     // Dark: title #F3F3F3, message #A3A3A3, buttons #313131 on a #242425 panel.
@@ -94,7 +94,6 @@ const COLORS = {
     actionPressed: 'rgba(118, 118, 118, 0.38)',
     label: '#FFFFFF',
     destructive: '#FF4245',
-    dim: 'rgba(0, 0, 0, 0.48)',
   },
 } as const;
 
@@ -259,7 +258,7 @@ function GlassAlert({
   dismissible: boolean;
   children: ReactNode;
 }) {
-  const colors = COLORS[useGlassScheme()];
+  const scheme = useGlassScheme();
   // Apple centres its alert in the safe area, not the whole screen.
   const insets = useSafeAreaInsets();
   const scale = useSharedValue(1.1);
@@ -307,7 +306,9 @@ function GlassAlert({
     return () => subscription.remove();
   }, [state.open, state]);
 
-  const dimStyle = useAnimatedStyle(() => ({ opacity: fade.value * dimLeave.value }));
+  const dimStyle = useAnimatedStyle(() => ({
+    opacity: DIM_OPACITY[scheme] * fade.value * dimLeave.value,
+  }));
   // In: scale only on iOS, since Apple's material never renders if it starts transparent; scale and
   // fade on Android. Out: a fade on both (`leave`).
   const panelStyle = useAnimatedStyle(() => ({
@@ -325,10 +326,8 @@ function GlassAlert({
             pointerEvents={state.open ? 'auto' : 'none'}
             style={[styles.overlay, { paddingTop: insets.top, paddingBottom: insets.bottom }]}
           >
-            <Animated.View
-              pointerEvents="none"
-              style={[StyleSheet.absoluteFill, { backgroundColor: colors.dim }, dimStyle]}
-            />
+            {/* Drawn by the glass engine on Android, so the page's glass buttons dim with the rest. */}
+            <GlassDim style={dimStyle} />
             <Pressable
               accessibilityLabel="Close dialog"
               style={StyleSheet.absoluteFill}

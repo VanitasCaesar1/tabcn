@@ -68,11 +68,11 @@ import { Button, Switch } from 'react-native-tabcn-glass';
 
 <NumberInput glass label="Guests" min={1} max={12} value={guests} onValueChange={setGuests} />
 
-<BottomSheet glass>
+<BottomSheet glass snapPoints={['half', 'full']}>
   <BottomSheet.Trigger>
     <Button glass variant="secondary" size="sm">View</Button>
   </BottomSheet.Trigger>
-  <BottomSheet.Content size="full">
+  <BottomSheet.Content>
     <BottomSheet.Header title="Today's menu" />
     <BottomSheet.Body>{dishes}</BottomSheet.Body>
   </BottomSheet.Content>
@@ -95,7 +95,7 @@ Glass follows Apple's controls, so it takes their limits on every platform:
 - **Select:** iOS 26's pop-up button: a glass capsule with the chosen option and ⌃⌄ that opens Apple's menu (the engine's glass menu on Android), the chosen option checked, `Select.Group` labels as headings. Write the `Select.Item`s out; `searchable` keeps PanelUI's select, and the sheet, overlay and class props don't apply.
 - **Popover:** Apple's popover on iOS 26 (give `Popover.Content` a `width`), the engine's glass with iOS's arrow on Android. The arrow is always drawn, as on iOS; `Popover.Arrow` adds nothing. `presentation="bottom-sheet"` stays PanelUI's.
 - **NumberInput:** Apple's stepper in a settings row: `label` leading, the value and − | + trailing. Holding a half repeats, as iOS's does. There's no text field: `editable`, `placeholder`, `variant` and `size` don't apply.
-- **BottomSheet:** Apple's sheet on iOS 26. On Android a glass sheet laid out as iOS's: it floats 8 points in at partial heights and docks, opaque, at full height, with iOS's dim, grabber and spring; `BottomSheet.Body` scrolls and hands the drag to the sheet at its top. One height per sheet on Android (the first snap point or `size`); a close button only with `showClose`. `blur` and `className` don't apply.
+- **BottomSheet:** Apple's sheet on iOS 26; on Android a glass sheet laid out as iOS's: it floats 8 points in at partial heights and docks, opaque, at full height, with iOS's dim, grabber and spring. Install [TrueSheet](https://sheet.lodev09.com) (`@lodev09/react-native-true-sheet`, optional) to get real detents on both platforms: every `snapPoints` entry becomes one, dragged natively, with nested scrolling in `BottomSheet.Body`. Without it, Android draws one height per sheet. A close button only with `showClose`; `blur` and `className` don't apply.
 - **Tabs:** only with `variant="segmented"`. The control replaces `Tabs.List` and the selected `Tabs.Content` shows below it; triggers need text labels, and swiping between panels and `keepMounted` don't apply.
 
 ## Credits

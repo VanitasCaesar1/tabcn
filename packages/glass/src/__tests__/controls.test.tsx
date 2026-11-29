@@ -12,7 +12,7 @@ type Glass = typeof import('../index');
  */
 function load(
   os: 'ios' | 'android' | 'web',
-  options: { nativeGlass?: boolean; swiftUI?: boolean },
+  options: { nativeGlass?: boolean; swiftUI?: boolean; trueSheet?: boolean },
 ) {
   Object.defineProperty(Platform, 'OS', { value: os, configurable: true });
   Object.defineProperty(Platform, 'Version', {
@@ -75,6 +75,21 @@ function load(
       }),
       { virtual: true },
     );
+    // TrueSheet's native module, linked or not. Read from a global: React Native's index keeps the
+    // registry it first resolved, so a closure over this call's options would go stale.
+    (globalThis as { __trueSheetLinked?: boolean }).__trueSheetLinked = !!options.trueSheet;
+    jest.doMock('react-native/Libraries/TurboModule/TurboModuleRegistry', () => {
+      const actual = jest.requireActual('react-native/Libraries/TurboModule/TurboModuleRegistry');
+      return {
+        ...actual,
+        get: (name: string) =>
+          name === 'TrueSheetModule'
+            ? (globalThis as { __trueSheetLinked?: boolean }).__trueSheetLinked
+              ? {}
+              : null
+            : actual.get(name),
+      };
+    });
     glass = require('../index');
   });
   return glass;
@@ -657,5 +672,60 @@ describe('BottomSheet', () => {
     await render(sheet(BottomSheet));
     expect(screen.getByTestId('panel-sheet').props.native).toBeUndefined();
     expect(screen.getByTestId('panel-sheet-body')).toBeTruthy();
+  });
+
+  describe('on TrueSheet', () => {
+    beforeEach(() => {
+      (globalThis as { __trueSheetCalls?: string[] }).__trueSheetCalls = [];
+    });
+
+    it('on Android it presents TrueSheet with its own surface off and the glass inside', async () => {
+      const { BottomSheet } = load('android', { nativeGlass: true, trueSheet: true });
+      await render(sheet(BottomSheet));
+      await fireEvent.press(screen.getByRole('button'));
+      // The dim first, then the sheet's glass a frame later, then presented.
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      });
+      const trueSheet = screen.getByTestId('true-sheet');
+      expect(trueSheet.props).toMatchObject({
+        detents: ['auto'],
+        backgroundColor: 'transparent',
+        grabber: false,
+        dimmed: true,
+        dimOpacity: 0,
+      });
+      const glass = screen.getAllByTestId('native-GlassMenuAndroidView');
+      // The dim (square, solid black) attaches before the sheet's floating glass.
+      expect(glass.map((view) => view.props.cornerRadius)).toEqual([0, 52]);
+      expect(glass[0]?.props.triggerConfig).toMatchObject({ tintColor: '#000000', tintOpacity: 1 });
+      expect(screen.getByText('Shakshuka')).toBeTruthy();
+      expect((globalThis as { __trueSheetCalls?: string[] }).__trueSheetCalls).toEqual(['present']);
+    });
+
+    it('maps PanelUI’s heights onto TrueSheet’s detents, and fills them', async () => {
+      const { BottomSheet } = load('android', { nativeGlass: true, trueSheet: true });
+      await render(
+        <BottomSheet glass snapPoints={['half', 'full']} defaultOpen>
+          <BottomSheet.Content>
+            <BottomSheet.Body>
+              <Text>Shakshuka</Text>
+            </BottomSheet.Body>
+          </BottomSheet.Content>
+        </BottomSheet>,
+      );
+      const trueSheet = screen.getByTestId('true-sheet');
+      expect(trueSheet.props.detents).toEqual([0.5, 1]);
+      expect(trueSheet.props.style).toMatchObject({ flex: 1 });
+    });
+
+    it('on iOS 26 it is TrueSheet’s own sheet, which is Apple’s glass', async () => {
+      const { BottomSheet } = load('ios', { swiftUI: true, trueSheet: true });
+      await render(sheet(BottomSheet, { size: 'half' }));
+      const trueSheet = screen.getByTestId('true-sheet');
+      expect(trueSheet.props).toMatchObject({ detents: [0.5], grabber: true });
+      expect(trueSheet.props.backgroundColor).toBeUndefined();
+      expect(screen.queryByTestId('panel-sheet')).toBeNull();
+    });
   });
 });

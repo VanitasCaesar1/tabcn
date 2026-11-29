@@ -303,13 +303,13 @@ export function GlassDemo() {
               ]}
             >
               <Text style={[styles.settingLabel, { color: colors.text }]}>Menu</Text>
-              <BottomSheet glass>
+              <BottomSheet glass snapPoints={['half', 'full']}>
                 <BottomSheet.Trigger>
                   <Button glass variant="secondary" size="sm">
                     View
                   </Button>
                 </BottomSheet.Trigger>
-                <BottomSheet.Content size="full">
+                <BottomSheet.Content>
                   <BottomSheet.Header
                     title="Today's menu"
                     description="Brunch until 15:00, then lunch"

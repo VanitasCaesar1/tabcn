@@ -52,6 +52,7 @@
   },
   "peerDependencies": {
     "@expo/ui": ">=58.0.27",
+    "@lodev09/react-native-true-sheet": ">=4.1.0",
     "expo": ">=58",
     "panelui-native": "~1.4.0",
     "react": ">=19",
@@ -64,10 +65,14 @@
   "peerDependenciesMeta": {
     "@expo/ui": {
       "optional": true
+    },
+    "@lodev09/react-native-true-sheet": {
+      "optional": true
     }
   },
   "devDependencies": {
     "@expo/ui": "~58.0.30",
+    "@lodev09/react-native-true-sheet": "^4.1.2",
     "@testing-library/react-native": "^14.1.0",
     "@types/jest": "^30.0.0",
     "@types/react": "~19.3.0",
@@ -135,7 +140,9 @@
       "^panelui-native/components/number-input$": "<rootDir>/jest/panelui-number-input.js",
       "^panelui-native/components/bottom-sheet$": "<rootDir>/jest/panelui-bottom-sheet.js",
       "^react-native-gesture-handler$": "<rootDir>/jest/gesture-handler.js",
-      "^panelui-native/primitives/text$": "<rootDir>/jest/panelui-text.js"
+      "^panelui-native/primitives/text$": "<rootDir>/jest/panelui-text.js",
+      "^@lodev09/react-native-true-sheet$": "<rootDir>/jest/true-sheet.js",
+      "^@lodev09/react-native-true-sheet/reanimated$": "<rootDir>/jest/true-sheet-reanimated.js"
     }
   }
 }

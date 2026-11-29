@@ -28,7 +28,12 @@ This package builds on the work of others:
    optional peer dependency and is not copied here.
    License: MIT.
 
-4. AndroidLiquidGlass, by Kyant0, https://github.com/Kyant0/AndroidLiquidGlass
+4. TrueSheet (@lodev09/react-native-true-sheet), by Jovanni Lo, https://github.com/lodev09/react-native-true-sheet
+   Where an app installs it, the glass `BottomSheet` is presented by TrueSheet's native sheet
+   (`src/true-sheet.tsx`). It is an optional peer dependency and is not copied here.
+   License: MIT.
+
+5. AndroidLiquidGlass, by Kyant0, https://github.com/Kyant0/AndroidLiquidGlass
    Its LiquidToggle and LiquidButton were watched as a reference for how glass controls move on
    Android. No code is copied from it.
    License: Apache-2.0.

@@ -14,6 +14,7 @@
 import {
   type BottomSheetBodyProps,
   type BottomSheetContentProps,
+  type BottomSheetHeaderProps,
   type BottomSheetProps as PanelBottomSheetProps,
   BottomSheet as PanelUIBottomSheet,
 } from 'panelui-native/components/bottom-sheet';
@@ -62,10 +63,19 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { type GlassMaterial, GlassSurface } from './glass';
+import { GlassSurface } from './glass';
 import { nativeGlassAvailable } from './native';
 import { useGlassScheme } from './scheme';
+import {
+  DIM_OPACITY,
+  DOCKED_MATERIAL,
+  FLOATING_MATERIAL,
+  GlassDim,
+  GRABBER,
+  SHEET,
+} from './sheet-style';
 import { iosGlass } from './swiftui';
+import { TrueBodyContext, TrueGlassSheet, trueSheet } from './true-sheet';
 import { warnOnce } from './warn';
 
 export interface BottomSheetProps extends PanelBottomSheetProps {
@@ -76,67 +86,14 @@ export interface BottomSheetProps extends PanelBottomSheetProps {
   glass?: boolean;
 }
 
-/** iOS 26's sheet, in points (iPhone 17 Pro, iOS 26.5). */
-const SHEET = {
-  /** A partial-height sheet floats this far in from the sides and the bottom of the screen. */
-  inset: 8,
-  /** Its corners, concentric with the screen's: about 52pt, top and bottom. */
-  floatingRadius: 52,
-  /**
-   * A full-height sheet docks to the sides and the bottom, under the status bar, with these top
-   * corners. Its bottom corners follow the screen's own, which on a phone the display rounds.
-   */
-  dockedRadius: 38,
-  /** The grabber: 36 × 5, 5pt from the top. */
-  grabberWidth: 36,
-  grabberHeight: 5,
-  grabberTop: 5,
-  /** Heights the sheet opens to, as fractions of the screen, as PanelUI's styled sheet uses. */
-  half: 0.5,
-  full: 0.94,
-} as const;
-
-/** The dim behind the sheet, at rest: a white card reads 204 under it, a #1C1C1E one 15. */
-const DIM = { light: 'rgba(0, 0, 0, 0.2)', dark: 'rgba(0, 0, 0, 0.48)' } as const;
-
-/** The grabber's colour: 198 on the white docked sheet, 97 on the dark one. */
-const GRABBER = {
-  light: 'rgba(60, 60, 67, 0.3)',
-  dark: 'rgba(235, 235, 245, 0.3)',
-} as const;
+/** Heights the sheet opens to, as fractions of the screen, as PanelUI's styled sheet uses. */
+const SIZE = { half: 0.5, full: 0.94 } as const;
 
 /** The close button's fill and cross. */
 const CLOSE = {
   light: { fill: 'rgba(120, 120, 128, 0.16)', cross: 'rgba(60, 60, 67, 0.6)' },
   dark: { fill: 'rgba(118, 118, 128, 0.24)', cross: 'rgba(235, 235, 245, 0.6)' },
 } as const;
-
-/**
- * How the Android glass is mixed. iOS's floating sheet is frosted glass laid over the dimmed
- * screen: 233 over a page of 242 (194 dimmed) in light mode, 30 over black in dark mode. The engine
- * samples the screen before the dim, so the dim is folded into the tint: light, 0.8 × 0.36 of the
- * page shows through under a light grey; dark, 0.52 × 0.36 under a dark one. The greys are then
- * set by measuring the engine's result (light read 229 and was raised to 233; dark read 36 and was
- * lowered to 30).
- */
-const FLOATING_MATERIAL: GlassMaterial = {
-  blur: 3.5,
-  refraction: 0.35,
-  tint: { light: '#EBEBED', dark: '#1E1E20' },
-  tintOpacity: { light: 0.71, dark: 0.81 },
-};
-
-/**
- * At full height iOS's sheet is opaque: white, or #1C1C1E in dark mode. It is still drawn by the
- * engine, fully tinted: the engine draws every glass view in an overlay above the app's own views,
- * so a plain view couldn't cover the glass controls on the page behind it.
- */
-const DOCKED_MATERIAL: GlassMaterial = {
-  blur: 1,
-  refraction: 0,
-  tint: { light: '#FFFFFF', dark: '#1C1C1E' },
-  tintOpacity: 1,
-};
 
 /**
  * iOS's sheet rises from just below its own height on a critically damped spring: half way in
@@ -161,7 +118,12 @@ interface SheetState {
   open: boolean;
   setOpen: (next: boolean) => void;
   snapPoints: PanelBottomSheetProps['snapPoints'];
+  /** TrueSheet presents the sheet (where it's linked), or this file's own sheet draws it. */
+  backend: 'true-sheet' | 'drawn';
 }
+
+/** Set inside a glass sheet that draws no close button, so `Header` needn't leave room for one. */
+const NoCloseContext = createContext(false);
 
 /** Set by the root only where the Android glass sheet draws; null means PanelUI's parts render. */
 const StateContext = createContext<SheetState | null>(null);
@@ -188,9 +150,18 @@ function BottomSheetRoot({ glass = false, ...props }: BottomSheetProps) {
     if (props.nativeBackground !== undefined) {
       warnOnce('BottomSheet glass: `nativeBackground` would paint over the glass; it is ignored.');
     }
-    return <PanelUIBottomSheet {...props} nativeBackground={undefined} native />;
+    // TrueSheet, where it's linked, has the real detents and sizes to its content.
+    if (trueSheet)
+      return <GlassRoot {...props} nativeBackground={undefined} backend="true-sheet" />;
+    return (
+      <NoCloseContext value>
+        <PanelUIBottomSheet {...props} nativeBackground={undefined} native />
+      </NoCloseContext>
+    );
   }
-  if (Platform.OS === 'android' && nativeGlassAvailable) return <GlassRoot {...props} />;
+  if (Platform.OS === 'android' && nativeGlassAvailable) {
+    return <GlassRoot {...props} backend={trueSheet ? 'true-sheet' : 'drawn'} />;
+  }
   return <PanelUIBottomSheet {...props} />;
 }
 
@@ -201,9 +172,10 @@ function GlassRoot({
   snapPoints,
   native,
   nativeBackground,
+  backend,
   children,
-}: PanelBottomSheetProps) {
-  if (native || nativeBackground !== undefined) {
+}: PanelBottomSheetProps & { backend: SheetState['backend'] }) {
+  if (Platform.OS === 'android' && (native || nativeBackground !== undefined)) {
     warnOnce('BottomSheet glass on Android: `native` and `nativeBackground` are ignored.');
   }
   const [internal, setInternal] = useState(defaultOpen);
@@ -215,7 +187,10 @@ function GlassRoot({
     },
     [openProp, onOpenChange],
   );
-  const value = useMemo(() => ({ open, setOpen, snapPoints }), [open, setOpen, snapPoints]);
+  const value = useMemo(
+    () => ({ open, setOpen, snapPoints, backend }),
+    [open, setOpen, snapPoints, backend],
+  );
   return <StateContext value={value}>{children}</StateContext>;
 }
 
@@ -238,7 +213,31 @@ function BottomSheetTrigger({
 function BottomSheetContent(props: BottomSheetContentProps) {
   const state = use(StateContext);
   if (!state) return <PanelUIBottomSheet.Content {...props} />;
-  return <GlassSheet state={state} {...props} />;
+  return (
+    <NoCloseContext value={!props.showClose || state.backend === 'true-sheet'}>
+      {state.backend === 'true-sheet' ? (
+        <TrueGlassSheet
+          open={state.open}
+          setOpen={state.setOpen}
+          snapPoints={state.snapPoints}
+          content={props}
+        />
+      ) : (
+        <GlassSheet state={state} {...props} />
+      )}
+    </NoCloseContext>
+  );
+}
+
+/** PanelUI's header, without the room it keeps for a close button a glass sheet doesn't draw. */
+function BottomSheetHeader({ className, ...props }: BottomSheetHeaderProps) {
+  const noClose = use(NoCloseContext);
+  return (
+    <PanelUIBottomSheet.Header
+      {...props}
+      className={noClose ? `${className ?? ''} pe-0` : className}
+    />
+  );
 }
 
 /** The height a sheet aims for, from the root's first snap point or the content's `size`. */
@@ -248,10 +247,10 @@ function targetHeight(
   screen: number,
 ): number | undefined {
   const first = snapPoints?.[0];
-  if (first === 'half' || first === 'full') return screen * SHEET[first];
+  if (first === 'half' || first === 'full') return screen * SIZE[first];
   if (first && 'fraction' in first) return screen * first.fraction;
   if (first && 'height' in first) return first.height;
-  if (size === 'half' || size === 'full') return screen * SHEET[size];
+  if (size === 'half' || size === 'full') return screen * SIZE[size];
   if (typeof size === 'number') return size > 0 ? size : undefined;
   if (typeof size === 'string' && size.endsWith('%')) {
     const fraction = Number(size.slice(0, -1)) / 100;
@@ -405,7 +404,9 @@ function GlassSheet({
   const sheetStyle = useAnimatedStyle(() => ({ transform: [{ translateY: translateY.value }] }));
   // The dim follows the sheet: dragged halfway down, the screen behind is half as dim.
   const dimStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(translateY.value, [0, travel.value], [1, 0], Extrapolation.CLAMP),
+    opacity:
+      DIM_OPACITY[scheme] *
+      interpolate(translateY.value, [0, travel.value], [1, 0], Extrapolation.CLAMP),
   }));
 
   const surface = useMemo(
@@ -451,10 +452,7 @@ function GlassSheet({
     <ModalPortal>
       <StateContext value={state}>
         <View style={styles.overlay} pointerEvents={open && !flung ? 'auto' : 'none'}>
-          <Animated.View
-            pointerEvents="none"
-            style={[StyleSheet.absoluteFill, { backgroundColor: DIM[scheme] }, dimStyle]}
-          />
+          <GlassDim style={dimStyle} />
           <Pressable
             accessibilityLabel="Close sheet"
             style={StyleSheet.absoluteFill}
@@ -493,6 +491,8 @@ function GlassSheet({
 const BottomSheetBody = forwardRef<ComponentRef<typeof Animated.ScrollView>, BottomSheetBodyProps>(
   function BottomSheetBody(props, ref) {
     const surface = use(SurfaceContext);
+    const trueBody = use(TrueBodyContext);
+    if (trueBody) return <TrueBody body={trueBody} forwardedRef={ref} {...props} />;
     if (!surface) return <PanelUIBottomSheet.Body ref={ref} {...props} />;
     return <GlassBody surface={surface} forwardedRef={ref} {...props} />;
   },
@@ -558,10 +558,39 @@ function GlassBody({
   );
 }
 
+/** A plain scroll view that TrueSheet scrolls with the sheet (it is handed TrueSheet's ref). */
+function TrueBody({
+  body,
+  forwardedRef,
+  className: _className,
+  children,
+  style,
+  ...props
+}: BottomSheetBodyProps & {
+  body: NonNullable<React.ContextType<typeof TrueBodyContext>>;
+  forwardedRef: React.ForwardedRef<ComponentRef<typeof Animated.ScrollView>>;
+}) {
+  return (
+    <Animated.ScrollView
+      ref={(node: ComponentRef<typeof Animated.ScrollView> | null) => {
+        body.ref.current = node;
+        if (typeof forwardedRef === 'function') forwardedRef(node);
+        else if (forwardedRef) forwardedRef.current = node;
+      }}
+      nestedScrollEnabled
+      showsVerticalScrollIndicator={false}
+      {...props}
+      style={[body.sized ? styles.fill : styles.shrink, style]}
+    >
+      {textChildren(children)}
+    </Animated.ScrollView>
+  );
+}
+
 export const BottomSheet = Object.assign(BottomSheetRoot, {
   Trigger: BottomSheetTrigger,
   Content: BottomSheetContent,
-  Header: PanelUIBottomSheet.Header,
+  Header: BottomSheetHeader,
   Body: BottomSheetBody,
   Footer: PanelUIBottomSheet.Footer,
 });

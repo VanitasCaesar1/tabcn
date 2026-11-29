@@ -508,20 +508,20 @@ Asked for by the founder ("glass sheet on android"). `BottomSheet` takes PanelUI
   - At full height it docks under the status bar with 38 pt corners and turns opaque, as iOS's does. It is still the engine's glass, fully tinted: the engine draws every glass view in an overlay above the app's own views, so a plain view didn't cover the glass buttons on the page behind (seen on the emulator).
   - It rises from just below its own measured height, not from the bottom of the screen, and the dim follows the sheet as it is dragged.
   - Back closes it when `dismissible`. A close button is drawn only for `showClose`, since iOS's sheet has none. `blur` and `className` don't apply.
-  - One height per sheet: the first of the root's `snapPoints`, or `Content`'s `size`. Dragging between detents is iOS-only.
+  - One height per sheet: the first of the root's `snapPoints`, or `Content`'s `size`. (On TrueSheet, below, every snap point is a detent.)
 
 Measured on the iOS 26.5 simulator (iPhone 17 Pro, 3×, light and dark) and matched on the Android 16 emulator:
 
-|                       | iOS 26.5                                                                               | Android build                                                   |
-| --------------------- | -------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| Floating sheet        | 8 pt from the sides and the bottom, corners ~52 pt                                     | the same                                                        |
-| Docked (full) sheet   | top at the safe area (62 pt), top corners ~38 pt, opaque                               | top at the safe area, 38 pt corners, opaque                     |
-| Floating glass, light | 233 over the dimmed page (242 → 194)                                                   | 233–234 (tint `#EBEBED` at 0.71: the engine samples undimmed)   |
-| Floating glass, dark  | 30 over the dimmed black page                                                          | 30–31 (tint `#1E1E20` at 0.81)                                  |
-| Docked surface        | 255 light, `#1C1C1E` dark                                                              | the same                                                        |
-| Dim                   | black 0.2 light (white card → 204), 0.48 dark (`#1C1C1E` → 15)                         | the same readings                                               |
-| Grabber               | 36 × 5 pt, 5 pt from the top; 198 on white, 97 on `#1C1C1E`                            | 36 × 5 dp; 194 on white, 95 dark                                |
-| Motion                | in: critically damped, half way in 0.1 s, settled ~0.37 s (ω ≈ 16.8/s); out ω ≈ 18.5/s | Reanimated springs of 490 ms and 445 ms, which solve to those ω |
+|                       | iOS 26.5                                                                               | Android build                                                    |
+| --------------------- | -------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| Floating sheet        | 8 pt from the sides and the bottom, corners ~52 pt                                     | the same                                                         |
+| Docked (full) sheet   | top at the safe area (62 pt), top corners ~38 pt, opaque                               | top at the safe area, 38 pt corners, opaque                      |
+| Floating glass, light | 233 over the dimmed page (242 → 194)                                                   | 233–234 (tint `#EBEBED` at 0.71 over an ordinary dim; see below) |
+| Floating glass, dark  | 30 over the dimmed black page                                                          | 30–31 (tint `#1E1E20` at 0.81)                                   |
+| Docked surface        | 255 light, `#1C1C1E` dark                                                              | the same                                                         |
+| Dim                   | black 0.2 light (white card → 204), 0.48 dark (`#1C1C1E` → 15)                         | the same readings                                                |
+| Grabber               | 36 × 5 pt, 5 pt from the top; 198 on white, 97 on `#1C1C1E`                            | 36 × 5 dp; 194 on white, 95 dark                                 |
+| Motion                | in: critically damped, half way in 0.1 s, settled ~0.37 s (ω ≈ 16.8/s); out ω ≈ 18.5/s | Reanimated springs of 490 ms and 445 ms, which solve to those ω  |
 
 The emulator's screen recorder drops frames under load, so the Android motion wasn't measured frame by frame. The durations come from Reanimated's own stiffness search (energy 6e-9 at 1.5 × `duration`), solved for iOS's ω.
 
@@ -530,6 +530,37 @@ Also checked on the emulator: a drag up in the menu scrolls the list while the s
 Found and fixed alongside: the Android glass `Button` was held at `alignSelf: 'flex-start'` so it wouldn't stretch in a column, which pinned it to the top of a centred row (the demo's View and Read sat 10 dp high). It now measures its label once and holds that width, as SwiftUI's `matchContents` host does, so a row's `alignItems` applies. A caller who sizes it (`width`, `flex`, `flexGrow`, `alignSelf`) is left alone.
 
 Known differences: the docked Android sheet rounds its bottom corners at 38 dp where iOS follows the screen's (~63 pt), since the engine rounds all four corners alike; on a phone the display's own corners hide this. The app behind doesn't scale back at full height, which an Expo-hosted iOS sheet didn't do either.
+
+### Phase 4, second pass: on TrueSheet, and the dim over glass (29 Nov 2026)
+
+The founder: "not good enough yet, also what about true sheet?". The first pass fell short of Apple's sheet in three ways, all fixed here:
+
+1. **One height per sheet**, with a drawn drag. Apple's sheet has detents and moves between them under the finger.
+2. **The page's glass stayed bright under the dim.** The engine draws every glass view in one overlay above the app, so an ordinary dim view sat under the page's glass buttons: over a white page Italic read 235 instead of 203, and Cancel booking stayed full red. The glass Dialog had the same fault.
+3. **PanelUI's `Header` kept room for a close button** a glass sheet doesn't draw, so the description wrapped early on both platforms.
+
+What changed:
+
+- **TrueSheet** (`@lodev09/react-native-true-sheet` ≥ 4.1, an optional peer dependency) presents the glass sheet wherever its native module is linked (`src/true-sheet.tsx`). Without it (Expo Go, or an app that doesn't install it) the first pass's paths stay: PanelUI's `native` sheet on iOS and the drawn sheet on Android.
+  - iOS 26: TrueSheet's own sheet, which is UIKit's Liquid Glass sheet with real detents and a content-sized `auto` height.
+  - Android: TrueSheet presents Material's bottom sheet in the activity's own window, so glass inside it refracts the app behind. Its surface (`backgroundColor="transparent"`), grabber, elevation and corner radius are off. The glass inside floats 8 dp in, and docks, opaque, once the sheet's top passes the safe area plus 12% of the screen: the position comes from TrueSheet's `onPositionChange`, read on the UI thread. TrueSheet's own dim stays, at opacity 0, for the tap outside. Its container tracks the sheet's visible height in the same frame while dragging, so content given `flex: 1` resizes with the sheet, as iOS's does.
+  - PanelUI's heights map onto TrueSheet's detents: `half` 0.5, `full` 1, `{ fraction }` as is, `{ height }` and a number over the available height, a percentage as its fraction, and `auto` otherwise. Up to three `snapPoints` become three detents.
+  - A `Body` inside is a plain scroll view handed to TrueSheet's `scrollableRef`, which gives native nested scrolling.
+  - TrueSheet's content is its own React root, so it is wrapped in `GestureHandlerRootView`; that view's default `flex: 1` collapsed an `auto` sheet to its grabber, so it is `flex: 0` there.
+- **The dim is glass** (`GlassDim` in `src/sheet-style.tsx`): a full-screen engine surface tinted solid black, faded by its opacity (0.2 light, 0.48 dark). It is mounted a frame before the sheet's glass, and the overlay draws glass in the order it attaches, so it lands between the page's glass and the sheet. Used by both Android sheets and the glass Dialog. Off Android it is a plain black view.
+  - With the dim in the overlay the sheet's glass samples the page undimmed, so the floating tint moved to `#E0E0E2` at 0.71 (light) to read 233 again; dark is unchanged at `#1E1E20` 0.81.
+- **`BottomSheet.Header`** drops PanelUI's end padding (`pe-0`) inside a glass sheet that draws no close button.
+
+Checked on the Android 16 emulator (Pixel, 3-button navigation), with TrueSheet linked:
+
+|                                     | Android build                                                                                |
+| ----------------------------------- | -------------------------------------------------------------------------------------------- |
+| Page glass under the dim, light     | Italic 255 → 203, Cancel booking (253, 75, 79) → (202, 60, 63), as the card (255 → 203)      |
+| Floating glass over the page, light | 233 (iOS 233)                                                                                |
+| Floating glass, dark                | 30–35 (iOS 30)                                                                               |
+| Docked surface                      | `#1C1C1E` dark, 255 light                                                                    |
+| Half → full                         | a drag up snaps to full and the glass docks; a drag down from the list's top returns to half |
+| Scrolling at full height            | the list scrolls; the sheet stays put                                                        |
 
 ## Non-Functional Requirements
 

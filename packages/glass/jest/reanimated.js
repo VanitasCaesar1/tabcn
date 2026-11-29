@@ -10,7 +10,7 @@ const land = (value, _config, done) => {
 
 module.exports = {
   __esModule: true,
-  default: { View, ScrollView },
+  default: { View, ScrollView, createAnimatedComponent: (component) => component },
   useSharedValue: (value) => useRef({ value }).current,
   useAnimatedStyle: (fn) => fn(),
   withSpring: land,
@@ -25,5 +25,6 @@ module.exports = {
   useAnimatedScrollHandler: () => () => {},
   useComposedEventHandler: () => () => {},
   useReducedMotion: () => false,
+  createAnimatedComponent: (component) => component,
   Easing: { out: (f) => f, inOut: (f) => f, cubic: (t) => t, quad: (t) => t },
 };
