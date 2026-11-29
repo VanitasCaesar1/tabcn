@@ -1,0 +1,192 @@
+import type { IconSpec } from '../types';
+
+export const spec: IconSpec = {
+  id: 'calendar-cog',
+  name: 'Calendar cog',
+  category: 'Time & dates',
+  viewBox: '0 0 24 24',
+  defs: [
+    {
+      tag: 'filter',
+      id: 'gicon-calendar-cog-glass-blur',
+      x: '-50%',
+      y: '-50%',
+      width: '200%',
+      height: '200%',
+      filterUnits: 'objectBoundingBox',
+      stdDeviation: 1.6,
+    },
+    {
+      tag: 'mask',
+      id: 'gicon-calendar-cog-glass-out',
+      maskUnits: 'userSpaceOnUse',
+      x: -12,
+      y: -12,
+      width: 48,
+      height: 48,
+      children: [
+        { tag: 'rect', x: -12, y: -12, width: 48, height: 48, fill: '#fff' },
+        {
+          tag: 'path',
+          d: 'M 6.00 7.20 L 17.60 7.20 A 3.00 3.00 0 0 1 20.60 10.20 L 20.60 17.60 A 3.00 3.00 0 0 1 17.60 20.60 L 6.00 20.60 A 3.00 3.00 0 0 1 3.00 17.60 L 3.00 10.20 A 3.00 3.00 0 0 1 6.00 7.20 Z',
+          fill: '#000',
+          fillRule: 'evenodd',
+        },
+      ],
+    },
+    {
+      tag: 'mask',
+      id: 'gicon-calendar-cog-glass-in',
+      maskUnits: 'userSpaceOnUse',
+      x: -12,
+      y: -12,
+      width: 48,
+      height: 48,
+      children: [
+        {
+          tag: 'path',
+          d: 'M 6.00 7.20 L 17.60 7.20 A 3.00 3.00 0 0 1 20.60 10.20 L 20.60 17.60 A 3.00 3.00 0 0 1 17.60 20.60 L 6.00 20.60 A 3.00 3.00 0 0 1 3.00 17.60 L 3.00 10.20 A 3.00 3.00 0 0 1 6.00 7.20 Z',
+          fill: '#fff',
+          fillRule: 'evenodd',
+        },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'gicon-calendar-cog-glass-b0',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 2,
+      x2: 0,
+      y2: 21.4,
+      stops: [
+        { stopColor: '#6c6c72', stopOpacity: 1 },
+        { offset: '1', stopColor: '#2d2d32', stopOpacity: 1 },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'gicon-calendar-cog-glass-g0',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 7.2,
+      x2: 0,
+      y2: 20.6,
+      stops: [
+        { stopColor: '#e3e3e5', stopOpacity: 0.62 },
+        { offset: '1', stopColor: '#bbbbc0', stopOpacity: 0.62 },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'gicon-calendar-cog-glass-r0',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 7.2,
+      x2: 0,
+      y2: 15.51,
+      stops: [{ stopColor: '#fff' }, { offset: '1', stopColor: '#fff', stopOpacity: 0 }],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'gicon-calendar-cog-glass-f0',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 10.4,
+      x2: 0,
+      y2: 18,
+      stops: [
+        { stopColor: '#5b5b5e', stopOpacity: 1 },
+        { offset: '1', stopColor: '#161617', stopOpacity: 1 },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'gicon-calendar-cog-glass-f1',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 14,
+      x2: 0,
+      y2: 22,
+      stops: [
+        { stopColor: '#6c6c72', stopOpacity: 1 },
+        { offset: '1', stopColor: '#2d2d32', stopOpacity: 1 },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'gicon-calendar-cog-glass-f2',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 16.55,
+      x2: 0,
+      y2: 19.45,
+      stops: [
+        { stopColor: '#fbfbfc', stopOpacity: 0.96 },
+        { offset: '1', stopColor: '#d9d9de', stopOpacity: 0.96 },
+      ],
+    },
+  ],
+  body: [
+    {
+      tag: 'g',
+      mask: 'url(#gicon-calendar-cog-glass-out)',
+      children: [
+        {
+          tag: 'path',
+          d: 'M 7.90 2.00 L 7.90 2.00 A 1.10 1.10 0 0 1 9.00 3.10 L 9.00 4.90 A 1.10 1.10 0 0 1 7.90 6.00 L 7.90 6.00 A 1.10 1.10 0 0 1 6.80 4.90 L 6.80 3.10 A 1.10 1.10 0 0 1 7.90 2.00 Z M 15.90 2.00 L 15.90 2.00 A 1.10 1.10 0 0 1 17.00 3.10 L 17.00 4.90 A 1.10 1.10 0 0 1 15.90 6.00 L 15.90 6.00 A 1.10 1.10 0 0 1 14.80 4.90 L 14.80 3.10 A 1.10 1.10 0 0 1 15.90 2.00 Z M 5.60 3.80 L 18.40 3.80 A 2.40 2.40 0 0 1 20.80 6.20 L 20.80 6.80 A 2.40 2.40 0 0 1 18.40 9.20 L 5.60 9.20 A 2.40 2.40 0 0 1 3.20 6.80 L 3.20 6.20 A 2.40 2.40 0 0 1 5.60 3.80 Z M 6.80 8.00 L 18.40 8.00 A 3.00 3.00 0 0 1 21.40 11.00 L 21.40 18.40 A 3.00 3.00 0 0 1 18.40 21.40 L 6.80 21.40 A 3.00 3.00 0 0 1 3.80 18.40 L 3.80 11.00 A 3.00 3.00 0 0 1 6.80 8.00 Z',
+          fill: 'url(#gicon-calendar-cog-glass-b0)',
+          fillRule: 'nonzero',
+        },
+      ],
+    },
+    {
+      tag: 'g',
+      mask: 'url(#gicon-calendar-cog-glass-in)',
+      children: [
+        {
+          tag: 'g',
+          filter: 'url(#gicon-calendar-cog-glass-blur)',
+          children: [
+            {
+              tag: 'path',
+              d: 'M 7.90 2.00 L 7.90 2.00 A 1.10 1.10 0 0 1 9.00 3.10 L 9.00 4.90 A 1.10 1.10 0 0 1 7.90 6.00 L 7.90 6.00 A 1.10 1.10 0 0 1 6.80 4.90 L 6.80 3.10 A 1.10 1.10 0 0 1 7.90 2.00 Z M 15.90 2.00 L 15.90 2.00 A 1.10 1.10 0 0 1 17.00 3.10 L 17.00 4.90 A 1.10 1.10 0 0 1 15.90 6.00 L 15.90 6.00 A 1.10 1.10 0 0 1 14.80 4.90 L 14.80 3.10 A 1.10 1.10 0 0 1 15.90 2.00 Z M 5.60 3.80 L 18.40 3.80 A 2.40 2.40 0 0 1 20.80 6.20 L 20.80 6.80 A 2.40 2.40 0 0 1 18.40 9.20 L 5.60 9.20 A 2.40 2.40 0 0 1 3.20 6.80 L 3.20 6.20 A 2.40 2.40 0 0 1 5.60 3.80 Z M 6.80 8.00 L 18.40 8.00 A 3.00 3.00 0 0 1 21.40 11.00 L 21.40 18.40 A 3.00 3.00 0 0 1 18.40 21.40 L 6.80 21.40 A 3.00 3.00 0 0 1 3.80 18.40 L 3.80 11.00 A 3.00 3.00 0 0 1 6.80 8.00 Z',
+              fill: 'url(#gicon-calendar-cog-glass-b0)',
+              fillRule: 'nonzero',
+            },
+          ],
+        },
+      ],
+    },
+    {
+      tag: 'path',
+      d: 'M 6.00 7.20 L 17.60 7.20 A 3.00 3.00 0 0 1 20.60 10.20 L 20.60 17.60 A 3.00 3.00 0 0 1 17.60 20.60 L 6.00 20.60 A 3.00 3.00 0 0 1 3.00 17.60 L 3.00 10.20 A 3.00 3.00 0 0 1 6.00 7.20 Z',
+      fill: 'url(#gicon-calendar-cog-glass-g0)',
+      fillRule: 'evenodd',
+    },
+    {
+      tag: 'path',
+      d: 'M 6.00 7.20 L 17.60 7.20 A 3.00 3.00 0 0 1 20.60 10.20 L 20.60 17.60 A 3.00 3.00 0 0 1 17.60 20.60 L 6.00 20.60 A 3.00 3.00 0 0 1 3.00 17.60 L 3.00 10.20 A 3.00 3.00 0 0 1 6.00 7.20 Z M 6.00 7.95 A 2.25 2.25 0 0 0 3.75 10.20 L 3.75 17.60 A 2.25 2.25 0 0 0 6.00 19.85 L 17.60 19.85 A 2.25 2.25 0 0 0 19.85 17.60 L 19.85 10.20 A 2.25 2.25 0 0 0 17.60 7.95 Z',
+      fill: 'url(#gicon-calendar-cog-glass-r0)',
+      fillRule: 'evenodd',
+    },
+    {
+      tag: 'path',
+      d: 'M 6.75 10.40 L 11.45 10.40 A 0.75 0.75 0 0 1 12.20 11.15 L 12.20 11.20 A 0.75 0.75 0 0 1 11.45 11.95 L 6.75 11.95 A 0.75 0.75 0 0 1 6.00 11.20 L 6.00 11.15 A 0.75 0.75 0 0 1 6.75 10.40 Z M 6.75 13.40 L 9.85 13.40 A 0.75 0.75 0 0 1 10.60 14.15 L 10.60 14.20 A 0.75 0.75 0 0 1 9.85 14.95 L 6.75 14.95 A 0.75 0.75 0 0 1 6.00 14.20 L 6.00 14.15 A 0.75 0.75 0 0 1 6.75 13.40 Z M 6.75 16.40 L 9.05 16.40 A 0.75 0.75 0 0 1 9.80 17.15 L 9.80 17.20 A 0.75 0.75 0 0 1 9.05 17.95 L 6.75 17.95 A 0.75 0.75 0 0 1 6.00 17.20 L 6.00 17.15 A 0.75 0.75 0 0 1 6.75 16.40 Z',
+      fill: 'url(#gicon-calendar-cog-glass-f0)',
+      fillRule: 'evenodd',
+    },
+    {
+      tag: 'path',
+      d: 'M 17.21 14.54 Q 17.24 14.02 17.76 14.02 L 18.24 14.02 Q 18.76 14.02 18.79 14.54 L 18.82 14.87 Q 18.85 15.38 19.30 15.64 L 19.39 15.70 Q 19.84 15.96 20.31 15.73 L 20.60 15.58 Q 21.07 15.35 21.33 15.80 L 21.56 16.22 Q 21.82 16.67 21.39 16.96 L 21.12 17.14 Q 20.69 17.43 20.69 17.94 L 20.69 18.06 Q 20.69 18.57 21.12 18.86 L 21.39 19.04 Q 21.82 19.33 21.56 19.78 L 21.33 20.20 Q 21.07 20.65 20.60 20.42 L 20.31 20.27 Q 19.84 20.04 19.39 20.30 L 19.30 20.36 Q 18.85 20.62 18.82 21.13 L 18.79 21.46 Q 18.76 21.98 18.24 21.98 L 17.76 21.98 Q 17.24 21.98 17.21 21.46 L 17.18 21.13 Q 17.15 20.62 16.70 20.36 L 16.61 20.30 Q 16.16 20.04 15.69 20.27 L 15.40 20.42 Q 14.93 20.65 14.67 20.20 L 14.44 19.78 Q 14.18 19.33 14.61 19.04 L 14.88 18.86 Q 15.31 18.57 15.31 18.06 L 15.31 17.94 Q 15.31 17.43 14.88 17.14 L 14.61 16.96 Q 14.18 16.67 14.44 16.22 L 14.67 15.80 Q 14.93 15.35 15.40 15.58 L 15.69 15.73 Q 16.16 15.96 16.61 15.70 L 16.70 15.64 Q 17.15 15.38 17.18 14.87 Z',
+      fill: 'url(#gicon-calendar-cog-glass-f1)',
+      fillRule: 'evenodd',
+    },
+    {
+      tag: 'path',
+      d: 'M 16.55 18.00 A 1.45 1.45 0 1 1 19.45 18.00 A 1.45 1.45 0 1 1 16.55 18.00 Z',
+      fill: 'url(#gicon-calendar-cog-glass-f2)',
+      fillRule: 'evenodd',
+    },
+  ],
+};

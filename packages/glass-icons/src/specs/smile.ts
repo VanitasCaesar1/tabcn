@@ -1,0 +1,154 @@
+import type { IconSpec } from '../types';
+
+export const spec: IconSpec = {
+  id: 'smile',
+  name: 'Smile',
+  category: 'Users',
+  viewBox: '0 0 24 24',
+  defs: [
+    {
+      tag: 'filter',
+      id: 'gicon-smile-glass-blur',
+      x: '-50%',
+      y: '-50%',
+      width: '200%',
+      height: '200%',
+      filterUnits: 'objectBoundingBox',
+      stdDeviation: 1.6,
+    },
+    {
+      tag: 'mask',
+      id: 'gicon-smile-glass-out',
+      maskUnits: 'userSpaceOnUse',
+      x: -12,
+      y: -12,
+      width: 48,
+      height: 48,
+      children: [
+        { tag: 'rect', x: -12, y: -12, width: 48, height: 48, fill: '#fff' },
+        {
+          tag: 'path',
+          d: 'M 2.80 12.00 A 9.20 9.20 0 1 1 21.20 12.00 A 9.20 9.20 0 1 1 2.80 12.00 Z',
+          fill: '#000',
+          fillRule: 'evenodd',
+        },
+      ],
+    },
+    {
+      tag: 'mask',
+      id: 'gicon-smile-glass-in',
+      maskUnits: 'userSpaceOnUse',
+      x: -12,
+      y: -12,
+      width: 48,
+      height: 48,
+      children: [
+        {
+          tag: 'path',
+          d: 'M 2.80 12.00 A 9.20 9.20 0 1 1 21.20 12.00 A 9.20 9.20 0 1 1 2.80 12.00 Z',
+          fill: '#fff',
+          fillRule: 'evenodd',
+        },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'gicon-smile-glass-b0',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 3.4,
+      x2: 0,
+      y2: 21.8,
+      stops: [
+        { stopColor: '#6c6c72', stopOpacity: 1 },
+        { offset: '1', stopColor: '#2d2d32', stopOpacity: 1 },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'gicon-smile-glass-g0',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 2.8,
+      x2: 0,
+      y2: 21.2,
+      stops: [
+        { stopColor: '#e3e3e5', stopOpacity: 0.62 },
+        { offset: '1', stopColor: '#bbbbc0', stopOpacity: 0.62 },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'gicon-smile-glass-r0',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 2.8,
+      x2: 0,
+      y2: 14.21,
+      stops: [{ stopColor: '#fff' }, { offset: '1', stopColor: '#fff', stopOpacity: 0 }],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'gicon-smile-glass-f0',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 8.6,
+      x2: 0,
+      y2: 17.6,
+      stops: [
+        { stopColor: '#5b5b5e', stopOpacity: 1 },
+        { offset: '1', stopColor: '#161617', stopOpacity: 1 },
+      ],
+    },
+  ],
+  body: [
+    {
+      tag: 'g',
+      mask: 'url(#gicon-smile-glass-out)',
+      children: [
+        {
+          tag: 'path',
+          d: 'M 3.40 12.60 A 9.20 9.20 0 1 1 21.80 12.60 A 9.20 9.20 0 1 1 3.40 12.60 Z',
+          fill: 'url(#gicon-smile-glass-b0)',
+          fillRule: 'evenodd',
+        },
+      ],
+    },
+    {
+      tag: 'g',
+      mask: 'url(#gicon-smile-glass-in)',
+      children: [
+        {
+          tag: 'g',
+          filter: 'url(#gicon-smile-glass-blur)',
+          children: [
+            {
+              tag: 'path',
+              d: 'M 3.40 12.60 A 9.20 9.20 0 1 1 21.80 12.60 A 9.20 9.20 0 1 1 3.40 12.60 Z',
+              fill: 'url(#gicon-smile-glass-b0)',
+              fillRule: 'evenodd',
+            },
+          ],
+        },
+      ],
+    },
+    {
+      tag: 'path',
+      d: 'M 2.80 12.00 A 9.20 9.20 0 1 1 21.20 12.00 A 9.20 9.20 0 1 1 2.80 12.00 Z',
+      fill: 'url(#gicon-smile-glass-g0)',
+      fillRule: 'evenodd',
+    },
+    {
+      tag: 'path',
+      d: 'M 2.80 12.00 A 9.20 9.20 0 1 1 21.20 12.00 A 9.20 9.20 0 1 1 2.80 12.00 Z M 3.55 12.00 A 8.45 8.45 0 1 0 20.45 12.00 A 8.45 8.45 0 1 0 3.55 12.00 Z',
+      fill: 'url(#gicon-smile-glass-r0)',
+      fillRule: 'evenodd',
+    },
+    {
+      tag: 'path',
+      d: 'M 7.70 9.80 A 1.20 1.20 0 1 1 10.10 9.80 A 1.20 1.20 0 1 1 7.70 9.80 Z M 13.90 9.80 A 1.20 1.20 0 1 1 16.30 9.80 A 1.20 1.20 0 1 1 13.90 9.80 Z M 17.01 14.22 A 5.40 5.40 0 0 1 6.99 14.22 A 0.90 0.90 0 0 1 8.66 13.55 A 3.60 3.60 0 0 0 15.34 13.55 A 0.90 0.90 0 0 1 17.01 14.22 Z',
+      fill: 'url(#gicon-smile-glass-f0)',
+      fillRule: 'evenodd',
+    },
+  ],
+};

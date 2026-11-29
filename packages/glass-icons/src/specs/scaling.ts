@@ -1,0 +1,213 @@
+import type { IconSpec } from '../types';
+
+export const spec: IconSpec = {
+  id: 'scaling',
+  name: 'Scaling',
+  category: 'Editor',
+  viewBox: '0 0 24 24',
+  defs: [
+    {
+      tag: 'filter',
+      id: 'gicon-scaling-glass-blur',
+      x: '-50%',
+      y: '-50%',
+      width: '200%',
+      height: '200%',
+      filterUnits: 'objectBoundingBox',
+      stdDeviation: 1.6,
+    },
+    {
+      tag: 'mask',
+      id: 'gicon-scaling-glass-out',
+      maskUnits: 'userSpaceOnUse',
+      x: -12,
+      y: -12,
+      width: 48,
+      height: 48,
+      children: [
+        { tag: 'rect', x: -12, y: -12, width: 48, height: 48, fill: '#fff' },
+        {
+          tag: 'path',
+          d: 'M 5.00 12.80 L 9.00 12.80 A 2.20 2.20 0 0 1 11.20 15.00 L 11.20 19.00 A 2.20 2.20 0 0 1 9.00 21.20 L 5.00 21.20 A 2.20 2.20 0 0 1 2.80 19.00 L 2.80 15.00 A 2.20 2.20 0 0 1 5.00 12.80 Z',
+          fill: '#000',
+          fillRule: 'evenodd',
+        },
+        {
+          tag: 'path',
+          d: 'M 12.41 11.61 Q 13.12 12.32 13.83 11.61 L 17.63 7.81 Q 17.95 7.49 18.27 7.81 L 18.90 8.44 Q 19.43 8.97 19.51 8.23 L 19.92 4.35 Q 20.00 3.60 19.25 3.68 L 15.37 4.09 Q 14.63 4.17 15.16 4.70 L 15.79 5.33 Q 16.11 5.65 15.79 5.97 L 11.99 9.77 Q 11.28 10.48 11.99 11.19 Z',
+          fill: '#000',
+          fillRule: 'evenodd',
+        },
+      ],
+    },
+    {
+      tag: 'mask',
+      id: 'gicon-scaling-glass-in',
+      maskUnits: 'userSpaceOnUse',
+      x: -12,
+      y: -12,
+      width: 48,
+      height: 48,
+      children: [
+        {
+          tag: 'path',
+          d: 'M 5.00 12.80 L 9.00 12.80 A 2.20 2.20 0 0 1 11.20 15.00 L 11.20 19.00 A 2.20 2.20 0 0 1 9.00 21.20 L 5.00 21.20 A 2.20 2.20 0 0 1 2.80 19.00 L 2.80 15.00 A 2.20 2.20 0 0 1 5.00 12.80 Z',
+          fill: '#fff',
+          fillRule: 'evenodd',
+        },
+        {
+          tag: 'path',
+          d: 'M 12.41 11.61 Q 13.12 12.32 13.83 11.61 L 17.63 7.81 Q 17.95 7.49 18.27 7.81 L 18.90 8.44 Q 19.43 8.97 19.51 8.23 L 19.92 4.35 Q 20.00 3.60 19.25 3.68 L 15.37 4.09 Q 14.63 4.17 15.16 4.70 L 15.79 5.33 Q 16.11 5.65 15.79 5.97 L 11.99 9.77 Q 11.28 10.48 11.99 11.19 Z',
+          fill: '#fff',
+          fillRule: 'evenodd',
+        },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'gicon-scaling-glass-b0',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 2.4,
+      x2: 0,
+      y2: 21.6,
+      stops: [
+        { stopColor: '#6c6c72', stopOpacity: 1 },
+        { offset: '1', stopColor: '#2d2d32', stopOpacity: 1 },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'gicon-scaling-glass-b1',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 4.4,
+      x2: 0,
+      y2: 12.2,
+      stops: [
+        { stopColor: '#6c6c72', stopOpacity: 1 },
+        { offset: '1', stopColor: '#2d2d32', stopOpacity: 1 },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'gicon-scaling-glass-g0',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 12.8,
+      x2: 0,
+      y2: 21.2,
+      stops: [
+        { stopColor: '#e3e3e5', stopOpacity: 0.62 },
+        { offset: '1', stopColor: '#bbbbc0', stopOpacity: 0.62 },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'gicon-scaling-glass-r0',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 12.8,
+      x2: 0,
+      y2: 18.01,
+      stops: [{ stopColor: '#fff' }, { offset: '1', stopColor: '#fff', stopOpacity: 0 }],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'gicon-scaling-glass-g1',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 3.6,
+      x2: 0,
+      y2: 12.32,
+      stops: [
+        { stopColor: '#e3e3e5', stopOpacity: 0.62 },
+        { offset: '1', stopColor: '#bbbbc0', stopOpacity: 0.62 },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'gicon-scaling-glass-r1',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 3.6,
+      x2: 0,
+      y2: 9.01,
+      stops: [{ stopColor: '#fff' }, { offset: '1', stopColor: '#fff', stopOpacity: 0 }],
+    },
+  ],
+  body: [
+    {
+      tag: 'g',
+      mask: 'url(#gicon-scaling-glass-out)',
+      children: [
+        {
+          tag: 'path',
+          d: 'M 2.40 10.00 L 2.40 2.40 L 10.00 2.40 A 1.00 1.00 0 0 1 10.00 4.40 L 4.40 4.40 L 4.40 10.00 A 1.00 1.00 0 0 1 2.40 10.00 Z M 21.60 14.00 L 21.60 21.60 L 14.00 21.60 A 1.00 1.00 0 0 1 14.00 19.60 L 19.60 19.60 L 19.60 14.00 A 1.00 1.00 0 0 1 21.60 14.00 Z',
+          fill: 'url(#gicon-scaling-glass-b0)',
+          fillRule: 'evenodd',
+        },
+      ],
+    },
+    {
+      tag: 'g',
+      mask: 'url(#gicon-scaling-glass-out)',
+      children: [
+        {
+          tag: 'path',
+          d: 'M 12.94 12.34 Q 13.65 13.05 14.36 12.34 L 18.30 8.40 Q 18.62 8.08 18.94 8.40 L 19.50 8.96 Q 20.03 9.49 20.12 8.75 L 20.52 5.15 Q 20.60 4.40 19.85 4.48 L 16.25 4.88 Q 15.51 4.97 16.04 5.50 L 16.60 6.06 Q 16.92 6.38 16.60 6.70 L 12.66 10.64 Q 11.95 11.35 12.66 12.06 Z',
+          fill: 'url(#gicon-scaling-glass-b1)',
+          fillRule: 'evenodd',
+        },
+      ],
+    },
+    {
+      tag: 'g',
+      mask: 'url(#gicon-scaling-glass-in)',
+      children: [
+        {
+          tag: 'g',
+          filter: 'url(#gicon-scaling-glass-blur)',
+          children: [
+            {
+              tag: 'path',
+              d: 'M 2.40 10.00 L 2.40 2.40 L 10.00 2.40 A 1.00 1.00 0 0 1 10.00 4.40 L 4.40 4.40 L 4.40 10.00 A 1.00 1.00 0 0 1 2.40 10.00 Z M 21.60 14.00 L 21.60 21.60 L 14.00 21.60 A 1.00 1.00 0 0 1 14.00 19.60 L 19.60 19.60 L 19.60 14.00 A 1.00 1.00 0 0 1 21.60 14.00 Z',
+              fill: 'url(#gicon-scaling-glass-b0)',
+              fillRule: 'evenodd',
+            },
+            {
+              tag: 'path',
+              d: 'M 12.94 12.34 Q 13.65 13.05 14.36 12.34 L 18.30 8.40 Q 18.62 8.08 18.94 8.40 L 19.50 8.96 Q 20.03 9.49 20.12 8.75 L 20.52 5.15 Q 20.60 4.40 19.85 4.48 L 16.25 4.88 Q 15.51 4.97 16.04 5.50 L 16.60 6.06 Q 16.92 6.38 16.60 6.70 L 12.66 10.64 Q 11.95 11.35 12.66 12.06 Z',
+              fill: 'url(#gicon-scaling-glass-b1)',
+              fillRule: 'evenodd',
+            },
+          ],
+        },
+      ],
+    },
+    {
+      tag: 'path',
+      d: 'M 5.00 12.80 L 9.00 12.80 A 2.20 2.20 0 0 1 11.20 15.00 L 11.20 19.00 A 2.20 2.20 0 0 1 9.00 21.20 L 5.00 21.20 A 2.20 2.20 0 0 1 2.80 19.00 L 2.80 15.00 A 2.20 2.20 0 0 1 5.00 12.80 Z',
+      fill: 'url(#gicon-scaling-glass-g0)',
+      fillRule: 'evenodd',
+    },
+    {
+      tag: 'path',
+      d: 'M 5.00 12.80 L 9.00 12.80 A 2.20 2.20 0 0 1 11.20 15.00 L 11.20 19.00 A 2.20 2.20 0 0 1 9.00 21.20 L 5.00 21.20 A 2.20 2.20 0 0 1 2.80 19.00 L 2.80 15.00 A 2.20 2.20 0 0 1 5.00 12.80 Z M 5.00 13.55 A 1.45 1.45 0 0 0 3.55 15.00 L 3.55 19.00 A 1.45 1.45 0 0 0 5.00 20.45 L 9.00 20.45 A 1.45 1.45 0 0 0 10.45 19.00 L 10.45 15.00 A 1.45 1.45 0 0 0 9.00 13.55 Z',
+      fill: 'url(#gicon-scaling-glass-r0)',
+      fillRule: 'evenodd',
+    },
+    {
+      tag: 'path',
+      d: 'M 12.41 11.61 Q 13.12 12.32 13.83 11.61 L 17.63 7.81 Q 17.95 7.49 18.27 7.81 L 18.90 8.44 Q 19.43 8.97 19.51 8.23 L 19.92 4.35 Q 20.00 3.60 19.25 3.68 L 15.37 4.09 Q 14.63 4.17 15.16 4.70 L 15.79 5.33 Q 16.11 5.65 15.79 5.97 L 11.99 9.77 Q 11.28 10.48 11.99 11.19 Z',
+      fill: 'url(#gicon-scaling-glass-g1)',
+      fillRule: 'evenodd',
+    },
+    {
+      tag: 'path',
+      d: 'M 12.41 11.61 Q 13.12 12.32 13.83 11.61 L 17.63 7.81 Q 17.95 7.49 18.27 7.81 L 18.90 8.44 Q 19.43 8.97 19.51 8.23 L 19.92 4.35 Q 20.00 3.60 19.25 3.68 L 15.37 4.09 Q 14.63 4.17 15.16 4.70 L 15.79 5.33 Q 16.11 5.65 15.79 5.97 L 11.99 9.77 Q 11.28 10.48 11.99 11.19 Z M 12.68 10.82 Q 12.34 10.48 12.68 10.14 L 16.92 5.90 Q 17.17 5.65 16.92 5.40 L 16.52 4.99 Q 16.27 4.75 16.62 4.71 L 18.81 4.48 Q 19.16 4.44 19.12 4.79 L 18.89 6.98 Q 18.85 7.33 18.61 7.08 L 18.20 6.68 Q 17.95 6.43 17.70 6.68 L 13.46 10.92 Q 13.12 11.26 12.78 10.92 Z',
+      fill: 'url(#gicon-scaling-glass-r1)',
+      fillRule: 'evenodd',
+    },
+  ],
+};

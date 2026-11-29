@@ -1,0 +1,182 @@
+import type { IconSpec } from '../types';
+
+export const spec: IconSpec = {
+  id: 'bed-single',
+  name: 'Bed single',
+  category: 'Home & lifestyle',
+  viewBox: '0 0 24 24',
+  defs: [
+    {
+      tag: 'filter',
+      id: 'gicon-bed-single-glass-blur',
+      x: '-50%',
+      y: '-50%',
+      width: '200%',
+      height: '200%',
+      filterUnits: 'objectBoundingBox',
+      stdDeviation: 1.6,
+    },
+    {
+      tag: 'mask',
+      id: 'gicon-bed-single-glass-out',
+      maskUnits: 'userSpaceOnUse',
+      x: -12,
+      y: -12,
+      width: 48,
+      height: 48,
+      children: [
+        { tag: 'rect', x: -12, y: -12, width: 48, height: 48, fill: '#fff' },
+        {
+          tag: 'path',
+          d: 'M 7.40 7.00 L 9.80 7.00 A 1.20 1.20 0 0 1 11.00 8.20 L 11.00 8.60 A 1.20 1.20 0 0 1 9.80 9.80 L 7.40 9.80 A 1.20 1.20 0 0 1 6.20 8.60 L 6.20 8.20 A 1.20 1.20 0 0 1 7.40 7.00 Z',
+          fill: '#000',
+          fillRule: 'evenodd',
+        },
+        {
+          tag: 'path',
+          d: 'M 4.80 11.00 L 18.40 11.00 A 2.00 2.00 0 0 1 20.40 13.00 L 20.40 14.80 A 2.00 2.00 0 0 1 18.40 16.80 L 4.80 16.80 A 2.00 2.00 0 0 1 2.80 14.80 L 2.80 13.00 A 2.00 2.00 0 0 1 4.80 11.00 Z',
+          fill: '#000',
+          fillRule: 'evenodd',
+        },
+      ],
+    },
+    {
+      tag: 'mask',
+      id: 'gicon-bed-single-glass-in',
+      maskUnits: 'userSpaceOnUse',
+      x: -12,
+      y: -12,
+      width: 48,
+      height: 48,
+      children: [
+        {
+          tag: 'path',
+          d: 'M 7.40 7.00 L 9.80 7.00 A 1.20 1.20 0 0 1 11.00 8.20 L 11.00 8.60 A 1.20 1.20 0 0 1 9.80 9.80 L 7.40 9.80 A 1.20 1.20 0 0 1 6.20 8.60 L 6.20 8.20 A 1.20 1.20 0 0 1 7.40 7.00 Z',
+          fill: '#fff',
+          fillRule: 'evenodd',
+        },
+        {
+          tag: 'path',
+          d: 'M 4.80 11.00 L 18.40 11.00 A 2.00 2.00 0 0 1 20.40 13.00 L 20.40 14.80 A 2.00 2.00 0 0 1 18.40 16.80 L 4.80 16.80 A 2.00 2.00 0 0 1 2.80 14.80 L 2.80 13.00 A 2.00 2.00 0 0 1 4.80 11.00 Z',
+          fill: '#fff',
+          fillRule: 'evenodd',
+        },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'gicon-bed-single-glass-b0',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 5,
+      x2: 0,
+      y2: 19.6,
+      stops: [
+        { stopColor: '#6c6c72', stopOpacity: 1 },
+        { offset: '1', stopColor: '#2d2d32', stopOpacity: 1 },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'gicon-bed-single-glass-g0',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 7,
+      x2: 0,
+      y2: 9.8,
+      stops: [
+        { stopColor: '#e3e3e5', stopOpacity: 0.62 },
+        { offset: '1', stopColor: '#bbbbc0', stopOpacity: 0.62 },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'gicon-bed-single-glass-r0',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 7,
+      x2: 0,
+      y2: 8.74,
+      stops: [{ stopColor: '#fff' }, { offset: '1', stopColor: '#fff', stopOpacity: 0 }],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'gicon-bed-single-glass-g1',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 11,
+      x2: 0,
+      y2: 16.8,
+      stops: [
+        { stopColor: '#e3e3e5', stopOpacity: 0.62 },
+        { offset: '1', stopColor: '#bbbbc0', stopOpacity: 0.62 },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'gicon-bed-single-glass-r1',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 11,
+      x2: 0,
+      y2: 14.6,
+      stops: [{ stopColor: '#fff' }, { offset: '1', stopColor: '#fff', stopOpacity: 0 }],
+    },
+  ],
+  body: [
+    {
+      tag: 'g',
+      mask: 'url(#gicon-bed-single-glass-out)',
+      children: [
+        {
+          tag: 'path',
+          d: 'M 4.20 5.00 L 4.60 5.00 A 1.40 1.40 0 0 1 6.00 6.40 L 6.00 18.20 A 1.40 1.40 0 0 1 4.60 19.60 L 4.20 19.60 A 1.40 1.40 0 0 1 2.80 18.20 L 2.80 6.40 A 1.40 1.40 0 0 1 4.20 5.00 Z M 19.60 15.00 L 20.00 15.00 A 1.20 1.20 0 0 1 21.20 16.20 L 21.20 18.40 A 1.20 1.20 0 0 1 20.00 19.60 L 19.60 19.60 A 1.20 1.20 0 0 1 18.40 18.40 L 18.40 16.20 A 1.20 1.20 0 0 1 19.60 15.00 Z M 7.80 7.60 L 10.20 7.60 A 1.20 1.20 0 0 1 11.40 8.80 L 11.40 9.20 A 1.20 1.20 0 0 1 10.20 10.40 L 7.80 10.40 A 1.20 1.20 0 0 1 6.60 9.20 L 6.60 8.80 A 1.20 1.20 0 0 1 7.80 7.60 Z M 5.40 11.60 L 19.00 11.60 A 2.00 2.00 0 0 1 21.00 13.60 L 21.00 15.40 A 2.00 2.00 0 0 1 19.00 17.40 L 5.40 17.40 A 2.00 2.00 0 0 1 3.40 15.40 L 3.40 13.60 A 2.00 2.00 0 0 1 5.40 11.60 Z',
+          fill: 'url(#gicon-bed-single-glass-b0)',
+          fillRule: 'nonzero',
+        },
+      ],
+    },
+    {
+      tag: 'g',
+      mask: 'url(#gicon-bed-single-glass-in)',
+      children: [
+        {
+          tag: 'g',
+          filter: 'url(#gicon-bed-single-glass-blur)',
+          children: [
+            {
+              tag: 'path',
+              d: 'M 4.20 5.00 L 4.60 5.00 A 1.40 1.40 0 0 1 6.00 6.40 L 6.00 18.20 A 1.40 1.40 0 0 1 4.60 19.60 L 4.20 19.60 A 1.40 1.40 0 0 1 2.80 18.20 L 2.80 6.40 A 1.40 1.40 0 0 1 4.20 5.00 Z M 19.60 15.00 L 20.00 15.00 A 1.20 1.20 0 0 1 21.20 16.20 L 21.20 18.40 A 1.20 1.20 0 0 1 20.00 19.60 L 19.60 19.60 A 1.20 1.20 0 0 1 18.40 18.40 L 18.40 16.20 A 1.20 1.20 0 0 1 19.60 15.00 Z M 7.80 7.60 L 10.20 7.60 A 1.20 1.20 0 0 1 11.40 8.80 L 11.40 9.20 A 1.20 1.20 0 0 1 10.20 10.40 L 7.80 10.40 A 1.20 1.20 0 0 1 6.60 9.20 L 6.60 8.80 A 1.20 1.20 0 0 1 7.80 7.60 Z M 5.40 11.60 L 19.00 11.60 A 2.00 2.00 0 0 1 21.00 13.60 L 21.00 15.40 A 2.00 2.00 0 0 1 19.00 17.40 L 5.40 17.40 A 2.00 2.00 0 0 1 3.40 15.40 L 3.40 13.60 A 2.00 2.00 0 0 1 5.40 11.60 Z',
+              fill: 'url(#gicon-bed-single-glass-b0)',
+              fillRule: 'nonzero',
+            },
+          ],
+        },
+      ],
+    },
+    {
+      tag: 'path',
+      d: 'M 7.40 7.00 L 9.80 7.00 A 1.20 1.20 0 0 1 11.00 8.20 L 11.00 8.60 A 1.20 1.20 0 0 1 9.80 9.80 L 7.40 9.80 A 1.20 1.20 0 0 1 6.20 8.60 L 6.20 8.20 A 1.20 1.20 0 0 1 7.40 7.00 Z',
+      fill: 'url(#gicon-bed-single-glass-g0)',
+      fillRule: 'evenodd',
+    },
+    {
+      tag: 'path',
+      d: 'M 7.40 7.00 L 9.80 7.00 A 1.20 1.20 0 0 1 11.00 8.20 L 11.00 8.60 A 1.20 1.20 0 0 1 9.80 9.80 L 7.40 9.80 A 1.20 1.20 0 0 1 6.20 8.60 L 6.20 8.20 A 1.20 1.20 0 0 1 7.40 7.00 Z M 7.40 7.55 A 0.65 0.65 0 0 0 6.75 8.20 L 6.75 8.60 A 0.65 0.65 0 0 0 7.40 9.25 L 9.80 9.25 A 0.65 0.65 0 0 0 10.45 8.60 L 10.45 8.20 A 0.65 0.65 0 0 0 9.80 7.55 Z',
+      fill: 'url(#gicon-bed-single-glass-r0)',
+      fillRule: 'evenodd',
+    },
+    {
+      tag: 'path',
+      d: 'M 4.80 11.00 L 18.40 11.00 A 2.00 2.00 0 0 1 20.40 13.00 L 20.40 14.80 A 2.00 2.00 0 0 1 18.40 16.80 L 4.80 16.80 A 2.00 2.00 0 0 1 2.80 14.80 L 2.80 13.00 A 2.00 2.00 0 0 1 4.80 11.00 Z',
+      fill: 'url(#gicon-bed-single-glass-g1)',
+      fillRule: 'evenodd',
+    },
+    {
+      tag: 'path',
+      d: 'M 4.80 11.00 L 18.40 11.00 A 2.00 2.00 0 0 1 20.40 13.00 L 20.40 14.80 A 2.00 2.00 0 0 1 18.40 16.80 L 4.80 16.80 A 2.00 2.00 0 0 1 2.80 14.80 L 2.80 13.00 A 2.00 2.00 0 0 1 4.80 11.00 Z M 4.80 11.75 A 1.25 1.25 0 0 0 3.55 13.00 L 3.55 14.80 A 1.25 1.25 0 0 0 4.80 16.05 L 18.40 16.05 A 1.25 1.25 0 0 0 19.65 14.80 L 19.65 13.00 A 1.25 1.25 0 0 0 18.40 11.75 Z',
+      fill: 'url(#gicon-bed-single-glass-r1)',
+      fillRule: 'evenodd',
+    },
+  ],
+};

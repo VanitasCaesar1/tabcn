@@ -1,0 +1,192 @@
+import type { IconSpec } from '../types';
+
+export const spec: IconSpec = {
+  id: 'credit-card',
+  name: 'Credit card',
+  category: 'Commerce',
+  viewBox: '0 0 24 24',
+  defs: [
+    {
+      tag: 'filter',
+      id: 'custom-credit-card-glass-blur',
+      x: '-50%',
+      y: '-50%',
+      width: '200%',
+      height: '200%',
+      filterUnits: 'objectBoundingBox',
+      stdDeviation: 1.6,
+    },
+    {
+      tag: 'mask',
+      id: 'custom-credit-card-glass-out',
+      maskUnits: 'userSpaceOnUse',
+      x: -12,
+      y: -12,
+      width: 48,
+      height: 48,
+      children: [
+        { tag: 'rect', x: -12, y: -12, width: 48, height: 48, fill: '#fff' },
+        {
+          tag: 'path',
+          d: 'M 5.00 8.00 L 16.00 8.00 A 3.00 3.00 0 0 1 19.00 11.00 L 19.00 16.50 A 3.00 3.00 0 0 1 16.00 19.50 L 5.00 19.50 A 3.00 3.00 0 0 1 2.00 16.50 L 2.00 11.00 A 3.00 3.00 0 0 1 5.00 8.00 Z',
+          fill: '#000',
+          fillRule: 'evenodd',
+        },
+      ],
+    },
+    {
+      tag: 'mask',
+      id: 'custom-credit-card-glass-in',
+      maskUnits: 'userSpaceOnUse',
+      x: -12,
+      y: -12,
+      width: 48,
+      height: 48,
+      children: [
+        {
+          tag: 'path',
+          d: 'M 5.00 8.00 L 16.00 8.00 A 3.00 3.00 0 0 1 19.00 11.00 L 19.00 16.50 A 3.00 3.00 0 0 1 16.00 19.50 L 5.00 19.50 A 3.00 3.00 0 0 1 2.00 16.50 L 2.00 11.00 A 3.00 3.00 0 0 1 5.00 8.00 Z',
+          fill: '#fff',
+          fillRule: 'evenodd',
+        },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'custom-credit-card-glass-b0',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 4.5,
+      x2: 0,
+      y2: 16,
+      stops: [
+        { stopColor: '#5b5b5e', stopOpacity: 1 },
+        { offset: '1', stopColor: '#161617', stopOpacity: 1 },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'custom-credit-card-glass-g0',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 8,
+      x2: 0,
+      y2: 19.5,
+      stops: [
+        { stopColor: '#e3e3e5', stopOpacity: 0.62 },
+        { offset: '1', stopColor: '#bbbbc0', stopOpacity: 0.62 },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'custom-credit-card-glass-r0',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 8,
+      x2: 0,
+      y2: 15.13,
+      stops: [{ stopColor: '#fff' }, { offset: '1', stopColor: '#fff', stopOpacity: 0 }],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'custom-credit-card-glass-f0',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 10.8,
+      x2: 0,
+      y2: 13.7,
+      stops: [
+        { stopColor: '#5b5b5e', stopOpacity: 1 },
+        { offset: '1', stopColor: '#161617', stopOpacity: 1 },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'custom-credit-card-glass-f1',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 15.7,
+      x2: 0,
+      y2: 17.2,
+      stops: [
+        { stopColor: '#5b5b5e', stopOpacity: 1 },
+        { offset: '1', stopColor: '#161617', stopOpacity: 1 },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'custom-credit-card-glass-f2',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 15.7,
+      x2: 0,
+      y2: 17.2,
+      stops: [
+        { stopColor: '#5b5b5e', stopOpacity: 1 },
+        { offset: '1', stopColor: '#161617', stopOpacity: 1 },
+      ],
+    },
+  ],
+  body: [
+    {
+      tag: 'g',
+      mask: 'url(#custom-credit-card-glass-out)',
+      children: [
+        {
+          tag: 'path',
+          d: 'M 8.00 4.50 L 19.00 4.50 A 3.00 3.00 0 0 1 22.00 7.50 L 22.00 13.00 A 3.00 3.00 0 0 1 19.00 16.00 L 8.00 16.00 A 3.00 3.00 0 0 1 5.00 13.00 L 5.00 7.50 A 3.00 3.00 0 0 1 8.00 4.50 Z',
+          fill: 'url(#custom-credit-card-glass-b0)',
+          fillRule: 'evenodd',
+        },
+      ],
+    },
+    {
+      tag: 'g',
+      mask: 'url(#custom-credit-card-glass-in)',
+      children: [
+        {
+          tag: 'g',
+          filter: 'url(#custom-credit-card-glass-blur)',
+          children: [
+            {
+              tag: 'path',
+              d: 'M 8.00 4.50 L 19.00 4.50 A 3.00 3.00 0 0 1 22.00 7.50 L 22.00 13.00 A 3.00 3.00 0 0 1 19.00 16.00 L 8.00 16.00 A 3.00 3.00 0 0 1 5.00 13.00 L 5.00 7.50 A 3.00 3.00 0 0 1 8.00 4.50 Z',
+              fill: 'url(#custom-credit-card-glass-b0)',
+              fillRule: 'evenodd',
+            },
+          ],
+        },
+      ],
+    },
+    {
+      tag: 'path',
+      d: 'M 5.00 8.00 L 16.00 8.00 A 3.00 3.00 0 0 1 19.00 11.00 L 19.00 16.50 A 3.00 3.00 0 0 1 16.00 19.50 L 5.00 19.50 A 3.00 3.00 0 0 1 2.00 16.50 L 2.00 11.00 A 3.00 3.00 0 0 1 5.00 8.00 Z',
+      fill: 'url(#custom-credit-card-glass-g0)',
+      fillRule: 'evenodd',
+    },
+    {
+      tag: 'path',
+      d: 'M 5.00 8.00 L 16.00 8.00 A 3.00 3.00 0 0 1 19.00 11.00 L 19.00 16.50 A 3.00 3.00 0 0 1 16.00 19.50 L 5.00 19.50 A 3.00 3.00 0 0 1 2.00 16.50 L 2.00 11.00 A 3.00 3.00 0 0 1 5.00 8.00 Z M 5.00 8.75 A 2.25 2.25 0 0 0 2.75 11.00 L 2.75 16.50 A 2.25 2.25 0 0 0 5.00 18.75 L 16.00 18.75 A 2.25 2.25 0 0 0 18.25 16.50 L 18.25 11.00 A 2.25 2.25 0 0 0 16.00 8.75 Z',
+      fill: 'url(#custom-credit-card-glass-r0)',
+      fillRule: 'evenodd',
+    },
+    {
+      tag: 'path',
+      d: 'M 5.40 10.80 L 7.45 10.80 A 0.90 0.90 0 0 1 8.35 11.70 L 8.35 12.80 A 0.90 0.90 0 0 1 7.45 13.70 L 5.40 13.70 A 0.90 0.90 0 0 1 4.50 12.80 L 4.50 11.70 A 0.90 0.90 0 0 1 5.40 10.80 Z',
+      fill: 'url(#custom-credit-card-glass-f0)',
+      fillRule: 'evenodd',
+    },
+    {
+      tag: 'path',
+      d: 'M 5.25 15.70 L 9.45 15.70 A 0.75 0.75 0 0 1 10.20 16.45 L 10.20 16.45 A 0.75 0.75 0 0 1 9.45 17.20 L 5.25 17.20 A 0.75 0.75 0 0 1 4.50 16.45 L 4.50 16.45 A 0.75 0.75 0 0 1 5.25 15.70 Z',
+      fill: 'url(#custom-credit-card-glass-f1)',
+      fillRule: 'evenodd',
+    },
+    {
+      tag: 'path',
+      d: 'M 12.05 15.70 L 14.25 15.70 A 0.75 0.75 0 0 1 15.00 16.45 L 15.00 16.45 A 0.75 0.75 0 0 1 14.25 17.20 L 12.05 17.20 A 0.75 0.75 0 0 1 11.30 16.45 L 11.30 16.45 A 0.75 0.75 0 0 1 12.05 15.70 Z',
+      fill: 'url(#custom-credit-card-glass-f2)',
+      fillRule: 'evenodd',
+    },
+  ],
+};

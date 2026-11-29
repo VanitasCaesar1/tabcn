@@ -259,6 +259,25 @@ function Footer({ colors, bottom }: { colors: AppColors; bottom: number }) {
       <Pressable
         role="link"
         // Cast: typed routes regenerate only when Metro runs.
+        onPress={() => router.push('/glass-icons' as Href)}
+        style={({ pressed }) => [
+          styles.row,
+          styles.rowFirst,
+          styles.rowLast,
+          { backgroundColor: pressed ? colors.field : colors.card, borderColor: colors.border },
+        ]}
+      >
+        <View style={styles.rowBody}>
+          <Text style={[styles.rowTitle, { color: colors.text }]}>Glass Icons</Text>
+          <Text style={[styles.summary, { color: colors.muted }]}>
+            910 frosted glass icons for React Native and the web.
+          </Text>
+        </View>
+        <Glyph d={ICONS.chevron} color={colors.faint} size={16} strokeWidth={2.2} />
+      </Pressable>
+      <Pressable
+        role="link"
+        // Cast: typed routes regenerate only when Metro runs.
         onPress={() => router.push('/react-navigation' as Href)}
         style={({ pressed }) => [
           styles.row,

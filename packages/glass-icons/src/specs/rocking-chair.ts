@@ -1,0 +1,182 @@
+import type { IconSpec } from '../types';
+
+export const spec: IconSpec = {
+  id: 'rocking-chair',
+  name: 'Rocking chair',
+  category: 'Home & lifestyle',
+  viewBox: '0 0 24 24',
+  defs: [
+    {
+      tag: 'filter',
+      id: 'gicon-rocking-chair-glass-blur',
+      x: '-50%',
+      y: '-50%',
+      width: '200%',
+      height: '200%',
+      filterUnits: 'objectBoundingBox',
+      stdDeviation: 1.6,
+    },
+    {
+      tag: 'mask',
+      id: 'gicon-rocking-chair-glass-out',
+      maskUnits: 'userSpaceOnUse',
+      x: -12,
+      y: -12,
+      width: 48,
+      height: 48,
+      children: [
+        { tag: 'rect', x: -12, y: -12, width: 48, height: 48, fill: '#fff' },
+        {
+          tag: 'path',
+          d: 'M 5.59 5.19 Q 5.40 3.80 6.79 3.64 L 7.41 3.56 Q 8.80 3.40 8.99 4.79 L 9.81 10.81 Q 10.00 12.20 8.61 12.36 L 7.99 12.44 Q 6.60 12.60 6.41 11.21 Z',
+          fill: '#000',
+          fillRule: 'evenodd',
+        },
+        {
+          tag: 'path',
+          d: 'M 7.80 11.80 L 16.00 11.80 A 1.60 1.60 0 0 1 17.60 13.40 L 17.60 13.60 A 1.60 1.60 0 0 1 16.00 15.20 L 7.80 15.20 A 1.60 1.60 0 0 1 6.20 13.60 L 6.20 13.40 A 1.60 1.60 0 0 1 7.80 11.80 Z',
+          fill: '#000',
+          fillRule: 'evenodd',
+        },
+      ],
+    },
+    {
+      tag: 'mask',
+      id: 'gicon-rocking-chair-glass-in',
+      maskUnits: 'userSpaceOnUse',
+      x: -12,
+      y: -12,
+      width: 48,
+      height: 48,
+      children: [
+        {
+          tag: 'path',
+          d: 'M 5.59 5.19 Q 5.40 3.80 6.79 3.64 L 7.41 3.56 Q 8.80 3.40 8.99 4.79 L 9.81 10.81 Q 10.00 12.20 8.61 12.36 L 7.99 12.44 Q 6.60 12.60 6.41 11.21 Z',
+          fill: '#fff',
+          fillRule: 'evenodd',
+        },
+        {
+          tag: 'path',
+          d: 'M 7.80 11.80 L 16.00 11.80 A 1.60 1.60 0 0 1 17.60 13.40 L 17.60 13.60 A 1.60 1.60 0 0 1 16.00 15.20 L 7.80 15.20 A 1.60 1.60 0 0 1 6.20 13.60 L 6.20 13.40 A 1.60 1.60 0 0 1 7.80 11.80 Z',
+          fill: '#fff',
+          fillRule: 'evenodd',
+        },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'gicon-rocking-chair-glass-b0',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 3.8,
+      x2: 0,
+      y2: 22,
+      stops: [
+        { stopColor: '#6c6c72', stopOpacity: 1 },
+        { offset: '1', stopColor: '#2d2d32', stopOpacity: 1 },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'gicon-rocking-chair-glass-g0',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 3.4,
+      x2: 0,
+      y2: 12.6,
+      stops: [
+        { stopColor: '#e3e3e5', stopOpacity: 0.62 },
+        { offset: '1', stopColor: '#bbbbc0', stopOpacity: 0.62 },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'gicon-rocking-chair-glass-r0',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 3.4,
+      x2: 0,
+      y2: 9.1,
+      stops: [{ stopColor: '#fff' }, { offset: '1', stopColor: '#fff', stopOpacity: 0 }],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'gicon-rocking-chair-glass-g1',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 11.8,
+      x2: 0,
+      y2: 15.2,
+      stops: [
+        { stopColor: '#e3e3e5', stopOpacity: 0.62 },
+        { offset: '1', stopColor: '#bbbbc0', stopOpacity: 0.62 },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'gicon-rocking-chair-glass-r1',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 11.8,
+      x2: 0,
+      y2: 13.91,
+      stops: [{ stopColor: '#fff' }, { offset: '1', stopColor: '#fff', stopOpacity: 0 }],
+    },
+  ],
+  body: [
+    {
+      tag: 'g',
+      mask: 'url(#gicon-rocking-chair-glass-out)',
+      children: [
+        {
+          tag: 'path',
+          d: 'M 8.93 14.99 L 7.93 19.79 A 0.95 0.95 0 0 1 6.07 19.41 L 7.07 14.61 A 0.95 0.95 0 0 1 8.93 14.99 Z M 16.93 14.61 L 17.93 19.41 A 0.95 0.95 0 0 1 16.07 19.79 L 15.07 14.99 A 0.95 0.95 0 0 1 16.93 14.61 Z M 20.53 19.11 A 13.85 13.85 0 0 1 3.47 19.11 A 1.05 1.05 0 0 1 4.77 17.46 A 11.75 11.75 0 0 0 19.23 17.46 A 1.05 1.05 0 0 1 20.53 19.11 Z M 6.14 5.84 Q 5.95 4.45 7.34 4.29 L 7.96 4.21 Q 9.35 4.05 9.54 5.44 L 10.36 11.46 Q 10.55 12.85 9.16 13.01 L 8.54 13.09 Q 7.15 13.25 6.96 11.86 Z M 8.40 12.40 L 16.60 12.40 A 1.60 1.60 0 0 1 18.20 14.00 L 18.20 14.20 A 1.60 1.60 0 0 1 16.60 15.80 L 8.40 15.80 A 1.60 1.60 0 0 1 6.80 14.20 L 6.80 14.00 A 1.60 1.60 0 0 1 8.40 12.40 Z',
+          fill: 'url(#gicon-rocking-chair-glass-b0)',
+          fillRule: 'nonzero',
+        },
+      ],
+    },
+    {
+      tag: 'g',
+      mask: 'url(#gicon-rocking-chair-glass-in)',
+      children: [
+        {
+          tag: 'g',
+          filter: 'url(#gicon-rocking-chair-glass-blur)',
+          children: [
+            {
+              tag: 'path',
+              d: 'M 8.93 14.99 L 7.93 19.79 A 0.95 0.95 0 0 1 6.07 19.41 L 7.07 14.61 A 0.95 0.95 0 0 1 8.93 14.99 Z M 16.93 14.61 L 17.93 19.41 A 0.95 0.95 0 0 1 16.07 19.79 L 15.07 14.99 A 0.95 0.95 0 0 1 16.93 14.61 Z M 20.53 19.11 A 13.85 13.85 0 0 1 3.47 19.11 A 1.05 1.05 0 0 1 4.77 17.46 A 11.75 11.75 0 0 0 19.23 17.46 A 1.05 1.05 0 0 1 20.53 19.11 Z M 6.14 5.84 Q 5.95 4.45 7.34 4.29 L 7.96 4.21 Q 9.35 4.05 9.54 5.44 L 10.36 11.46 Q 10.55 12.85 9.16 13.01 L 8.54 13.09 Q 7.15 13.25 6.96 11.86 Z M 8.40 12.40 L 16.60 12.40 A 1.60 1.60 0 0 1 18.20 14.00 L 18.20 14.20 A 1.60 1.60 0 0 1 16.60 15.80 L 8.40 15.80 A 1.60 1.60 0 0 1 6.80 14.20 L 6.80 14.00 A 1.60 1.60 0 0 1 8.40 12.40 Z',
+              fill: 'url(#gicon-rocking-chair-glass-b0)',
+              fillRule: 'nonzero',
+            },
+          ],
+        },
+      ],
+    },
+    {
+      tag: 'path',
+      d: 'M 5.59 5.19 Q 5.40 3.80 6.79 3.64 L 7.41 3.56 Q 8.80 3.40 8.99 4.79 L 9.81 10.81 Q 10.00 12.20 8.61 12.36 L 7.99 12.44 Q 6.60 12.60 6.41 11.21 Z',
+      fill: 'url(#gicon-rocking-chair-glass-g0)',
+      fillRule: 'evenodd',
+    },
+    {
+      tag: 'path',
+      d: 'M 5.59 5.19 Q 5.40 3.80 6.79 3.64 L 7.41 3.56 Q 8.80 3.40 8.99 4.79 L 9.81 10.81 Q 10.00 12.20 8.61 12.36 L 7.99 12.44 Q 6.60 12.60 6.41 11.21 Z M 7.13 10.90 Q 7.24 11.77 8.10 11.67 L 8.29 11.65 Q 9.15 11.54 9.04 10.68 L 8.27 5.10 Q 8.16 4.23 7.30 4.33 L 7.11 4.35 Q 6.25 4.46 6.36 5.32 Z',
+      fill: 'url(#gicon-rocking-chair-glass-r0)',
+      fillRule: 'evenodd',
+    },
+    {
+      tag: 'path',
+      d: 'M 7.80 11.80 L 16.00 11.80 A 1.60 1.60 0 0 1 17.60 13.40 L 17.60 13.60 A 1.60 1.60 0 0 1 16.00 15.20 L 7.80 15.20 A 1.60 1.60 0 0 1 6.20 13.60 L 6.20 13.40 A 1.60 1.60 0 0 1 7.80 11.80 Z',
+      fill: 'url(#gicon-rocking-chair-glass-g1)',
+      fillRule: 'evenodd',
+    },
+    {
+      tag: 'path',
+      d: 'M 7.80 11.80 L 16.00 11.80 A 1.60 1.60 0 0 1 17.60 13.40 L 17.60 13.60 A 1.60 1.60 0 0 1 16.00 15.20 L 7.80 15.20 A 1.60 1.60 0 0 1 6.20 13.60 L 6.20 13.40 A 1.60 1.60 0 0 1 7.80 11.80 Z M 7.80 12.55 A 0.85 0.85 0 0 0 6.95 13.40 L 6.95 13.60 A 0.85 0.85 0 0 0 7.80 14.45 L 16.00 14.45 A 0.85 0.85 0 0 0 16.85 13.60 L 16.85 13.40 A 0.85 0.85 0 0 0 16.00 12.55 Z',
+      fill: 'url(#gicon-rocking-chair-glass-r1)',
+      fillRule: 'evenodd',
+    },
+  ],
+};

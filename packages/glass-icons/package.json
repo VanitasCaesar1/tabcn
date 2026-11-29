@@ -1,0 +1,112 @@
+{
+  "name": "react-native-tabcn-glass-icons",
+  "version": "0.1.0",
+  "description": "910 frosted glass icons for React Native and the web, drawn as SVG.",
+  "license": "MIT AND CC-BY-SA-4.0",
+  "homepage": "https://github.com/VanitasCaesar1/tabcn/tree/main/packages/glass-icons#readme",
+  "bugs": {
+    "url": "https://github.com/VanitasCaesar1/tabcn/issues"
+  },
+  "keywords": [
+    "react-native",
+    "expo",
+    "icons",
+    "svg",
+    "glass",
+    "react-native-svg"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/VanitasCaesar1/tabcn.git",
+    "directory": "packages/glass-icons"
+  },
+  "sideEffects": false,
+  "tabcn-source": "./src/index.ts",
+  "main": "./lib/module/index.js",
+  "module": "./lib/module/index.js",
+  "types": "./lib/typescript/src/index.d.ts",
+  "exports": {
+    ".": {
+      "tabcn-source": "./src/index.ts",
+      "types": "./lib/typescript/src/index.d.ts",
+      "default": "./lib/module/index.js"
+    },
+    "./web": {
+      "tabcn-source": "./src/web.ts",
+      "types": "./lib/typescript/src/web.d.ts",
+      "default": "./lib/module/web.js"
+    },
+    "./web/*": {
+      "tabcn-source": "./src/web/*.ts",
+      "types": "./lib/typescript/src/web/*.d.ts",
+      "default": "./lib/module/web/*.js"
+    },
+    "./manifest.json": "./src/manifest.json",
+    "./package.json": "./package.json",
+    "./*": {
+      "tabcn-source": "./src/native/*.ts",
+      "types": "./lib/typescript/src/native/*.d.ts",
+      "default": "./lib/module/native/*.js"
+    }
+  },
+  "files": [
+    "src",
+    "lib",
+    "LICENSE",
+    "ICONS-LICENSE",
+    "!**/__tests__",
+    "!**/*.test.*"
+  ],
+  "scripts": {
+    "build": "bob build",
+    "typecheck": "tsc --noEmit",
+    "prepack": "bob build",
+    "test": "jest",
+    "generate": "bun scripts/generate.ts"
+  },
+  "peerDependencies": {
+    "react": ">=19",
+    "react-native": ">=0.81",
+    "react-native-svg": ">=15"
+  },
+  "devDependencies": {
+    "@types/jest": "^30.0.0",
+    "@types/react": "~19.3.0",
+    "@types/react-dom": "~19.3.0",
+    "jest": "^30.5.2",
+    "jest-expo": "~58.0.15",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-native": "0.88.1",
+    "react-native-builder-bob": "^0.44.1",
+    "react-native-svg": "15.16.0",
+    "typescript": "~6.0.3"
+  },
+  "react-native-builder-bob": {
+    "source": "src",
+    "output": "lib",
+    "targets": [
+      [
+        "module",
+        {
+          "esm": true
+        }
+      ],
+      [
+        "typescript",
+        {
+          "project": "tsconfig.build.json"
+        }
+      ]
+    ]
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "jest": {
+    "preset": "jest-expo",
+    "testMatch": [
+      "<rootDir>/src/**/__tests__/**/*.test.ts?(x)"
+    ]
+  }
+}

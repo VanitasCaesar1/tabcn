@@ -1,0 +1,192 @@
+import type { IconSpec } from '../types';
+
+export const spec: IconSpec = {
+  id: 'earth-lock',
+  name: 'Earth lock',
+  category: 'Arrows & navigation',
+  viewBox: '0 0 24 24',
+  defs: [
+    {
+      tag: 'filter',
+      id: 'gicon-earth-lock-glass-blur',
+      x: '-50%',
+      y: '-50%',
+      width: '200%',
+      height: '200%',
+      filterUnits: 'objectBoundingBox',
+      stdDeviation: 1.6,
+    },
+    {
+      tag: 'mask',
+      id: 'gicon-earth-lock-glass-out',
+      maskUnits: 'userSpaceOnUse',
+      x: -12,
+      y: -12,
+      width: 48,
+      height: 48,
+      children: [
+        { tag: 'rect', x: -12, y: -12, width: 48, height: 48, fill: '#fff' },
+        {
+          tag: 'path',
+          d: 'M 2.60 10.80 A 8.20 8.20 0 1 1 19.00 10.80 A 8.20 8.20 0 1 1 2.60 10.80 Z',
+          fill: '#000',
+          fillRule: 'evenodd',
+        },
+      ],
+    },
+    {
+      tag: 'mask',
+      id: 'gicon-earth-lock-glass-in',
+      maskUnits: 'userSpaceOnUse',
+      x: -12,
+      y: -12,
+      width: 48,
+      height: 48,
+      children: [
+        {
+          tag: 'path',
+          d: 'M 2.60 10.80 A 8.20 8.20 0 1 1 19.00 10.80 A 8.20 8.20 0 1 1 2.60 10.80 Z',
+          fill: '#fff',
+          fillRule: 'evenodd',
+        },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'gicon-earth-lock-glass-b0',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 3.4,
+      x2: 0,
+      y2: 19.8,
+      stops: [
+        { stopColor: '#6c6c72', stopOpacity: 1 },
+        { offset: '1', stopColor: '#2d2d32', stopOpacity: 1 },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'gicon-earth-lock-glass-g0',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 2.6,
+      x2: 0,
+      y2: 19,
+      stops: [
+        { stopColor: '#e3e3e5', stopOpacity: 0.62 },
+        { offset: '1', stopColor: '#bbbbc0', stopOpacity: 0.62 },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'gicon-earth-lock-glass-r0',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 2.6,
+      x2: 0,
+      y2: 12.77,
+      stops: [{ stopColor: '#fff' }, { offset: '1', stopColor: '#fff', stopOpacity: 0 }],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'gicon-earth-lock-glass-f0',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 6.2,
+      x2: 0,
+      y2: 17.8,
+      stops: [
+        { stopColor: '#5b5b5e', stopOpacity: 1 },
+        { offset: '1', stopColor: '#161617', stopOpacity: 1 },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'gicon-earth-lock-glass-f1',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 12.8,
+      x2: 0,
+      y2: 21.2,
+      stops: [
+        { stopColor: '#6c6c72', stopOpacity: 1 },
+        { offset: '1', stopColor: '#2d2d32', stopOpacity: 1 },
+      ],
+    },
+    {
+      tag: 'linearGradient',
+      id: 'gicon-earth-lock-glass-f2',
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 17.25,
+      x2: 0,
+      y2: 19.35,
+      stops: [
+        { stopColor: '#fbfbfc', stopOpacity: 0.96 },
+        { offset: '1', stopColor: '#d9d9de', stopOpacity: 0.96 },
+      ],
+    },
+  ],
+  body: [
+    {
+      tag: 'g',
+      mask: 'url(#gicon-earth-lock-glass-out)',
+      children: [
+        {
+          tag: 'path',
+          d: 'M 3.20 11.60 A 8.20 8.20 0 1 1 19.60 11.60 A 8.20 8.20 0 1 1 3.20 11.60 Z',
+          fill: 'url(#gicon-earth-lock-glass-b0)',
+          fillRule: 'evenodd',
+        },
+      ],
+    },
+    {
+      tag: 'g',
+      mask: 'url(#gicon-earth-lock-glass-in)',
+      children: [
+        {
+          tag: 'g',
+          filter: 'url(#gicon-earth-lock-glass-blur)',
+          children: [
+            {
+              tag: 'path',
+              d: 'M 3.20 11.60 A 8.20 8.20 0 1 1 19.60 11.60 A 8.20 8.20 0 1 1 3.20 11.60 Z',
+              fill: 'url(#gicon-earth-lock-glass-b0)',
+              fillRule: 'evenodd',
+            },
+          ],
+        },
+      ],
+    },
+    {
+      tag: 'path',
+      d: 'M 2.60 10.80 A 8.20 8.20 0 1 1 19.00 10.80 A 8.20 8.20 0 1 1 2.60 10.80 Z',
+      fill: 'url(#gicon-earth-lock-glass-g0)',
+      fillRule: 'evenodd',
+    },
+    {
+      tag: 'path',
+      d: 'M 2.60 10.80 A 8.20 8.20 0 1 1 19.00 10.80 A 8.20 8.20 0 1 1 2.60 10.80 Z M 3.35 10.80 A 7.45 7.45 0 1 0 18.25 10.80 A 7.45 7.45 0 1 0 3.35 10.80 Z',
+      fill: 'url(#gicon-earth-lock-glass-r0)',
+      fillRule: 'evenodd',
+    },
+    {
+      tag: 'path',
+      d: 'M 4.87 8.80 Q 4.80 7.60 5.93 7.20 L 7.67 6.60 Q 8.80 6.20 9.18 7.34 L 9.62 8.66 Q 10.00 9.80 9.08 10.57 L 8.52 11.03 Q 7.60 11.80 6.48 11.37 L 6.12 11.23 Q 5.00 10.80 4.93 9.60 Z M 11.75 7.59 Q 11.60 6.40 12.75 6.74 L 15.25 7.46 Q 16.40 7.80 16.19 8.98 L 15.81 11.02 Q 15.60 12.20 14.45 11.86 L 13.35 11.54 Q 12.20 11.20 12.05 10.01 Z M 7.16 14.69 Q 7.00 13.60 8.10 13.65 L 10.10 13.75 Q 11.20 13.80 10.93 14.87 L 10.47 16.73 Q 10.20 17.80 9.22 17.31 L 8.38 16.89 Q 7.40 16.40 7.24 15.31 Z',
+      fill: 'url(#gicon-earth-lock-glass-f0)',
+      fillRule: 'evenodd',
+    },
+    {
+      tag: 'path',
+      d: 'M 15.22 15.60 A 2.78 2.78 0 0 1 20.78 15.60 A 0.78 0.78 0 0 1 19.22 15.60 A 1.22 1.22 0 0 0 16.78 15.60 A 0.78 0.78 0 0 1 15.22 15.60 Z M 16.00 15.40 L 20.00 15.40 A 1.60 1.60 0 0 1 21.60 17.00 L 21.60 19.60 A 1.60 1.60 0 0 1 20.00 21.20 L 16.00 21.20 A 1.60 1.60 0 0 1 14.40 19.60 L 14.40 17.00 A 1.60 1.60 0 0 1 16.00 15.40 Z',
+      fill: 'url(#gicon-earth-lock-glass-f1)',
+      fillRule: 'nonzero',
+    },
+    {
+      tag: 'path',
+      d: 'M 16.95 18.30 A 1.05 1.05 0 1 1 19.05 18.30 A 1.05 1.05 0 1 1 16.95 18.30 Z',
+      fill: 'url(#gicon-earth-lock-glass-f2)',
+      fillRule: 'evenodd',
+    },
+  ],
+};
