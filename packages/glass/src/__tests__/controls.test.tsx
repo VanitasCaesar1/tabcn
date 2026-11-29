@@ -556,6 +556,14 @@ describe('Select, Popover and NumberInput', () => {
         stepper.props.onAccessibilityAction({ nativeEvent: { actionName: 'increment' } }),
       );
       expect(onValueChange).toHaveBeenLastCalledWith(5);
+      // One step from a bound both halves work; at the bound only the way back does.
+      const off = (id: string) =>
+        !!screen.getByTestId(id, { includeHiddenElements: true }).props.accessibilityState
+          ?.disabled;
+      expect([off('tabcn-stepper-decrement'), off('tabcn-stepper-increment')]).toEqual([
+        false,
+        true,
+      ]);
       // At the maximum another step does nothing.
       await act(() =>
         stepper.props.onAccessibilityAction({ nativeEvent: { actionName: 'increment' } }),

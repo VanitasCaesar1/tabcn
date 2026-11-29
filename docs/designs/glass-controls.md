@@ -494,7 +494,9 @@ Measured on the iOS 26.5 simulator (light and dark, 3×):
 | Stepper        | 93 × 32 pt capsule; fill (120,120,128) at 0.12 light, (118,118,128) at 0.18 dark; 1 pt divider; signs 12 pt with a 1.7 pt stroke | the same values                                             |
 | Stepper hold   | +1 on touch; none more before ~1 s; then 3 more by 1.8 s; to +10 within 4 s                                                      | 1 s delay, then 350 ms quickening 50 ms a step to 100 ms    |
 
-Known differences: Android doesn't dim the page's tint colours while a popover is open (iOS greys the accent); the Android arrow is a flat colour, not glass, so over a busy photo it can differ from the frosted panel by a few levels.
+Checked on the Android 16 emulator the same day: the glass menu draws the headings, the checkmark and the dimmed row as iOS's does, and picking moves the check; the popover reads 241–244 over a white card and 29 over a dark one; the stepper's dark fill reads (44, 44, 48) against iOS's (44, 44, 47); holds of 0.8, 1.3 and 1.8 s end on 2, 3 and 5 from 1, as on iOS. The popover's content sits inside the glass view: as a sibling the engine's overlay drew the glass over it.
+
+Known differences: Android opens the menu where it fits below the capsule, iOS chose above in the demo; Android doesn't dim the page's tint colours while a popover is open (iOS greys the accent); the Android arrow is a flat colour, not glass, so over a busy photo it can differ from the frosted panel by a few levels.
 
 ## Non-Functional Requirements
 

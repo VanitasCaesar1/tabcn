@@ -16,7 +16,8 @@ import {
   type PopoverContentProps,
 } from 'panelui-native/components/popover';
 import { Children, createContext, createElement, isValidElement, useContext } from 'react';
-import { Platform, StyleSheet } from 'react-native';
+import { Platform, StyleSheet, Text } from 'react-native';
+import { useCSSVariable } from 'uniwind';
 import { type GlassMaterial, GlassSurface } from './glass';
 import { nativeGlassAvailable } from './native';
 import { useGlassScheme } from './scheme';
@@ -102,6 +103,7 @@ function PopoverContent({
 }: PopoverContentProps) {
   const glass = useContext(GlassActive);
   const scheme = useGlassScheme();
+  const foreground = useCSSVariable('--color-popover-foreground');
   if (!glass) {
     return (
       <PanelUIPopover.Content
@@ -120,18 +122,7 @@ function PopoverContent({
     <PanelUIPopover.Content
       {...props}
       unstyled
-      background={
-        <>
-          <GlassSurface
-            radius={RADIUS}
-            material={MATERIAL}
-            fallbackClassName="bg-popover"
-            style={StyleSheet.absoluteFill}
-          />
-          {background}
-        </>
-      }
-      className={`gap-1 ${GLASS_INSET} ${className ?? ''}`}
+      background={background}
       // The arrow hangs outside the panel; the glass clips itself.
       style={[styles.panel, style]}
       // Room for the arrow between the trigger and the panel, as on iOS.
@@ -141,7 +132,25 @@ function PopoverContent({
         style={[styles.arrow, { backgroundColor: ARROW_FILL[scheme] }]}
         className="border-0"
       />
-      {children}
+      {/* The content goes inside the glass view: the engine draws the glass over the screen
+          and then the view's own children over the glass, so siblings would end up under it. */}
+      <GlassSurface
+        radius={RADIUS}
+        material={MATERIAL}
+        fallbackClassName="bg-popover"
+        className={`gap-1 ${GLASS_INSET} ${className ?? ''}`}
+        style={styles.glass}
+      >
+        {Children.map(children, (child) =>
+          typeof child === 'string' || typeof child === 'number' ? (
+            <Text style={{ color: typeof foreground === 'string' ? foreground : undefined }}>
+              {child}
+            </Text>
+          ) : (
+            child
+          ),
+        )}
+      </GlassSurface>
     </PanelUIPopover.Content>
   );
 }
@@ -168,6 +177,7 @@ const styles = StyleSheet.create({
     // iOS's popover floats on a wide, faint shadow.
     boxShadow: '0px 8px 40px rgba(0, 0, 0, 0.14)',
   },
+  glass: { alignSelf: 'stretch', borderRadius: RADIUS },
   // The corners under the panel don't show; the tip's rounding does.
   arrow: { borderRadius: 2.5, transform: [{ rotate: '45deg' }, { scale: ARROW_SCALE }] },
 });

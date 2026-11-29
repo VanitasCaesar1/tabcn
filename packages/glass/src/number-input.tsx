@@ -201,8 +201,9 @@ function DrawnStepper({
 }) {
   const scheme = useGlassScheme();
   const colors = STEPPER_COLORS[scheme];
-  const atMin = value - step < min + 1e-9;
-  const atMax = value + step > max - 1e-9;
+  // A half is off only when its step would leave the bounds; landing on one is fine.
+  const atMin = value - step < min - 1e-9;
+  const atMax = value + step > max + 1e-9;
   return (
     <View
       accessible
@@ -265,6 +266,7 @@ function Half({
 
   return (
     <Pressable
+      testID={direction < 0 ? 'tabcn-stepper-decrement' : 'tabcn-stepper-increment'}
       disabled={off}
       onPressIn={() => {
         if (!onStep(direction)) return;
