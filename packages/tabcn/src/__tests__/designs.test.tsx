@@ -1310,3 +1310,47 @@ describe('ask-dock', () => {
     expect(screen.queryByRole('button', { name: 'Search' })).toBeNull();
   });
 });
+
+// Stretch Tabs ---------------------------------------------------------------------------
+
+describe('stretch-tabs', () => {
+  const { StretchTabs } = require('../../../../registry/designs/stretch-tabs/stretch-tabs') as {
+    StretchTabs: ComponentType<{
+      haptics?: boolean;
+      scrub?: boolean;
+      lastTabHint?: boolean;
+      scheme?: 'light' | 'dark';
+    }>;
+  };
+
+  it('shows a label with the pressed tab, hidden from screen readers', async () => {
+    const { state } = makeState(4, 3, []);
+    await render(
+      <GestureHandlerRootView>
+        <TabBarStateProvider value={state}>
+          <StretchTabs haptics={false} />
+        </TabBarStateProvider>
+      </GestureHandlerRootView>,
+    );
+    const tabs = screen.getAllByRole('tab');
+    expect(tabs).toHaveLength(4);
+    await fireEvent(tabs[1] as never, 'pressIn');
+    // The tab's own text (no icon here) is visible; the label naming it is a second copy that
+    // screen readers skip.
+    expect(screen.getAllByText('Tab 2')).toHaveLength(1);
+    expect(screen.getAllByText('Tab 2', { includeHiddenElements: true })).toHaveLength(2);
+  });
+
+  it('presses through without scrubbing, in the dark palette too', async () => {
+    const { state, press } = makeState(3, 0, []);
+    await render(
+      <GestureHandlerRootView>
+        <TabBarStateProvider value={state}>
+          <StretchTabs haptics={false} scrub={false} lastTabHint={false} scheme="dark" />
+        </TabBarStateProvider>
+      </GestureHandlerRootView>,
+    );
+    await fireEvent.press(screen.getAllByRole('tab')[2] as never);
+    expect(press).toHaveBeenCalledWith(2);
+  });
+});

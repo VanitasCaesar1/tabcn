@@ -122,6 +122,19 @@ export const DEMO_ACTIONS: Record<string, DemoStep[]> = {
     { tab: 0 },
     { wait: 1300 },
   ],
+  // Opens on Motion (the last tab). Press it and slide left to Components: the pill leaves its
+  // tab and stretches after the finger, icons fill as it passes, the label names the tab under
+  // the finger; lift to choose. Then slide right to Basics. Points are on iPhone 17 Pro: the
+  // four tabs span x 37 to 365, their centres 78, 160, 242 and 324, 63 pt above the bottom.
+  'stretch-tabs': [
+    { wait: 900 },
+    { pan: [324, 811, -246, 0, 1300] },
+    { wait: 1000 },
+    { pan: [78, 811, 164, 0, 900] },
+    { wait: 1200 },
+    { tab: 3 },
+    { wait: 1200 },
+  ],
   // Opens on Chat; each new tab's pill pops in its own colour. Left, then right, then back.
   'sticker-pills': [
     { wait: 900 },

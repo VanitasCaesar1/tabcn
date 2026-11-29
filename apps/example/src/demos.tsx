@@ -74,6 +74,8 @@ import * as StickerPillsIcons from '@registry/sticker-pills/icons';
 import { StickerPills } from '@registry/sticker-pills/sticker-pills';
 import * as StickerTilesIcons from '@registry/sticker-tiles/icons';
 import { StickerTiles as StickerTilesDesign } from '@registry/sticker-tiles/sticker-tiles';
+import * as StretchTabsIcons from '@registry/stretch-tabs/icons';
+import { StretchTabs as StretchTabsDesign } from '@registry/stretch-tabs/stretch-tabs';
 import * as ThumbArcIcons from '@registry/thumb-arc/icons';
 import { ThumbArc as ThumbArcDesign } from '@registry/thumb-arc/thumb-arc';
 import * as TilePlusIcons from '@registry/tile-plus/icons';
@@ -149,6 +151,7 @@ const FINANCE_DARK = '#000000';
 const CHAT_LIGHT = '#ffffff';
 const CHAT_DARK = '#000000';
 const FILES_LIGHT = '#f6f6f7';
+const STRETCH_LIGHT = '#f0f0f0';
 const FILES_DARK = '#0b0b0c';
 const HEALTH_LIGHT = '#f5f5f3';
 // Composer Dock draws its own warm off-white chat app (composer-dock-demo.tsx).
@@ -180,6 +183,7 @@ const OutlineDark = themed('outline-dark', OutlineDarkDesign);
 const PillPlus = themed('pill-plus', PillPlusDesign);
 const PlayfulTiles = themed('playful-tiles', PlayfulTilesDesign);
 const ScrubPill = themed('scrub-pill', ScrubPillDesign);
+const StretchTabs = themed('stretch-tabs', StretchTabsDesign);
 const SearchDock = themed('search-dock', SearchDockDesign);
 const SectionSheet = themed('section-sheet', SectionSheetDesign);
 const SideRail = themed('side-rail', SideRailDesign);
@@ -959,6 +963,21 @@ export const demos: Record<string, Demo> = {
       { label: 'Discover', icon: AskDockIcons.DiscoverIcon },
       { label: 'Collection', icon: AskDockIcons.CollectionIcon },
       { label: 'History', icon: AskDockIcons.HistoryIcon },
+    ],
+  },
+  'stretch-tabs': {
+    // A component gallery's four sections on a light grey page: press and slide along the bar
+    // (the pill stretches after the finger, the label names the tab), lift to choose. Opens on
+    // Motion, the last tab, which keeps its faint pill.
+    render: () => <StretchTabs />,
+    background: STRETCH_LIGHT,
+    initialTab: 3,
+    barHeight: 58,
+    tabs: [
+      { label: 'Components', icon: StretchTabsIcons.ComponentsIcon },
+      { label: 'Containers', icon: StretchTabsIcons.ContainersIcon },
+      { label: 'Basics', icon: StretchTabsIcons.BasicsIcon },
+      { label: 'Motion', icon: StretchTabsIcons.MotionIcon },
     ],
   },
   'live-tabs': {

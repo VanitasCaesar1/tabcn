@@ -19,6 +19,7 @@ Write the design here before building anything that changes the public API of `t
 | [`sticker-pills.md`](sticker-pills.md): Sticker Pills, glossy sticker icons on label pills that pop in their own colour                                                                    | Implemented 2026-11-24 |
 | [`reply-stack.md`](reply-stack.md): Reply Stack, X's frosted-glass bar, a reply field above it, a compose button; minimizes on scroll                                                      | Implemented 2026-11-25 |
 | [`ask-dock.md`](ask-dock.md): Ask Dock, a search prompt over a glass tab bar that folds into an orb's status pill while a search runs                                                      | Implemented 2026-11-27 |
+| [`stretch-tabs.md`](stretch-tabs.md): Stretch Tabs, a flat light bar whose pill stretches like liquid after the finger, with a label naming the tab under it                               | Implemented 2026-11-29 |
 | [`menu.md`](menu.md): `react-native-tabcn-menu`, one PanelUI-style menu drawn by Apple's menu on iOS, a Liquid Glass fork on Android 13+, and PanelUI elsewhere                            | Approved 2026-11-28    |
 | [`selection-toolbar.md`](selection-toolbar.md): Selection Toolbar, the tab bar turned into an action bar while a screen selects                                                            | Implemented 2026-11-24 |
 

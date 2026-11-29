@@ -69,6 +69,7 @@ export const DESIGN_TAGS: Record<string, DesignTags> = {
   'sticker-pills': { style: 'playful', scene: 'chat', scheme: 'dark' },
   'reply-stack': { style: 'glass', scene: 'social', scheme: 'dark' },
   'ask-dock': { style: 'glass', scene: 'social', scheme: 'dark' },
+  'stretch-tabs': { style: 'minimal', scene: 'files', scheme: 'light' },
   'cart-pill': { style: 'minimal', scene: 'shop', scheme: 'light' },
   'glass-badges': { style: 'glass', scene: 'chat', scheme: 'light' },
   'section-sheet': { style: 'minimal', scene: 'maps', scheme: 'light' },
