@@ -95,6 +95,9 @@ const dark: StretchTabsColors = {
 
 export type StretchTabsColors = typeof light;
 
+/** A tab's place in the list. */
+type Frame = { x: number; width: number };
+
 export interface StretchTabsProps {
   colors?: Partial<StretchTabsColors>;
   /** The light or dark palette. Default: the system's. */
@@ -123,7 +126,9 @@ export function StretchTabs({
   const liquid = useSharedValue(0);
   const labelShown = useSharedValue(0);
   const pressedCx = useSharedValue(0);
-  const centres = useRef<number[]>([]);
+  // Where the liquid pill starts when a slide begins: the tab under the finger.
+  const startFrame = useSharedValue<Frame | null>(null);
+  const frames = useRef<Frame[]>([]);
   const settle = useRef<ReturnType<typeof setTimeout> | null>(null);
   // The tab under the finger while scrubbing (null otherwise) and the one the label names.
   const [hover, setHover] = useState<number | null>(null);
@@ -147,6 +152,9 @@ export function StretchTabs({
   const onScrubStart = (tab: TabItem) => {
     if (settle.current !== null) clearTimeout(settle.current);
     settle.current = null;
+    // The pill appears under the finger, not out of the active tab (which may be far away).
+    const frame = frames.current[tab.index];
+    if (frame) startFrame.value = { ...frame };
     liquid.value = 1;
     // The slide owns the label from here: the press that started it may be cancelled under it.
     labelShown.value = withTiming(1, LABEL_IN);
@@ -199,6 +207,7 @@ export function StretchTabs({
             liquid={liquid}
             labelShown={labelShown}
             pressedCx={pressedCx}
+            startFrame={startFrame}
             label={tabs[labelIndex]?.label ?? ''}
             listWidth={tabsWidth}
             room={room}
@@ -213,14 +222,15 @@ export function StretchTabs({
               haptics={haptics}
               onLayout={(e) => {
                 const { x, width } = e.nativeEvent.layout;
-                centres.current[tab.index] = x + width / 2;
+                frames.current[tab.index] = { x, width };
                 if (tab.index === tabs.length - 1) {
                   setLastFrame((was) => (was?.x === x && was.width === width ? was : { x, width }));
                 }
               }}
               onPressIn={() => {
                 setLabelIndex(tab.index);
-                pressedCx.value = centres.current[tab.index] ?? 0;
+                const frame = frames.current[tab.index];
+                pressedCx.value = frame ? frame.x + frame.width / 2 : 0;
                 labelShown.value = withTiming(1, LABEL_IN);
               }}
               onPressOut={() => {
@@ -247,6 +257,7 @@ function StretchLayer({
   liquid,
   labelShown,
   pressedCx,
+  startFrame,
   label,
   listWidth,
   room,
@@ -255,6 +266,7 @@ function StretchLayer({
   liquid: SharedValue<number>;
   labelShown: SharedValue<number>;
   pressedCx: SharedValue<number>;
+  startFrame: SharedValue<Frame | null>;
   label: string;
   listWidth: number;
   room: number;
@@ -279,6 +291,21 @@ function StretchLayer({
     (right) => {
       if (liquid.value === 0 || reduceMotion || !ind.ready.value) tailRight.value = right;
       else tailRight.value = withSpring(right, TAIL_SPRING);
+    },
+  );
+
+  // A slide began: put the pill (both edges) on the tab under the finger at once. This stops
+  // the indicator's glide from the active tab; it springs on again when the finger crosses.
+  useAnimatedReaction(
+    () => startFrame.value,
+    (frame) => {
+      if (!frame) return;
+      const left = frame.x + PILL_INSET_X;
+      const right = frame.x + frame.width - PILL_INSET_X;
+      ind.x.value = left;
+      ind.width.value = right - left;
+      tailLeft.value = left;
+      tailRight.value = right;
     },
   );
 
