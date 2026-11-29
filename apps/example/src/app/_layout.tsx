@@ -1,5 +1,12 @@
 import { Nunito_700Bold } from '@expo-google-fonts/nunito';
-import { Outfit_700Bold, Outfit_800ExtraBold, useFonts } from '@expo-google-fonts/outfit';
+import {
+  Outfit_400Regular,
+  Outfit_500Medium,
+  Outfit_600SemiBold,
+  Outfit_700Bold,
+  Outfit_800ExtraBold,
+  useFonts,
+} from '@expo-google-fonts/outfit';
 import { PatrickHand_400Regular } from '@expo-google-fonts/patrick-hand';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -20,6 +27,9 @@ export default function RootLayout() {
   const scheme = useColorScheme();
   // Fonts used by the demos (designs take a `fontFamily` prop; they don't load fonts).
   const [fontsLoaded] = useFonts({
+    Outfit_400Regular,
+    Outfit_500Medium,
+    Outfit_600SemiBold,
     Outfit_700Bold,
     Outfit_800ExtraBold,
     Nunito_700Bold,

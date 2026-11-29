@@ -1628,6 +1628,7 @@ describe('reader-dock', () => {
       onClose?: () => void;
       haptics?: boolean;
       motion?: 'expressive' | 'standard';
+      pageThemes?: { themes: unknown[]; position: { value: number } };
     }>;
     readerGreen: { bar: string; pill: string; active: string; idle: string };
     readerPurple: { bar: string; pill: string; active: string; idle: string };
@@ -1743,6 +1744,20 @@ describe('reader-dock', () => {
       await fireEvent.press(screen.getByRole('button', { name: /Now playing/ }));
     });
     expect(feedMinimized?.value).toBe(0);
+    expect(screen.getAllByRole('tab')).toHaveLength(3);
+  });
+
+  it('takes a pager position for colours that follow a swipe', async () => {
+    const { makeMutable } = require('react-native-reanimated') as {
+      makeMutable: <T>(v: T) => { value: T };
+    };
+    const position = makeMutable(0.5);
+    await render(
+      dock({
+        nowPlaying: item(true),
+        pageThemes: { themes: [readerGreen, readerPurple], position },
+      }).element,
+    );
     expect(screen.getAllByRole('tab')).toHaveLength(3);
   });
 

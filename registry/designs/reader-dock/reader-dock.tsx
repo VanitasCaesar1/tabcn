@@ -48,6 +48,7 @@ import { useEffect, useState } from 'react';
 import { type ImageSourcePropType, Platform, StyleSheet, View } from 'react-native';
 import Animated, {
   ReduceMotion,
+  type SharedValue,
   useAnimatedReaction,
   useAnimatedStyle,
   useDerivedValue,
@@ -104,6 +105,17 @@ export const readerPurple: ReaderDockTheme = {
   idle: '#dfd0ff',
 };
 
+/** A pager's pages' themes and where it is between them, for colours that follow a swipe. */
+export interface ReaderDockPageThemes {
+  /** Each page's theme, in page order. */
+  themes: ReaderDockTheme[];
+  /**
+   * The pager's position in pages: 0 on the first, 1.5 halfway from the second to the third.
+   * Write it from the pager's scroll handler (`contentOffset.x / width`) on the UI thread.
+   */
+  position: SharedValue<number>;
+}
+
 /** What is playing. The app supplies all of it. */
 export interface ReaderDockNowPlaying {
   /** Identifies the item. */
@@ -122,6 +134,12 @@ export interface ReaderDockNowPlaying {
 export interface ReaderDockProps {
   /** Colours for the page on screen. Default `readerGreen`. */
   theme?: ReaderDockTheme;
+  /**
+   * When the pages swipe sideways, their themes and the pager's position: the bar and the
+   * accent capsule then blend between neighbouring pages' colours as the finger moves, as the
+   * clip's do. `theme` still names the page on screen (the icons take its colours).
+   */
+  pageThemes?: ReaderDockPageThemes;
   /** What is playing. Without it the dock is only the tabs: it never collapses or grows. */
   nowPlaying?: ReaderDockNowPlaying;
   /**
@@ -147,6 +165,7 @@ export interface ReaderDockProps {
 
 export function ReaderDock({
   theme = readerGreen,
+  pageThemes,
   nowPlaying,
   showNowPlaying = false,
   onTogglePlayback,
@@ -157,7 +176,7 @@ export function ReaderDock({
 }: ReaderDockProps) {
   const { tabs, activeIndex, insets } = useTabBar();
   const minimized = useTabBarMinimized();
-  const colors = useThemeColors(theme, MOTION[motion].effectsDefault);
+  const colors = useThemeColors(theme, MOTION[motion].effectsDefault, pageThemes);
 
   const hasPlayer = nowPlaying != null;
   const rowOpen = hasPlayer && showNowPlaying;

@@ -12,19 +12,15 @@ import {
 } from '@registry/reader-dock/reader-dock';
 import { useBottomTabBarHeight } from 'expo-router/js-tabs';
 import { useEffect, useSyncExternalStore } from 'react';
-import {
-  type NativeScrollEvent,
-  type NativeSyntheticEvent,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  useWindowDimensions,
-  View,
-} from 'react-native';
-import Animated from 'react-native-reanimated';
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import Animated, {
+  makeMutable,
+  useAnimatedScrollHandler,
+  useSharedValue,
+} from 'react-native-reanimated';
 import Svg, { Path, Text as SvgText } from 'react-native-svg';
 import { useMinimizeOnScroll, useRestoreTabBar } from 'react-native-tabcn';
+import { scheduleOnRN } from 'react-native-worklets';
 
 import { useSceneTop } from '@/scenes/kit';
 
@@ -105,6 +101,10 @@ const EPISODES: Episode[] = [
 
 // The demo's state, shared by the dock and the screen.
 
+/** The pager's position in pages, written on the UI thread as it scrolls: the dock's colours follow it. */
+const pagePosition = makeMutable(0);
+const PAGE_THEMES = { themes: EPISODES.map((e) => e.theme), position: pagePosition };
+
 interface State {
   /** The episode the page shows. */
   page: number;
@@ -148,10 +148,12 @@ export function ReaderDockDemo() {
   return (
     <ReaderDock
       theme={episode.theme}
+      pageThemes={PAGE_THEMES}
       nowPlaying={nowPlaying}
       showNowPlaying={playing != null && playing !== page}
       onTogglePlayback={() => set({ isPlaying: !state.isPlaying })}
       onClose={() => set({ playing: null, isPlaying: false })}
+      fontFamily={FONT.regular}
     />
   );
 }
@@ -161,15 +163,28 @@ export function ReaderDockScreen() {
   const { width } = useWindowDimensions();
   const { page } = useDemoState();
   const restore = useRestoreTabBar();
-  const onScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const next = Math.round(event.nativeEvent.contentOffset.x / width);
+  const onPage = (next: number) => {
     if (next === state.page || next < 0 || next >= EPISODES.length) return;
     set({ page: next });
     // A new page starts at its own scroll position: bring the full bar back.
     restore();
   };
+  const shown = useSharedValue(state.page);
+  // The position goes to the dock every frame (its colours follow the finger); the page number,
+  // which picks the icons' colours and the now-playing row, changes at the halfway point.
+  const onScroll = useAnimatedScrollHandler({
+    onScroll: (event) => {
+      const position = event.contentOffset.x / width;
+      pagePosition.value = position;
+      const next = Math.round(position);
+      if (next !== shown.value) {
+        shown.value = next;
+        scheduleOnRN(onPage, next);
+      }
+    },
+  });
   return (
-    <ScrollView
+    <Animated.ScrollView
       horizontal
       pagingEnabled
       showsHorizontalScrollIndicator={false}
@@ -180,7 +195,7 @@ export function ReaderDockScreen() {
       {EPISODES.map((episode, index) => (
         <Page key={episode.id} episode={episode} index={index} width={width} />
       ))}
-    </ScrollView>
+    </Animated.ScrollView>
   );
 }
 
@@ -281,6 +296,14 @@ function Skip({ color, back }: { color: string; back?: boolean }) {
   );
 }
 
+/** The clip's page is set in Outfit (loaded in the app's root layout). */
+const FONT = {
+  regular: 'Outfit_400Regular',
+  medium: 'Outfit_500Medium',
+  semibold: 'Outfit_600SemiBold',
+  bold: 'Outfit_700Bold',
+} as const;
+
 const styles = StyleSheet.create({
   content: { paddingHorizontal: 22 },
   player: {
@@ -290,10 +313,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     marginBottom: 30,
   },
-  speed: { fontSize: 17, fontWeight: '500', width: 44 },
+  speed: { fontSize: 17, fontFamily: FONT.medium, width: 44 },
   play: { width: 50, height: 50, borderRadius: 25, alignItems: 'center', justifyContent: 'center' },
-  heading: { fontSize: 24, lineHeight: 30, fontWeight: '600', marginBottom: 16 },
-  body: { fontSize: 18, lineHeight: 26, marginBottom: 18 },
-  bullet: { fontSize: 18, lineHeight: 26, marginBottom: 14, paddingLeft: 4 },
-  link: { fontWeight: '700', textDecorationLine: 'underline' },
+  heading: { fontSize: 24, lineHeight: 30, fontFamily: FONT.semibold, marginBottom: 16 },
+  body: { fontSize: 18, lineHeight: 26, fontFamily: FONT.regular, marginBottom: 18 },
+  bullet: {
+    fontSize: 18,
+    lineHeight: 26,
+    fontFamily: FONT.regular,
+    marginBottom: 14,
+    paddingLeft: 4,
+  },
+  link: { fontFamily: FONT.semibold, textDecorationLine: 'underline' },
 });

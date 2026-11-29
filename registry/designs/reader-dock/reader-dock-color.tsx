@@ -18,7 +18,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
-import type { ReaderDockTheme } from './reader-dock';
+import type { ReaderDockPageThemes, ReaderDockTheme } from './reader-dock';
 
 /** How long a theme change takes, as measured. */
 export const CROSSFADE_MS = 130;
@@ -33,16 +33,31 @@ const timing = {
  * The bar's and the pill's colours, moving to the theme's whenever it changes on `spring` (M3's
  * default effects spring: critically damped, about 0.15 s).
  */
-export function useThemeColors(theme: ReaderDockTheme, spring: WithSpringConfig) {
+export function useThemeColors(
+  theme: ReaderDockTheme,
+  spring: WithSpringConfig,
+  pages?: ReaderDockPageThemes,
+) {
   const from = useSharedValue(theme);
   const to = useSharedValue(theme);
   const progress = useSharedValue(1);
   const last = useRef(theme);
+  // With a pager's position, the surfaces blend between its pages' themes as it moves, frame by
+  // frame on the UI thread, so the colour follows the finger.
+  const idle = useSharedValue(0);
+  const position = pages?.position ?? idle;
+  const stops = pages ? pages.themes.map((_, i) => i) : null;
+  const bars = pages ? pages.themes.map((t) => t.bar) : null;
+  const pills = pages ? pages.themes.map((t) => t.pill) : null;
   const bar = useDerivedValue(() =>
-    interpolateColor(progress.value, [0, 1], [from.value.bar, to.value.bar]),
+    stops && bars && stops.length > 1
+      ? interpolateColor(position.value, stops, bars)
+      : interpolateColor(progress.value, [0, 1], [from.value.bar, to.value.bar]),
   );
   const pill = useDerivedValue(() =>
-    interpolateColor(progress.value, [0, 1], [from.value.pill, to.value.pill]),
+    stops && pills && stops.length > 1
+      ? interpolateColor(position.value, stops, pills)
+      : interpolateColor(progress.value, [0, 1], [from.value.pill, to.value.pill]),
   );
   useEffect(() => {
     const before = last.current;
