@@ -1,12 +1,20 @@
 /**
  * Reader Dock's three tabs and the accent capsule behind the active one. The capsule glides
  * to the tab you pick; when the bar goes compact it slides to the bar's end and carries the
- * pause glyph, and the tabs' icons fade out.
+ * pause glyph, and the tabs' icons fade out. Presses are Material 3 Expressive: nothing
+ * shrinks; the pressed shape squares its corners to `CornerSmall` on the fast spatial spring
+ * (the accent capsule itself on the active tab, a faint state layer on the others).
  * Built on tabcn: https://github.com/VanitasCaesar1/tabcn
  */
 import * as Haptics from 'expo-haptics';
 import { StyleSheet, View } from 'react-native';
-import Animated, { type SharedValue, useAnimatedStyle } from 'react-native-reanimated';
+import Animated, {
+  type SharedValue,
+  useAnimatedStyle,
+  useSharedValue,
+  type WithSpringConfig,
+  withSpring,
+} from 'react-native-reanimated';
 import { TabButton, type TabItem, TabList, useTabBar } from 'react-native-tabcn';
 import type { ReaderDockTheme } from './reader-dock';
 import { ColorFade } from './reader-dock-color';
@@ -19,16 +27,24 @@ import {
   PILL_WIDTH,
   TAB_PITCH,
 } from './reader-dock-geometry';
+import { CORNER, PRESSED_LAYER } from './reader-dock-motion';
 
 /** The accent capsule, `left` from the stage's left (it glides to a tab, or to the bar's end). */
 export function ActivePill({
   left,
+  corner,
   color,
 }: {
   left: SharedValue<number>;
+  /** Its corner radius: round at rest, squarer while pressed or paused. */
+  corner: SharedValue<number>;
   color: SharedValue<string>;
 }) {
-  const style = useAnimatedStyle(() => ({ left: left.value, backgroundColor: color.value }));
+  const style = useAnimatedStyle(() => ({
+    left: left.value,
+    borderRadius: corner.value,
+    backgroundColor: color.value,
+  }));
   return <Animated.View pointerEvents="none" style={[styles.pill, style]} />;
 }
 
@@ -36,12 +52,17 @@ export function ReaderTabs({
   theme,
   collapse,
   compact,
+  pillPressed,
+  motion,
   haptics,
 }: {
   theme: ReaderDockTheme;
   collapse: SharedValue<number>;
   /** True once the bar is compact: the tabs are out of sight, so they take no touches. */
   compact: boolean;
+  /** Set to 1 while the active tab is pressed: the accent capsule squares its corners. */
+  pillPressed: SharedValue<number>;
+  motion: { spatialFast: WithSpringConfig; effectsFast: WithSpringConfig };
   haptics: boolean;
 }) {
   const { tabs } = useTabBar();
@@ -56,7 +77,15 @@ export function ReaderTabs({
     >
       <TabList style={styles.row}>
         {tabs.map((tab) => (
-          <Tab key={tab.key} tab={tab} theme={theme} collapse={collapse} haptics={haptics} />
+          <Tab
+            key={tab.key}
+            tab={tab}
+            theme={theme}
+            collapse={collapse}
+            pillPressed={pillPressed}
+            motion={motion}
+            haptics={haptics}
+          />
         ))}
       </TabList>
     </View>
@@ -67,14 +96,34 @@ function Tab({
   tab,
   theme,
   collapse,
+  pillPressed,
+  motion,
   haptics,
 }: {
   tab: TabItem;
   theme: ReaderDockTheme;
   collapse: SharedValue<number>;
+  pillPressed: SharedValue<number>;
+  motion: { spatialFast: WithSpringConfig; effectsFast: WithSpringConfig };
   haptics: boolean;
 }) {
   const focused = tab.focused;
+  // The state layer of an inactive tab: it fades in (effects spring) and squares its corners
+  // (spatial spring) while pressed.
+  const layer = useSharedValue(0);
+  const corner = useSharedValue(LAYER_HEIGHT / 2);
+  const press = (down: boolean) => {
+    if (focused) {
+      pillPressed.value = down ? 1 : 0;
+      return;
+    }
+    layer.value = withSpring(down ? 1 : 0, motion.effectsFast);
+    corner.value = withSpring(down ? CORNER.small : LAYER_HEIGHT / 2, motion.spatialFast);
+  };
+  const layerStyle = useAnimatedStyle(() => ({
+    opacity: layer.value * PRESSED_LAYER,
+    borderRadius: corner.value,
+  }));
   // The side icons fade in about 0.1 s of the collapse; the active one is gone in a frame or two,
   // as the pause glyph takes its place.
   const fade = useAnimatedStyle(() => ({
@@ -83,10 +132,18 @@ function Tab({
   return (
     <TabButton
       tab={tab}
-      scale={0.94}
+      scale={1}
       style={styles.tab}
-      onPressIn={haptics && !focused ? () => Haptics.selectionAsync() : undefined}
+      onPressIn={() => {
+        press(true);
+        if (haptics && !focused) Haptics.selectionAsync();
+      }}
+      onPressOut={() => press(false)}
     >
+      <Animated.View
+        pointerEvents="none"
+        style={[styles.layer, { backgroundColor: theme.idle }, layerStyle]}
+      />
       <Animated.View style={fade}>
         <ColorFade color={focused ? theme.active : theme.idle} style={styles.icon}>
           {(color) => tab.renderIcon?.({ focused, color, size: ICON })}
@@ -95,6 +152,10 @@ function Tab({
     </TabButton>
   );
 }
+
+/** An inactive tab's pressed state layer: as tall as the accent capsule, inside its own slot. */
+const LAYER_HEIGHT = PILL_HEIGHT;
+const LAYER_WIDTH = 64;
 
 const styles = StyleSheet.create({
   pill: {
@@ -108,5 +169,11 @@ const styles = StyleSheet.create({
   list: { position: 'absolute', bottom: 0, height: BAR_HEIGHT },
   row: { height: BAR_HEIGHT },
   tab: { width: TAB_PITCH, height: BAR_HEIGHT, alignItems: 'center', justifyContent: 'center' },
+  layer: {
+    position: 'absolute',
+    width: LAYER_WIDTH,
+    height: LAYER_HEIGHT,
+    borderCurve: 'continuous',
+  },
   icon: { width: ICON, height: ICON, alignItems: 'center', justifyContent: 'center' },
 });

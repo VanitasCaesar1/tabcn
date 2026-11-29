@@ -45,7 +45,6 @@
 import { useEffect, useState } from 'react';
 import { type ImageSourcePropType, Platform, StyleSheet, View } from 'react-native';
 import Animated, {
-  Easing,
   ReduceMotion,
   useAnimatedReaction,
   useAnimatedStyle,
@@ -53,9 +52,8 @@ import Animated, {
   useSharedValue,
   withDelay,
   withSpring,
-  withTiming,
 } from 'react-native-reanimated';
-import { TabBarRoot, tabcnSpring, useTabBar, useTabBarMinimized } from 'react-native-tabcn';
+import { TabBarRoot, useTabBar, useTabBarMinimized } from 'react-native-tabcn';
 import { scheduleOnRN } from 'react-native-worklets';
 import { useThemeColors } from './reader-dock-color';
 import { CompactControls } from './reader-dock-compact';
@@ -66,10 +64,11 @@ import {
   CARD_WIDTH,
   COMPACT_PILL_LEFT,
   COMPACT_WIDTH,
-  PILL_WIDTH,
+  PILL_HEIGHT,
+  pillLeftFor,
   RADIUS,
-  tabCenter,
 } from './reader-dock-geometry';
+import { CORNER, MOTION, type ReaderDockMotion } from './reader-dock-motion';
 import { NowPlayingRow } from './reader-dock-row';
 import { ActivePill, ReaderTabs } from './reader-dock-tabs';
 
@@ -129,15 +128,13 @@ export interface ReaderDockProps {
   fontFamily?: string;
   /** A selection tick on presses. Default true. */
   haptics?: boolean;
+  /**
+   * Which Material 3 motion scheme the dock moves with. `'expressive'` (the M3 Expressive
+   * default) overshoots visibly; `'standard'` barely overshoots, as the reference clip does.
+   * Default `'expressive'`.
+   */
+  motion?: ReaderDockMotion;
 }
-
-/** Slightly underdamped: about a point of overshoot on the card's width, as measured. */
-const GROW = { duration: 300, dampingRatio: 0.82, reduceMotion: ReduceMotion.System };
-const FOLD = {
-  duration: 120,
-  easing: Easing.out(Easing.cubic),
-  reduceMotion: ReduceMotion.System,
-};
 
 export function ReaderDock({
   theme = readerGreen,
@@ -147,10 +144,11 @@ export function ReaderDock({
   onClose,
   fontFamily,
   haptics = true,
+  motion = 'expressive',
 }: ReaderDockProps) {
   const { tabs, activeIndex, insets } = useTabBar();
   const minimized = useTabBarMinimized();
-  const colors = useThemeColors(theme);
+  const colors = useThemeColors(theme, MOTION[motion].effectsDefault);
 
   const hasPlayer = nowPlaying != null;
   const rowOpen = hasPlayer && showNowPlaying;
@@ -159,57 +157,77 @@ export function ReaderDock({
   if (nowPlaying && nowPlaying !== last) setLast(nowPlaying);
   const item = nowPlaying ?? last;
 
+  const m = MOTION[motion];
   // 1 while something plays: the scroll only collapses a dock that has a player to show.
   const player = useSharedValue(hasPlayer ? 1 : 0);
-  // The card's shape (0 bar, 1 card) and its row's content, which fades after it on the way out
-  // and before it on the way in.
+  const open = useSharedValue(rowOpen ? 1 : 0);
+  // The card's shape (0 bar, 1 card) and its row's content, which fades in after the shape has
+  // mostly grown and fades out before it folds.
   const card = useSharedValue(rowOpen ? 1 : 0);
   const content = useSharedValue(rowOpen ? 1 : 0);
   useEffect(() => {
     player.value = hasPlayer ? 1 : 0;
   }, [hasPlayer, player]);
   useEffect(() => {
+    open.value = rowOpen ? 1 : 0;
     if (rowOpen) {
-      card.value = withSpring(1, GROW);
-      content.value = withDelay(
-        110,
-        withTiming(1, { duration: 90, reduceMotion: ReduceMotion.System }),
-        ReduceMotion.System,
-      );
+      card.value = withSpring(1, m.spatialFast);
+      content.value = withDelay(110, withSpring(1, m.effectsFast), ReduceMotion.System);
     } else {
-      content.value = withTiming(0, { duration: 60, reduceMotion: ReduceMotion.System });
-      card.value = withTiming(0, FOLD);
+      content.value = withSpring(0, m.effectsFast);
+      card.value = withDelay(50, withSpring(0, m.spatialFast), ReduceMotion.System);
     }
-  }, [rowOpen, card, content]);
+  }, [rowOpen, open, card, content, m]);
 
-  // 0 (full) to 1 (compact): the bar's minimize progress, held back while the card is open.
-  const collapse = useDerivedValue(
-    () => minimized.value * player.value * Math.max(0, 1 - card.value),
-  );
+  // 0 (full) to 1 (compact), on M3's fast spatial spring: compact while the bar is minimized,
+  // something plays and the card is closed.
+  const collapse = useSharedValue(0);
   const [compact, setCompact] = useState(false);
   useAnimatedReaction(
-    () => minimized.value * player.value * Math.max(0, 1 - card.value) > 0.5,
+    () => minimized.value > 0.5 && player.value === 1 && open.value === 0,
     (next, previous) => {
-      if (next !== previous) scheduleOnRN(setCompact, next);
+      if (next === previous) return;
+      collapse.value = withSpring(next ? 1 : 0, m.spatialFast);
+      scheduleOnRN(setCompact, next);
     },
   );
 
-  // The accent capsule's centre: it glides to the active tab on tabcnSpring.
-  const center = useSharedValue(tabCenter(activeIndex, tabs.length));
+  // The accent capsule's left edge: it glides to the active tab on the fast spatial spring.
+  const rest = useSharedValue(pillLeftFor(activeIndex, tabs.length));
   useEffect(() => {
-    center.value = withSpring(tabCenter(activeIndex, tabs.length), tabcnSpring);
-  }, [activeIndex, tabs.length, center]);
-  const pillLeft = useDerivedValue(() => {
-    const rest = center.value - PILL_WIDTH / 2;
-    return rest + collapse.value * (COMPACT_PILL_LEFT - rest);
-  });
+    rest.value = withSpring(pillLeftFor(activeIndex, tabs.length), m.spatialFast);
+  }, [activeIndex, tabs.length, rest, m]);
+  // An overshoot past compact would squeeze the bar narrower than its artwork and button, so the
+  // shape stops at compact; the overshoot shows on the way back out, as a bulge.
+  const shut = useDerivedValue(() => Math.min(1, collapse.value));
+  const pillLeft = useDerivedValue(
+    () => rest.value + shut.value * (COMPACT_PILL_LEFT - rest.value),
+  );
+
+  // The accent capsule's corners (M3 shape morph): round at rest, `CornerSmall` while pressed,
+  // `CornerMedium` while it is the play button of a paused player.
+  const pillPressed = useSharedValue(0);
+  const paused = useSharedValue(0);
+  useEffect(() => {
+    paused.value = compact && item != null && !item.playing ? 1 : 0;
+  }, [compact, item, paused]);
+  const pillCorner = useSharedValue(PILL_HEIGHT / 2);
+  useAnimatedReaction(
+    () =>
+      pillPressed.value === 1 ? CORNER.small : paused.value === 1 ? CORNER.medium : PILL_HEIGHT / 2,
+    (next, previous) => {
+      if (next !== previous) pillCorner.value = withSpring(next, m.spatialFast);
+    },
+  );
 
   const body = useAnimatedStyle(() => {
-    const narrow = BAR_WIDTH - collapse.value * (BAR_WIDTH - COMPACT_WIDTH);
-    const width = narrow + card.value * (CARD_WIDTH - narrow);
+    // The card may overshoot as it grows, but folding stops at the bar: it never gets shorter.
+    const grown = Math.max(0, card.value);
+    const narrow = BAR_WIDTH - shut.value * (BAR_WIDTH - COMPACT_WIDTH);
+    const width = narrow + grown * (CARD_WIDTH - narrow);
     return {
       width,
-      height: BAR_HEIGHT + card.value * (CARD_HEIGHT - BAR_HEIGHT),
+      height: BAR_HEIGHT + grown * (CARD_HEIGHT - BAR_HEIGHT),
       left: (CARD_WIDTH - width) / 2,
       backgroundColor: colors.bar.value,
     };
@@ -227,8 +245,15 @@ export function ReaderDock({
     >
       <View pointerEvents="box-none" style={styles.stage}>
         <Animated.View pointerEvents="none" style={[styles.body, body]} />
-        <ActivePill left={pillLeft} color={colors.pill} />
-        <ReaderTabs theme={theme} collapse={collapse} compact={compact} haptics={haptics} />
+        <ActivePill left={pillLeft} corner={pillCorner} color={colors.pill} />
+        <ReaderTabs
+          theme={theme}
+          collapse={shut}
+          compact={compact}
+          pillPressed={pillPressed}
+          motion={m}
+          haptics={haptics}
+        />
         {item ? (
           <>
             <CompactControls
@@ -237,7 +262,8 @@ export function ReaderDock({
               playing={item.playing}
               color={theme.active}
               left={pillLeft}
-              collapse={collapse}
+              collapse={shut}
+              pressed={pillPressed}
               compact={compact && hasPlayer}
               onToggle={onTogglePlayback}
               haptics={haptics}
@@ -247,6 +273,7 @@ export function ReaderDock({
               theme={theme}
               content={content}
               shown={rowOpen}
+              motion={m}
               onToggle={onTogglePlayback}
               onClose={onClose}
               fontFamily={fontFamily}

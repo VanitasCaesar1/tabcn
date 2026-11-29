@@ -5,9 +5,16 @@
  * Built on tabcn: https://github.com/VanitasCaesar1/tabcn
  */
 import * as Haptics from 'expo-haptics';
+import type { ReactNode } from 'react';
 import { useId } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
-import Animated, { type SharedValue, useAnimatedStyle } from 'react-native-reanimated';
+import Animated, {
+  type SharedValue,
+  useAnimatedStyle,
+  useSharedValue,
+  type WithSpringConfig,
+  withSpring,
+} from 'react-native-reanimated';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { PressableScale } from 'react-native-tabcn';
 import type { ReaderDockNowPlaying, ReaderDockTheme } from './reader-dock';
@@ -25,6 +32,7 @@ import {
   ROW_TITLE_RIGHT,
 } from './reader-dock-geometry';
 import { CloseGlyph, PauseGlyph, PlayGlyph } from './reader-dock-icons';
+import { CORNER, PRESSED_LAYER } from './reader-dock-motion';
 
 const HIT = 44;
 const CENTER_Y = 28;
@@ -34,6 +42,7 @@ export function NowPlayingRow({
   theme,
   content,
   shown,
+  motion,
   onToggle,
   onClose,
   fontFamily,
@@ -45,6 +54,7 @@ export function NowPlayingRow({
   content: SharedValue<number>;
   /** False once the row is closed or folding away: it is not read and takes no touches. */
   shown: boolean;
+  motion: { spatialFast: WithSpringConfig; effectsFast: WithSpringConfig };
   onToggle?: () => void;
   onClose?: () => void;
   fontFamily?: string;
@@ -84,30 +94,88 @@ export function NowPlayingRow({
       <ColorFade color={theme.bar} style={styles.mask}>
         {(color) => <Fader color={color} />}
       </ColorFade>
-      <PressableScale
-        scale={0.9}
-        accessibilityLabel={item.playing ? 'Pause' : 'Play'}
+      <IconButton
+        label={item.playing ? 'Pause' : 'Play'}
         onPress={onToggle}
         onPressIn={tick}
-        style={[styles.button, { left: CARD_WIDTH - ROW_PLAY_CENTER_FROM_END - HIT / 2 }]}
+        layer={theme.active}
+        motion={motion}
+        left={CARD_WIDTH - ROW_PLAY_CENTER_FROM_END - HIT / 2}
       >
         <ColorFade color={theme.active}>
           {(color) => (item.playing ? <PauseGlyph color={color} /> : <PlayGlyph color={color} />)}
         </ColorFade>
-      </PressableScale>
-      <PressableScale
-        scale={0.9}
-        accessibilityLabel="Close player"
+      </IconButton>
+      <IconButton
+        label="Close player"
         onPress={onClose}
         onPressIn={tick}
-        style={[styles.button, { left: CARD_WIDTH - ROW_CLOSE_CENTER_FROM_END - HIT / 2 }]}
+        layer={theme.active}
+        motion={motion}
+        left={CARD_WIDTH - ROW_CLOSE_CENTER_FROM_END - HIT / 2}
       >
         <ColorFade color={theme.active}>{(color) => <CloseGlyph color={color} />}</ColorFade>
-      </PressableScale>
+      </IconButton>
       <View pointerEvents="none" style={styles.divider} />
     </Animated.View>
   );
 }
+
+/**
+ * An M3 icon button: a 40 pt round state layer that fades in and squares its corners to
+ * `CornerSmall` while pressed. It doesn't shrink. The touch area is 44 pt.
+ */
+function IconButton({
+  label,
+  onPress,
+  onPressIn,
+  layer,
+  motion,
+  left,
+  children,
+}: {
+  label: string;
+  onPress?: () => void;
+  onPressIn?: () => void;
+  /** The state layer's colour (the glyph's). */
+  layer: string;
+  motion: { spatialFast: WithSpringConfig; effectsFast: WithSpringConfig };
+  left: number;
+  children: ReactNode;
+}) {
+  const shown = useSharedValue(0);
+  const corner = useSharedValue(LAYER / 2);
+  const press = (down: boolean) => {
+    shown.value = withSpring(down ? 1 : 0, motion.effectsFast);
+    corner.value = withSpring(down ? CORNER.small : LAYER / 2, motion.spatialFast);
+  };
+  const style = useAnimatedStyle(() => ({
+    opacity: shown.value * PRESSED_LAYER,
+    borderRadius: corner.value,
+  }));
+  return (
+    <PressableScale
+      scale={1}
+      accessibilityLabel={label}
+      onPress={onPress}
+      onPressIn={() => {
+        press(true);
+        onPressIn?.();
+      }}
+      onPressOut={() => press(false)}
+      style={[styles.button, { left }]}
+    >
+      <Animated.View
+        pointerEvents="none"
+        style={[styles.layer, { backgroundColor: layer }, style]}
+      />
+      {children}
+    </PressableScale>
+  );
+}
+
+/** The state layer's size: M3's icon button container. */
+const LAYER = 40;
 
 /** A gradient from clear to the bar's colour, laid over the title's last 25 pt. */
 function Fader({ color }: { color: string }) {
@@ -126,6 +194,7 @@ function Fader({ color }: { color: string }) {
 }
 
 const styles = StyleSheet.create({
+  layer: { position: 'absolute', width: LAYER, height: LAYER, borderCurve: 'continuous' },
   row: { position: 'absolute', top: 0, left: 0, width: CARD_WIDTH, height: ROW_HEIGHT + 1 },
   artwork: {
     position: 'absolute',

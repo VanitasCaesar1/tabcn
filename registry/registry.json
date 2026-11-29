@@ -1076,6 +1076,11 @@
           "target": "components/tabcn/reader-dock-row.tsx"
         },
         {
+          "path": "registry/designs/reader-dock/reader-dock-motion.tsx",
+          "type": "registry:file",
+          "target": "components/tabcn/reader-dock-motion.tsx"
+        },
+        {
           "path": "registry/designs/reader-dock/reader-dock-icons.tsx",
           "type": "registry:file",
           "target": "components/tabcn/reader-dock-icons.tsx"

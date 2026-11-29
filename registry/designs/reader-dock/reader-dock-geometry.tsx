@@ -35,10 +35,22 @@ export const ROW_PLAY_CENTER_FROM_END = 68;
 export const ROW_CLOSE_CENTER_FROM_END = 26;
 export const ROW_DIVIDER_INSET = 18;
 
-/** The icon box. */
-export const ICON = 18;
+/** The icon box: the glyphs fill about 15 pt of it, as measured. */
+export const ICON = 20;
 
 /** Centre (from the stage's left) of the tab at `index` among `count`, as in the resting bar. */
 export function tabCenter(index: number, count: number) {
   return CARD_WIDTH / 2 + (index - (count - 1) / 2) * TAB_PITCH;
+}
+
+/**
+ * The accent capsule's left edge for the tab at `index`: centred on it, but kept inside the
+ * resting bar (7.5 pt from its ends), since a side tab's centre is closer to the bar's end
+ * than half the capsule.
+ */
+export function pillLeftFor(index: number, count: number) {
+  const barLeft = (CARD_WIDTH - BAR_WIDTH) / 2;
+  const min = barLeft + PILL_INSET;
+  const max = barLeft + BAR_WIDTH - PILL_INSET - PILL_WIDTH;
+  return Math.min(Math.max(tabCenter(index, count) - PILL_WIDTH / 2, min), max);
 }

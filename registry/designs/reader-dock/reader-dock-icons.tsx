@@ -6,20 +6,25 @@
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import type { TabIconProps } from 'react-native-tabcn';
 
-const STROKE = 1.9;
+const STROKE = 1.7;
 const round = { strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
 
-/** A tray with an arrow leaving it: "open in". */
+/** A window with an arrow rising into it through a gap in its bottom edge: "open in". */
 export function ShareIcon({ color, size }: TabIconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Path
-        d="M8.5 10.5H6.5A1.5 1.5 0 0 0 5 12v6.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V12a1.5 1.5 0 0 0-1.5-1.5h-2"
+        d="M9 19.5H5.5a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H15M3.5 8.5h17"
         stroke={color}
         strokeWidth={STROKE}
         {...round}
       />
-      <Path d="M12 15V4M8.6 7.4 12 4l3.4 3.4" stroke={color} strokeWidth={STROKE} {...round} />
+      <Path
+        d="M12 21.5v-7.5M9.6 16.4 12 14l2.4 2.4"
+        stroke={color}
+        strokeWidth={STROKE}
+        {...round}
+      />
     </Svg>
   );
 }
@@ -39,28 +44,27 @@ export function BookIcon({ color, size }: TabIconProps) {
   );
 }
 
-/** A cog: a ring with eight short teeth. */
+/** A six-toothed cog outline with a solid dot in the middle. */
 export function GearIcon({ color, size }: TabIconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-      <Circle cx={12} cy={12} r={3.2} stroke={color} strokeWidth={STROKE} />
-      <Circle cx={12} cy={12} r={6.3} stroke={color} strokeWidth={STROKE} />
       <Path
-        d="M12 3.2v2.5M12 18.3v2.5M3.2 12h2.5M18.3 12h2.5M5.8 5.8l1.8 1.8M16.4 16.4l1.8 1.8M5.8 18.2l1.8-1.8M16.4 7.6l1.8-1.8"
+        d="M9.44 6.24L10.07 3.62L13.93 3.62L14.56 6.24L15.70 6.90L18.29 6.13L20.22 9.49L18.27 11.34L18.27 12.66L20.22 14.51L18.29 17.87L15.70 17.10L14.56 17.76L13.93 20.38L10.07 20.38L9.44 17.76L8.30 17.10L5.71 17.87L3.78 14.51L5.73 12.66L5.73 11.34L3.78 9.49L5.71 6.13L8.30 6.90Z"
         stroke={color}
         strokeWidth={STROKE}
         {...round}
       />
+      <Circle cx={12} cy={12} r={2.1} fill={color} />
     </Svg>
   );
 }
 
-/** Two rounded bars, 11 pt wide at the default size. */
+/** Two outlined rounded bars, 11 pt wide at the default size. */
 export function PauseGlyph({ color, size = 15 }: { color: string; size?: number }) {
   return (
-    <Svg width={(size * 11) / 15} height={size} viewBox="0 0 11 15">
-      <Rect x={0} y={0} width={4} height={15} rx={1.4} fill={color} />
-      <Rect x={7} y={0} width={4} height={15} rx={1.4} fill={color} />
+    <Svg width={(size * 11) / 15} height={size} viewBox="0 0 11 15" fill="none">
+      <Rect x={0.75} y={0.75} width={3.5} height={13.5} rx={1.3} stroke={color} strokeWidth={1.5} />
+      <Rect x={6.75} y={0.75} width={3.5} height={13.5} rx={1.3} stroke={color} strokeWidth={1.5} />
     </Svg>
   );
 }
@@ -84,7 +88,7 @@ export function PlayGlyph({ color, size = 15 }: { color: string; size?: number }
 export function CloseGlyph({ color, size = 12 }: { color: string; size?: number }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 12 12" fill="none">
-      <Path d="M1 1l10 10M11 1 1 11" stroke={color} strokeWidth={1.5} {...round} />
+      <Path d="M1 1l10 10M11 1 1 11" stroke={color} strokeWidth={1.3} {...round} />
     </Svg>
   );
 }

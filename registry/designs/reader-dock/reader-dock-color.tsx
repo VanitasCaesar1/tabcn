@@ -13,6 +13,8 @@ import Animated, {
   useAnimatedStyle,
   useDerivedValue,
   useSharedValue,
+  type WithSpringConfig,
+  withSpring,
   withTiming,
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
@@ -27,8 +29,11 @@ const timing = {
   reduceMotion: ReduceMotion.System,
 };
 
-/** The bar's and the pill's colours, moving to the theme's over 130 ms whenever it changes. */
-export function useThemeColors(theme: ReaderDockTheme) {
+/**
+ * The bar's and the pill's colours, moving to the theme's whenever it changes on `spring` (M3's
+ * default effects spring: critically damped, about 0.15 s).
+ */
+export function useThemeColors(theme: ReaderDockTheme, spring: WithSpringConfig) {
   const from = useSharedValue(theme);
   const to = useSharedValue(theme);
   const progress = useSharedValue(1);
@@ -40,8 +45,8 @@ export function useThemeColors(theme: ReaderDockTheme) {
     from.value = before;
     to.value = theme;
     progress.value = 0;
-    progress.value = withTiming(1, timing);
-  }, [theme, from, to, progress]);
+    progress.value = withSpring(1, spring);
+  }, [theme, from, to, progress, spring]);
   const bar = useDerivedValue(() =>
     interpolateColor(progress.value, [0, 1], [from.value.bar, to.value.bar]),
   );

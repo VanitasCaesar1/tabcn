@@ -25,6 +25,7 @@ export function CompactControls({
   color,
   left,
   collapse,
+  pressed,
   compact,
   onToggle,
   haptics,
@@ -37,6 +38,8 @@ export function CompactControls({
   /** The capsule's left edge, from the stage's left, as it moves. */
   left: SharedValue<number>;
   collapse: SharedValue<number>;
+  /** Set to 1 while the button is held: the accent capsule under it squares its corners. */
+  pressed: SharedValue<number>;
   compact: boolean;
   onToggle?: () => void;
   haptics: boolean;
@@ -69,10 +72,16 @@ export function CompactControls({
       <Animated.View pointerEvents={compact ? 'box-none' : 'none'} style={[styles.pill, place]}>
         <PressableScale
           {...hidden}
-          scale={0.94}
+          scale={1}
           accessibilityLabel={playing ? 'Pause' : 'Play'}
           onPress={onToggle}
-          onPressIn={haptics ? () => Haptics.selectionAsync() : undefined}
+          onPressIn={() => {
+            pressed.value = 1;
+            if (haptics) Haptics.selectionAsync();
+          }}
+          onPressOut={() => {
+            pressed.value = 0;
+          }}
           style={styles.fill}
         >
           <Animated.View style={glyph}>
