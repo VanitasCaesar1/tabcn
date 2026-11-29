@@ -1,14 +1,16 @@
 import type { Metadata, Viewport } from 'next';
-import { Geist, Geist_Mono } from 'next/font/google';
+import { Geist, Geist_Mono, Space_Grotesk } from 'next/font/google';
 import Script from 'next/script';
-import { Sidebar } from '@/components/sidebar';
 import { SiteFooter } from '@/components/site-footer';
+import { SiteHeader } from '@/components/site-header';
 import { themeScript } from '@/components/theme-toggle';
 import { absoluteUrl, site } from '@/lib/site';
 import './globals.css';
 
 const geistSans = Geist({ variable: '--font-geist-sans', subsets: ['latin'] });
 const geistMono = Geist_Mono({ variable: '--font-geist-mono', subsets: ['latin'] });
+// The display face for headlines (globals.css, .display).
+const spaceGrotesk = Space_Grotesk({ variable: '--font-display', subsets: ['latin'] });
 
 const shareAlt = 'tabcn: nine of its animated tab bars for React Native and Expo';
 
@@ -47,8 +49,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
-    { media: '(prefers-color-scheme: dark)', color: '#0a0a0a' },
+    { media: '(prefers-color-scheme: light)', color: '#f5f5f2' },
+    { media: '(prefers-color-scheme: dark)', color: '#0b0b0a' },
   ],
 };
 
@@ -56,9 +58,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en"
-      // Dark first; the theme script switches to a saved "light" before first paint.
-      data-theme="dark"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      // Follows the system until someone picks a theme; the theme script applies a saved choice
+      // before first paint.
+      className={`${geistSans.variable} ${geistMono.variable} ${spaceGrotesk.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <head>
@@ -73,14 +75,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         >
           Skip to content
         </a>
-        {/* Sidebar and page side by side on wide screens; the page column carries its own
-            header, content and footer. (Shell from ui lab, MIT.) */}
-        <div className="flex min-h-dvh">
-          <Sidebar />
-          <div className="flex min-w-0 flex-1 flex-col">
-            {children}
-            <SiteFooter />
-          </div>
+        {/* One header across the top, as on ui.shadcn.com; the docs and design pages add their
+            sidebar under it ((docs)/layout.tsx), the home page runs full width. */}
+        <div className="flex min-h-dvh flex-col">
+          <SiteHeader />
+          <div className="flex min-w-0 flex-1 flex-col">{children}</div>
+          <SiteFooter />
         </div>
       </body>
     </html>

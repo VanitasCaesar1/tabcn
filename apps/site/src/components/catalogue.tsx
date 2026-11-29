@@ -251,16 +251,13 @@ export function Catalogue({
         } as React.CSSProperties
       }
     >
-      <div className="mb-5 flex items-end justify-between gap-4">
-        <h2 className="flex items-baseline gap-2.5">
-          <span id={titleId} className="font-semibold text-[28px] tracking-[-0.02em]">
-            Designs
-          </span>
-          <span className="text-[15px] text-muted tabular-nums">
-            {filtered ? `${liveCount} of ${entries.length}` : entries.length}
-          </span>
-        </h2>
-      </div>
+      {/* The page's own headline names the gallery; this keeps the live count. */}
+      <h2 id={titleId} className="sr-only">
+        Designs
+      </h2>
+      <p aria-hidden className="mb-4 text-[14px] text-muted tabular-nums">
+        {filtered ? `${liveCount} of ${plural(entries.length)}` : plural(entries.length)}
+      </p>
 
       {/* Narrow columns: the field and the view switch sit above the chips and scroll away. */}
       <div className="mb-2 flex items-center gap-2 @min-[880px]/cat:hidden">

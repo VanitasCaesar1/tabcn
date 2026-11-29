@@ -6,7 +6,7 @@ import { CopyButton } from './copy-button';
 const TOKEN =
   /(\/\/[^\n]*)|('(?:[^'\\\n]|\\.)*')|\b(import|from|export|default|function|return|const|type)\b|(<\/?)([A-Z][\w.]*)/g;
 
-function highlight(code: string) {
+export function highlight(code: string) {
   const out: React.ReactNode[] = [];
   let last = 0;
   let key = 0;

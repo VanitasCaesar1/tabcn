@@ -52,7 +52,7 @@ export function openSearch() {
 }
 
 const kbdClass =
-  'flex h-5 min-w-5 shrink-0 items-center justify-center rounded-[5px] px-1 font-mono text-[11px] text-muted shadow-[inset_0_0_0_1px_var(--border)]';
+  'flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-background px-1.5 font-mono text-[11px] text-muted shadow-[inset_0_0_0_1px_var(--border)]';
 
 /**
  * The header's search: a field-shaped button that opens the ⌘K dialog (an icon below 768 px).
@@ -119,12 +119,12 @@ export function HeaderSearch({
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
         aria-keyshortcuts="Meta+K Control+K"
-        className="flex h-9 shrink-0 items-center gap-2 rounded-[10px] bg-card text-[13px] text-muted shadow-[inset_0_0_0_1px_var(--card-border)] outline-hidden transition-[color,background-color] duration-150 ease-out hover:text-foreground focus-visible:outline-2 focus-visible:outline-foreground focus-visible:outline-solid focus-visible:outline-offset-2 active:bg-foreground/10 active:duration-100 max-md:w-9 max-md:justify-center max-md:hover:bg-cell md:w-48 md:pr-2 md:pl-3 lg:w-[232px] motion-reduce:transition-none"
+        className="flex h-9 shrink-0 items-center gap-2 rounded-full bg-surface/70 text-[13px] text-muted shadow-[inset_0_0_0_1px_var(--border)] outline-hidden transition-[color,background-color] duration-150 ease-out hover:text-foreground focus-visible:outline-2 focus-visible:outline-foreground focus-visible:outline-solid focus-visible:outline-offset-2 active:bg-foreground/10 active:duration-100 max-md:w-9 max-md:justify-center max-md:hover:bg-cell md:w-40 md:pr-1.5 md:pl-3 xl:w-[236px] motion-reduce:transition-none"
       >
         <SearchIcon />
         <span className="sr-only md:hidden">Search designs</span>
-        <span className="hidden flex-1 text-left md:inline lg:hidden">Search</span>
-        <span className="hidden flex-1 text-left lg:inline">Search {items.length} designs</span>
+        <span className="hidden flex-1 text-left md:inline xl:hidden">Search</span>
+        <span className="hidden flex-1 text-left xl:inline">Search {items.length} designs</span>
         <kbd aria-hidden className={cn(kbdClass, 'max-md:hidden', !shortcut && 'invisible')}>
           {shortcut ?? '⌘K'}
         </kbd>

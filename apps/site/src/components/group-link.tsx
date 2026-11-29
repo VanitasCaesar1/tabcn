@@ -5,9 +5,10 @@ import { usePathname } from 'next/navigation';
 import { groupPath, stylePath } from '@/lib/site';
 import { setParam } from './catalogue-url';
 
-// A link to the gallery filtered to one style (`s`) or one layout group (`c`): the footer and the
-// breadcrumb. Already on the home page, a navigation wouldn't reach the gallery (its filters live
-// in the URL it reads itself), so the link sets the filter there and scrolls to it instead.
+// A link to the designs index filtered to one style (`s`) or one layout group (`c`): the footer,
+// the home page and the breadcrumb. Already on the index, a navigation wouldn't reach the gallery
+// (its filters live in the URL it reads itself), so the link sets the filter there and scrolls to
+// it instead.
 export function GroupLink({
   param = 'c',
   group,
@@ -19,7 +20,7 @@ export function GroupLink({
   className?: string;
   children: React.ReactNode;
 }) {
-  const home = usePathname() === '/';
+  const home = (usePathname() ?? '').replace(/\/$/, '') === '/designs';
   return (
     <Link
       href={param === 's' ? stylePath(group) : groupPath(group)}

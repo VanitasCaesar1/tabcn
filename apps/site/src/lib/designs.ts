@@ -8,6 +8,7 @@ import { DEMO_CONTROLS, type DemoControls } from '../../../example/src/demo-cont
 import { DESIGN_TAGS, type DesignStyle, STYLES } from '../../../example/src/design-tags';
 import registry from '../../../../registry/registry.json';
 import type { DesignProps } from '../../../../scripts/design-props';
+import added from './added.json';
 import { asset } from './base-path';
 import { GROUP_NOTES, GROUP_OF, SITE_GROUPS, type SiteGroupId, siteGroupOf } from './groups';
 import { absoluteUrl } from './site';
@@ -16,6 +17,15 @@ import { PANEL_BARS, PANEL_USAGE, type UsageDesign, usageFor } from './usage';
 export { legacyGroup } from './groups';
 
 const root = join(process.cwd(), '../..');
+
+const addedDays = added.designs as Record<string, string>;
+function addedDay(id: string) {
+  return addedDays[id] ?? null;
+}
+/** The design added most recently; a tie goes to the one later in the catalog. */
+const newestId = catalog
+  .map((entry, order) => ({ id: entry.id, added: addedDay(entry.id), order }))
+  .sort((a, b) => (b.added ?? '').localeCompare(a.added ?? '') || b.order - a.order)[0]?.id;
 const publicDir = join(process.cwd(), 'public');
 // The example app's web build, for live previews; see scripts/build-preview.ts.
 const hasPreview = existsSync(join(publicDir, 'preview', 'index.html'));
@@ -90,8 +100,10 @@ export interface Design {
   thumb: string | null;
   /** For a panel without its own crop yet: a still to show in its place. */
   fallbackPoster: string | null;
-  /** The newest design, as the hero's "New" link picks it. */
+  /** The newest design (by the day it was added; scripts/added-dates.ts). */
   isNew: boolean;
+  /** The day it was added, YYYY-MM-DD, or null if the build couldn't tell. */
+  added: string | null;
   /** A panel's bar in the example app (its title), or null. */
   pairedBar: string | null;
   /** How many tabs the example app's demo shows, or null if it can't be read. */
@@ -255,7 +267,8 @@ function load(): Design[] {
       loopPoster: hasLoop ? loopPoster : null,
       thumb: bar(`${entry.id}-thumb.jpg`) ?? (hasLoop ? loopPoster : fallbackPoster),
       fallbackPoster,
-      isNew: index === catalog.length - 1,
+      isNew: entry.id === newestId,
+      added: addedDay(entry.id),
       pairedBar: pairedId ? (catalog.find((c) => c.id === pairedId)?.title ?? null) : null,
       tabs: tabCount(entry.id),
       props,
@@ -264,6 +277,7 @@ function load(): Design[] {
 }
 
 export const designs = load();
+
 
 const layoutOrder = Object.keys(LAYOUT_LABELS) as Layout[];
 

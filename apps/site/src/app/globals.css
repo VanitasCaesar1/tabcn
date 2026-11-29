@@ -15,29 +15,30 @@
   }
 }
 
-/* One palette for the whole site: near-black (or near-white) page, neutral greys, one accent.
-   Per-design colours appear only inside a design's own recording or loop. */
+/* One palette for the whole site: a warm paper page (or warm near-black), stone greys and ink
+   for the primary buttons. Strong colour comes only from photographs and from a design's own
+   recording or loop. */
 :root {
   color-scheme: light dark;
-  --background: light-dark(#fafafa, #09090b);
-  --foreground: light-dark(#18181b, #ededef);
+  --background: light-dark(#f5f5f2, #0b0b0a);
+  --foreground: light-dark(#141413, #ecebe6);
   /* Controls, code blocks, quiet fills. */
-  --surface: light-dark(#f1f1f3, #151518);
-  --border: light-dark(#e4e4e7, #232327);
-  --muted: light-dark(#66666e, #8e8e96);
-  /* Cards: one background and one hairline for every card on the site, and the darker (or
-     lighter) stage a design sits on inside a card. */
-  --card: light-dark(#ffffff, #111114);
-  --card-border: light-dark(oklch(0 0 0 / 0.08), oklch(1 0 0 / 0.075));
-  --card-border-hover: light-dark(oklch(0 0 0 / 0.16), oklch(1 0 0 / 0.16));
-  --card-stage: light-dark(#f4f4f5, #0c0c0e);
+  --surface: light-dark(#ebebe6, #171715);
+  --border: light-dark(#dfded8, #262522);
+  --muted: light-dark(#66655f, #93928b);
+  /* Cards: one background and one hairline for every card on the site, and the stage a design
+     sits on inside a card. */
+  --card: light-dark(#ffffff, #131312);
+  --card-border: light-dark(oklch(0.2 0.01 90 / 0.1), oklch(1 0 0 / 0.08));
+  --card-border-hover: light-dark(oklch(0.2 0.01 90 / 0.22), oklch(1 0 0 / 0.18));
+  --card-stage: light-dark(#f0efea, #0e0e0d);
   /* A control cell inside a card (the Customize panel, the toolbar). */
-  --cell: light-dark(#f4f4f5, #18181b);
-  --cell-hover: light-dark(#ececee, #1f1f23);
-  --switch-off: light-dark(#d4d4d8, #3a3a40);
-  /* The one accent: selected states and the switch. */
-  --accent: light-dark(#4f46e5, #8b8aff);
-  --accent-foreground: light-dark(#ffffff, #0b0b14);
+  --cell: light-dark(#f0efea, #1b1b19);
+  --cell-hover: light-dark(#e8e7e1, #22221f);
+  --switch-off: light-dark(#d6d5ce, #3b3a36);
+  /* Selected states and the switch. */
+  --accent: light-dark(#2340c8, #93a6ff);
+  --accent-foreground: light-dark(#ffffff, #0b0f24);
   --marker: light-dark(#d93d31, #ff6b5f);
   --focus-ring: light-dark(oklch(0.2 0 0 / 0.38), oklch(0.95 0 0 / 0.45));
   --shadow-raised:
@@ -366,19 +367,6 @@ body {
   transition-duration: 150ms;
 }
 
-/* The header's scroll-spy marker glides on tabcnSpring between links; it fades in and out. A
-   marker that is off jumps to its next place, so it never glides in from a stale spot. */
-.spy-marker {
-  transition: opacity var(--timing-ms, 200ms) var(--tabcn-timing);
-}
-
-.spy-marker[data-on] {
-  transition:
-    left var(--spring-ms, 400ms) var(--tabcn-spring),
-    width var(--spring-ms, 400ms) var(--tabcn-spring),
-    opacity var(--timing-ms, 200ms) var(--tabcn-timing);
-}
-
 /* A sidebar section opening or closing: its height eases between none and all of its list. */
 .side-fold {
   display: grid;
@@ -460,16 +448,6 @@ body {
   transition: opacity var(--timing-ms, 200ms) var(--tabcn-timing);
 }
 
-/* The hero's phone: one recording crossfades into the next. */
-.hero-screen {
-  opacity: 0;
-  transition: opacity 400ms var(--tabcn-timing);
-}
-
-.hero-screen[data-on] {
-  opacity: 1;
-}
-
 /* The switch in the Customize panel: the knob slides on tabcnSpring, the track crossfades. */
 .switch-track {
   transition: background-color var(--timing-ms, 200ms) var(--tabcn-timing);
@@ -486,12 +464,9 @@ body {
   .loop-video,
   .loop-video[data-shown],
   .loop-poster,
-  .hero-screen,
   .dock-capsule,
   .side-fold,
   .seg,
-  .spy-marker,
-  .spy-marker[data-on],
   .sticky-filter,
   .cat-results,
   .cat-results[data-cut],
@@ -520,5 +495,115 @@ body {
 @media (prefers-reduced-motion: reduce) {
   :focus-visible {
     animation: none;
+  }
+}
+
+/* The editorial pieces live in the components layer, so utilities on the same element (a margin,
+   max-sm:hidden) still win. */
+@layer components {
+  /* Headlines: Space Grotesk, medium and tight. */
+  .display {
+    font-family: var(--font-display), var(--font-geist-sans), sans-serif;
+    font-weight: 500;
+    letter-spacing: -0.035em;
+    line-height: 1;
+    text-wrap: balance;
+  }
+
+  /* Small print: mono, upper case, a little tracking. Captions, counts and section numbers. */
+  .mono-cap {
+    font-family: var(--font-geist-mono), ui-monospace, monospace;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  /* Pill buttons: ink filled or outlined; on a photograph, white filled or a white outline. */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 44px;
+    padding: 0 18px;
+    border-radius: 9999px;
+    font-weight: 500;
+    font-size: 15px;
+    white-space: nowrap;
+    touch-action: manipulation;
+    outline: none;
+    transition:
+      background-color 150ms ease-out,
+      color 150ms ease-out,
+      scale 150ms var(--tabcn-spring);
+  }
+  .btn:active {
+    scale: 0.97;
+    transition-duration: 80ms;
+  }
+  .btn:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+  .btn[data-variant="ink"] {
+    background: var(--foreground);
+    color: var(--background);
+  }
+  .btn[data-variant="ink"]:hover {
+    background: color-mix(in oklab, var(--foreground) 88%, var(--background));
+  }
+  .btn[data-variant="line"] {
+    color: var(--foreground);
+    box-shadow: inset 0 0 0 1.5px var(--foreground);
+  }
+  .btn[data-variant="line"]:hover {
+    background: color-mix(in oklab, var(--foreground) 7%, transparent);
+  }
+  .btn[data-variant="paper"] {
+    background: #fbfaf7;
+    color: #141413;
+  }
+  .btn[data-variant="paper"]:hover {
+    background: #ffffff;
+  }
+  .btn[data-variant="paper-line"] {
+    color: #fff;
+    background: oklch(1 0 0 / 0.06);
+    box-shadow: inset 0 0 0 1.5px oklch(1 0 0 / 0.7);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+  .btn[data-variant="paper-line"]:hover {
+    background: oklch(1 0 0 / 0.1);
+  }
+  .btn[data-size="sm"] {
+    height: 34px;
+    padding: 0 12px;
+    font-size: 13px;
+    gap: 6px;
+  }
+  .btn .btn-arrow {
+    transition: translate 150ms ease-out;
+  }
+  .btn:hover .btn-arrow {
+    translate: 2px 0;
+  }
+
+  /* A specimen row's rule: a hairline in ink across the sheet. */
+  .rule {
+    border-top: 1px solid color-mix(in oklab, var(--foreground) 30%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  .btn .btn-arrow {
+    transition: none;
+  }
+  .btn:active {
+    scale: none;
+  }
+  .btn:hover .btn-arrow {
+    translate: none;
   }
 }

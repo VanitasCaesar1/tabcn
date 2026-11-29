@@ -34,7 +34,7 @@ function Out({ href, children }: { href: string; children: React.ReactNode }) {
 // project's links. (Layout from ui lab, MIT.)
 export function SiteFooter() {
   return (
-    <footer className="mx-auto w-full max-w-6xl px-4 pt-16 sm:px-6">
+    <footer className="mx-auto w-full max-w-[1440px] px-4 pt-24 sm:px-6">
       <div className="grid grid-cols-2 gap-x-6 gap-y-10 border-border border-t py-12 sm:grid-cols-[minmax(0,1.4fr)_repeat(3,auto)] sm:gap-x-16">
         <div className="col-span-2 sm:col-span-1">
           <Link
@@ -45,7 +45,7 @@ export function SiteFooter() {
             <span className="font-semibold text-[15px] tracking-tight">tabcn</span>
           </Link>
           <p className="mt-3 max-w-xs text-pretty text-muted text-sm">
-            Animated tab bars for React Native. Copy one in, then make it yours.
+            Tab bars and panels for React Native and Expo.
           </p>
           <div className="mt-4 flex gap-2">
             <a
@@ -123,6 +123,11 @@ export function SiteFooter() {
             <li>
               <Link href="/docs/" className={linkClass}>
                 Docs
+              </Link>
+            </li>
+            <li>
+              <Link href="/designs/" className={linkClass}>
+                All designs
               </Link>
             </li>
             <li>
