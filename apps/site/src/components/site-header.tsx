@@ -2,129 +2,93 @@ import Link from 'next/link';
 import { designs, summary } from '@/lib/designs';
 import repo from '@/lib/repo.json';
 import { site } from '@/lib/site';
+import { Arrow } from './arrow';
 import { GitHubIcon } from './github-icon';
 import { GitHubLink } from './github-stars';
-import { GroupLink } from './group-link';
 import { HeaderSearch } from './header-search';
 import { Logomark } from './logomark';
+import { MainNav } from './main-nav';
 import { MobileNav } from './mobile-nav';
 import { Brand, sidebarGroups } from './sidebar';
 import { SidebarGroups } from './sidebar-groups';
-import { SpyNav } from './spy-marker';
 import { ThemeToggle } from './theme-toggle';
 import { XIcon } from './x-icon';
 
-/** The design a page is about, for the breadcrumb. */
-export interface HeaderCrumb {
-  title: string;
-  /** The section the design is listed under: its style, or the panels. */
-  section: { param: 's' | 'c'; id: string; label: string };
-}
-
-const crumbLink =
-  'shrink-0 rounded-sm text-muted outline-hidden transition-[color] duration-150 ease-out hover:text-foreground focus-visible:outline-2 focus-visible:outline-foreground focus-visible:outline-solid focus-visible:outline-offset-2 motion-reduce:transition-none';
-
 const roundLink =
-  'grid size-9 shrink-0 place-items-center rounded-[10px] text-muted outline-hidden transition-[color,background-color] duration-150 ease-out hover:bg-surface hover:text-foreground focus-visible:outline-2 focus-visible:outline-foreground focus-visible:outline-solid focus-visible:outline-offset-2 active:bg-foreground/10 active:duration-100 motion-reduce:transition-none';
+  'grid size-9 shrink-0 place-items-center rounded-full text-muted outline-hidden transition-[color,background-color] duration-150 ease-out hover:bg-surface hover:text-foreground focus-visible:outline-2 focus-visible:outline-foreground focus-visible:outline-solid focus-visible:outline-offset-2 active:bg-foreground/10 active:duration-100 motion-reduce:transition-none';
 
-function Slash() {
-  return (
-    <span aria-hidden className="shrink-0 text-border">
-      /
-    </span>
-  );
-}
-
-// Sticks to the top of the page column, the page faintly showing through a blur, with a hairline
-// under it level with the sidebar's brand row, so the two read as one frame. Wide screens: the
-// home page's section links with a scroll-spy marker, or a design's breadcrumb. Phones: the menu,
-// the name and the design. On the right: search, GitHub and the theme. (From ui lab,
-// https://lab.xevrion.dev, MIT.)
-export function SiteHeader({ crumb }: { crumb?: HeaderCrumb }) {
+// One header across every page, as on ui.shadcn.com: the mark and name, the site's sections, then
+// search, GitHub, the theme and an ink "Get started" button. It sticks to the top with the page
+// faintly showing through a blur. Phones: the menu (docs and every design), the name, search and
+// the theme.
+export function SiteHeader() {
   const items = designs.map(summary);
   return (
-    <header className="site-header sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between gap-3 border-border border-b px-4 sm:px-6">
-      {/* Phones and tablets: the menu, then the name (and the design). */}
-      <div className="flex min-w-0 items-center gap-2 text-sm lg:hidden">
-        <MobileNav
-          brand={<Brand />}
-          footer={
-            <>
-              <a
-                href={site.repo}
-                target="_blank"
-                rel="noreferrer"
-                aria-label="tabcn on GitHub"
-                className={roundLink}
-              >
-                <GitHubIcon />
-              </a>
-              <a
-                href={`https://x.com/${site.x}`}
-                target="_blank"
-                rel="noreferrer"
-                aria-label={`@${site.x} on X`}
-                className={roundLink}
-              >
-                <XIcon />
-              </a>
-              <span className="ml-auto" />
-              <ThemeToggle />
-            </>
-          }
-        >
-          <div className="shrink-0 px-3 pt-4">
-            <HeaderSearch items={items} variant="row" />
-          </div>
-          <nav aria-label="Docs and designs" className="flex min-h-0 flex-1 flex-col">
-            <SidebarGroups groups={sidebarGroups} />
-          </nav>
-        </MobileNav>
-        <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-2">
-          <Link
-            href="/"
-            aria-current={crumb ? undefined : 'page'}
-            className="flex shrink-0 items-center gap-2 rounded-sm outline-hidden focus-visible:outline-2 focus-visible:outline-foreground focus-visible:outline-solid focus-visible:outline-offset-2"
+    <header className="site-header sticky top-0 z-30 border-border/70 border-b">
+      <div className="mx-auto flex h-14 w-full max-w-[1440px] items-center gap-3 px-4 sm:px-6">
+        <div className="flex min-w-0 items-center gap-1 lg:hidden">
+          <MobileNav
+            brand={<Brand />}
+            footer={
+              <>
+                <a
+                  href={site.repo}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="tabcn on GitHub"
+                  className={roundLink}
+                >
+                  <GitHubIcon />
+                </a>
+                <a
+                  href={`https://x.com/${site.x}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={`@${site.x} on X`}
+                  className={roundLink}
+                >
+                  <XIcon />
+                </a>
+                <span className="ml-auto" />
+                <ThemeToggle />
+              </>
+            }
           >
-            <Logomark />
-            <span className="font-semibold text-[15px] tracking-tight">tabcn</span>
+            <div className="shrink-0 px-3 pt-4">
+              <HeaderSearch items={items} variant="row" />
+            </div>
+            <nav aria-label="Docs and designs" className="flex min-h-0 flex-1 flex-col">
+              <SidebarGroups groups={sidebarGroups} />
+            </nav>
+          </MobileNav>
+        </div>
+
+        <Link
+          href="/"
+          className="flex shrink-0 items-center gap-2 rounded-full pr-1 outline-hidden focus-visible:outline-2 focus-visible:outline-foreground focus-visible:outline-solid focus-visible:outline-offset-2"
+        >
+          <Logomark />
+          <span className="font-semibold text-[16px] tracking-tight">tabcn</span>
+        </Link>
+
+        <div className="ml-6 hidden lg:flex">
+          <MainNav />
+        </div>
+
+        <div className="ml-auto flex shrink-0 items-center gap-1.5">
+          <HeaderSearch items={items} />
+          <GitHubLink repo={repo.repo} saved={repo.stars} href={site.repo} />
+          <ThemeToggle />
+          <Link
+            href="/docs/"
+            className="btn ml-1.5 max-sm:hidden"
+            data-variant="ink"
+            data-size="sm"
+          >
+            Get started
+            <Arrow direction="right" className="btn-arrow size-3" />
           </Link>
-          {crumb && (
-            <>
-              <Slash />
-              <span aria-current="page" className="truncate font-medium">
-                {crumb.title}
-              </span>
-            </>
-          )}
-        </nav>
-      </div>
-
-      {/* Wide screens: the sidebar carries the name, so this is the page's own navigation. */}
-      <div className="hidden min-w-0 self-stretch lg:flex">
-        {crumb ? (
-          <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-2 text-sm">
-            <Link href="/#designs" className={crumbLink}>
-              Designs
-            </Link>
-            <Slash />
-            <GroupLink param={crumb.section.param} group={crumb.section.id} className={crumbLink}>
-              {crumb.section.label}
-            </GroupLink>
-            <Slash />
-            <span aria-current="page" className="truncate font-medium">
-              {crumb.title}
-            </span>
-          </nav>
-        ) : (
-          <SpyNav />
-        )}
-      </div>
-
-      <div className="flex shrink-0 items-center gap-2">
-        <HeaderSearch items={items} />
-        <GitHubLink repo={repo.repo} saved={repo.stars} href={site.repo} />
-        <ThemeToggle />
+        </div>
       </div>
     </header>
   );

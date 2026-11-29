@@ -6,7 +6,7 @@
 
 Animated tab bars for React Native and Expo, in the style of shadcn/ui: install a small foundation package, then copy the design you want into your app and make it yours.
 
-**[Browse all 54 designs →](https://vanitascaesar1.github.io/tabcn/)** Each one opens in Expo Go from a QR code and plays on a phone in the page.
+**[Browse all 54 designs →](https://vanitascaesar1.github.io/tabcn/designs/)** Each one plays live on a phone in its page, opens in Expo Go from a QR code, and copies in with one command.
 
 > **Status: 0.x.** All 54 designs (45 tab bars and 9 panels) and the foundation are built. The foundation is on npm as [`react-native-tabcn`](https://www.npmjs.com/package/react-native-tabcn) (npm turned down the bare name `tabcn` as too close to `table`). Before 1.0, a minor release may change its API; the changelog says so when it does.
 
@@ -57,6 +57,7 @@ Icons, labels, badges and the number of tabs come from the screens' options, as 
 
 The docs are on the site:
 
+- [All designs](https://vanitascaesar1.github.io/tabcn/designs/): every tab bar and panel, filtered by style (Glass, Minimal, Dark, Playful, Material) and layout
 - [Introduction](https://vanitascaesar1.github.io/tabcn/docs/): how it works, requirements, install, React Navigation
 - [Using with PanelUI](https://vanitascaesar1.github.io/tabcn/docs/panelui/): designs that follow a PanelUI theme
 - Guides: [Panels](https://vanitascaesar1.github.io/tabcn/docs/panels/) · [Sheets](https://vanitascaesar1.github.io/tabcn/docs/sheets/) · [Minimize on scroll](https://vanitascaesar1.github.io/tabcn/docs/minimize-on-scroll/) · [Companions](https://vanitascaesar1.github.io/tabcn/docs/companions/) · [Toasts](https://vanitascaesar1.github.io/tabcn/docs/toasts/) · [Sub-tabs](https://vanitascaesar1.github.io/tabcn/docs/sub-tabs/) · [Sheet navigation](https://vanitascaesar1.github.io/tabcn/docs/sheet-navigation/) · [Scrubbing](https://vanitascaesar1.github.io/tabcn/docs/scrubbing/) · [Live tabs](https://vanitascaesar1.github.io/tabcn/docs/live-tabs/)
@@ -69,7 +70,7 @@ The docs are on the site:
 
 ## The 54 designs
 
-Every design animates: tap to see the active tab move. Click one to open its page, with the install command and a QR code for Expo Go.
+Every design animates: tap to see the active tab move. Click one to open its page, with a live preview, the install command and a QR code for Expo Go. The site's [designs page](https://vanitascaesar1.github.io/tabcn/designs/) filters them by style and layout.
 
 ### Tab bars
 
@@ -118,6 +119,7 @@ apps/example/      Expo SDK 58 app (Expo Router) that shows every design
 apps/seek/         Seek, a film finder built with PanelUI around Ask Dock
 apps/site/         the website (Next.js, static export to GitHub Pages)
 packages/tabcn/    the foundation npm package
+packages/menu/     react-native-tabcn-menu, the Menu component
 registry/          the copyable designs, one folder each
 docs/designs/      design docs, written before the code they describe
 references/        local-only reference images (git-ignored; see its README)
@@ -126,7 +128,7 @@ tools/trace/       scripts that traced the designs' icons from the references
 
 ## Try it on your phone
 
-Install [Expo Go](https://expo.dev/go), then scan the QR code on any design's page on the site. It opens the example app, published with EAS Update, straight on that design. The app's gallery lists all 47, and its React Navigation screen runs each design under `@react-navigation/bottom-tabs`.
+Install [Expo Go](https://expo.dev/go), then scan the QR code on any design's page on the site. It opens the example app, published with EAS Update, straight on that design. The app's gallery lists all 54, and its React Navigation screen runs each design under `@react-navigation/bottom-tabs`.
 
 ## Development
 
@@ -140,6 +142,8 @@ bun run check      # lint + typecheck + registry check + tests + build, the same
 ```
 
 The example app imports `react-native-tabcn` from `packages/tabcn/src` directly (through the `tabcn-source` export condition), so edits to the package show up on reload with no build step.
+
+The website runs with `bun run --cwd apps/site dev` (http://localhost:3000/tabcn/). Before starting it saves the repo's star count, the npm version and the day each design was added (`apps/site/src/lib/added.json`, which picks what the home page lists as new), then builds the shadcn registry and the props tables. Run it once after adding a design so its date is saved: the GitHub Pages build checks out a single commit and can't read history.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow and release process.
 

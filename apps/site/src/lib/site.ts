@@ -21,14 +21,14 @@ export function designPath(id: string) {
   return `/designs/${id}/`;
 }
 
-/** The gallery on the home page, showing one layout group. */
+/** The designs index, showing one layout group. */
 export function groupPath(id: string) {
-  return `/?c=${id}#designs`;
+  return `/designs/?c=${id}`;
 }
 
-/** The gallery on the home page, showing one style. */
+/** The designs index, showing one style. */
 export function stylePath(id: string) {
-  return `/?s=${id}#designs`;
+  return `/designs/?s=${id}`;
 }
 
 /** Below this many stars the header's GitHub button shows no count. */

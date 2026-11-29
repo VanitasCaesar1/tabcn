@@ -29,30 +29,15 @@ export function Brand() {
   );
 }
 
-const footLink =
-  'inline-flex items-center gap-0.5 rounded-sm outline-hidden transition-[color] duration-150 ease-out hover:text-foreground focus-visible:outline-2 focus-visible:outline-foreground focus-visible:outline-solid focus-visible:outline-offset-2 motion-reduce:transition-none';
-
-// A real column on wide screens: full height, one hairline between it and the page. The brand on
-// top lines up with the header; under it, the docs, then the designs by style and the panels,
-// each section opening to its designs; links to the quick start and the PanelUI guide at the foot. (Layout from ui lab,
-// https://lab.xevrion.dev, MIT.)
+// The docs and design pages' left column, under the header as on ui.shadcn.com: the docs, then the
+// designs by style and the panels, each section opening to its designs. It sticks under the
+// header and scrolls on its own. (Lists from ui lab, https://lab.xevrion.dev, MIT.)
 export function Sidebar() {
   return (
-    <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-border border-r lg:flex">
-      <div className="flex h-14 shrink-0 items-center border-border border-b px-5">
-        <Brand />
-      </div>
+    <aside className="sticky top-14 hidden h-[calc(100dvh-3.5rem)] w-60 shrink-0 flex-col lg:flex">
       <nav aria-label="Docs and designs" className="flex min-h-0 flex-1 flex-col">
         <SidebarGroups groups={sidebarGroups} />
       </nav>
-      <div className="flex h-11 shrink-0 items-center gap-4 border-border border-t px-5 text-[12px] text-muted">
-        <Link href="/docs/#install" className={footLink}>
-          Quick start
-        </Link>
-        <Link href="/docs/panelui/" className={footLink}>
-          With PanelUI
-        </Link>
-      </div>
     </aside>
   );
 }
