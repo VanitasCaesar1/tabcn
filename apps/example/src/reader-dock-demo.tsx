@@ -11,6 +11,8 @@ import {
   type ReaderDockTheme,
 } from '@registry/reader-dock/reader-dock';
 import { useBottomTabBarHeight } from 'expo-router/js-tabs';
+import { useIsFocused } from 'expo-router/react-navigation';
+import { StatusBar } from 'expo-status-bar';
 import { useEffect, useSyncExternalStore } from 'react';
 import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Animated, {
@@ -163,6 +165,8 @@ export function ReaderDockScreen() {
   const { width } = useWindowDimensions();
   const { page } = useDemoState();
   const restore = useRestoreTabBar();
+  // Every page is light, so the clock and icons are always dark (the screen before may be dark).
+  const focused = useIsFocused();
   const onPage = (next: number) => {
     if (next === state.page || next < 0 || next >= EPISODES.length) return;
     set({ page: next });
@@ -192,6 +196,7 @@ export function ReaderDockScreen() {
       scrollEventThrottle={16}
       style={{ backgroundColor: (EPISODES[page] as Episode).page.bg }}
     >
+      {focused ? <StatusBar style="dark" /> : null}
       {EPISODES.map((episode, index) => (
         <Page key={episode.id} episode={episode} index={index} width={width} />
       ))}
