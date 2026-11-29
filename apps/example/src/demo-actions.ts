@@ -133,6 +133,8 @@ export const DEMO_ACTIONS: Record<string, DemoStep[]> = {
     { pan: [78, 811, 164, 0, 900] },
     { wait: 1200 },
     { tab: 3 },
+    { wait: 1200 },
+  ],
   // Swipe the pill left twice (next track, next again: the text slides, the cover and accent
   // change as the finger lets go), right once (previous), then change tab. Points are on iPhone
   // 17 Pro: the pill's middle is at y 819, and the drags start in its text window, clear of the

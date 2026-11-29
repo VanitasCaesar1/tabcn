@@ -980,6 +980,8 @@ export const demos: Record<string, Demo> = {
       { label: 'Containers', icon: StretchTabsIcons.ContainersIcon },
       { label: 'Basics', icon: StretchTabsIcons.BasicsIcon },
       { label: 'Motion', icon: StretchTabsIcons.MotionIcon },
+    ],
+  },
   'track-dock': {
     // A music app: swipe the now-playing pill to change track (the text slides, the pill
     // swells, the accent follows the cover). Library is the filled tab, as in the clip.

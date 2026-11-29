@@ -485,6 +485,9 @@ export const catalog: DesignEntry[] = [
     layout: 'docked-bar',
     summary:
       'Flat light bar of outlined icons; the active tab sits in a grey pill with a solid icon. Press and slide: the pill stretches like liquid after the finger, icons fill as it passes, and a dark label names the tab under it.',
+    status: 'ready',
+  },
+  {
     id: 'track-dock',
     ref: 0,
     title: 'Track Dock',

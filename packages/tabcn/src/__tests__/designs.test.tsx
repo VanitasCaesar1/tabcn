@@ -1356,6 +1356,9 @@ describe('stretch-tabs', () => {
     );
     await fireEvent.press(screen.getAllByRole('tab')[2] as never);
     expect(press).toHaveBeenCalledWith(2);
+  });
+});
+
 // Track Dock -----------------------------------------------------------------------------
 
 describe('track-dock', () => {
