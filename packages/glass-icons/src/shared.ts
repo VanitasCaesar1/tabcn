@@ -21,6 +21,64 @@ export function stopOpacity(stop: GradientStopSpec, glass: boolean, glassOpacity
   return (stop.stopOpacity ?? 1) * scale;
 }
 
+/**
+ * The base shapes' greys, and how far each sits from the tint: a positive amount mixes toward
+ * white, a negative one toward black. The glass and rim stops (#e3e3e5, #bbbbc0, #fff) and the
+ * light pair (#fbfbfc, #d9d9de) are left as drawn, so a tinted icon keeps its frost and its bright
+ * edge.
+ */
+const BASE_SHADES: Readonly<Record<string, number>> = {
+  '#5b5b5e': 0.18,
+  '#161617': -0.42,
+  '#6c6c72': 0.32,
+  '#2d2d32': -0.18,
+  '#7e7e84': 0.4,
+  '#7c7c82': 0.4,
+  '#78787e': 0.38,
+};
+
+type RGB = readonly [number, number, number];
+
+const WHITE: RGB = [255, 255, 255];
+const BLACK: RGB = [0, 0, 0];
+
+/** Reads `#rgb`, `#rrggbb` or `#rrggbbaa` (alpha ignored); anything else is `undefined`. */
+function parseHex(hex: string): RGB | undefined {
+  const h = hex.trim().match(/^#?([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i)?.[1];
+  if (!h) return undefined;
+  const full =
+    h.length === 3
+      ? h
+          .split('')
+          .map((c) => c + c)
+          .join('')
+      : h.slice(0, 6);
+  const n = Number.parseInt(full, 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+function mix(rgb: RGB, toward: RGB, amount: number): RGB {
+  return [
+    Math.round(rgb[0] + (toward[0] - rgb[0]) * amount),
+    Math.round(rgb[1] + (toward[1] - rgb[1]) * amount),
+    Math.round(rgb[2] + (toward[2] - rgb[2]) * amount),
+  ];
+}
+
+/**
+ * The stop colour to draw: a base grey re-coloured from `tint` when one is given, otherwise as
+ * drawn. Glass, rim and light stops, and a `tint` that isn't a hex colour, leave the stop as is.
+ */
+export function tintStop(stopColor: string, tint?: string): string {
+  if (!tint) return stopColor;
+  const shade = BASE_SHADES[stopColor.toLowerCase()];
+  if (shade === undefined) return stopColor;
+  const base = parseHex(tint);
+  if (!base) return stopColor;
+  const out = shade >= 0 ? mix(base, WHITE, shade) : mix(base, BLACK, -shade);
+  return `#${out.map((c) => c.toString(16).padStart(2, '0')).join('')}`;
+}
+
 export function displayName(spec: IconSpec): string {
   return spec.name
     .replace(/[^a-zA-Z0-9]+(.)/g, (_, c: string) => c.toUpperCase())

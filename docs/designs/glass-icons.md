@@ -34,7 +34,9 @@ Each icon is a declarative `IconSpec` in `src/specs/<id>.ts`: a viewBox, defs (g
 
 Plus `createGlassIcon` / `createGlassIconWeb` and the spec types, so an app can render specs of its own, such as the local Jiggicons ones.
 
-Props: `size`, `blur`, `glassOpacity` (scales the glass gradients' stop opacity, clamped to 0..1), `title` / `accessibilityLabel`. Everything else passes through. There is no `color` prop: the icons are drawn in fixed colours and a tint would be ignored, so the type rejects it.
+Props: `size`, `blur`, `glassOpacity` (scales the glass gradients' stop opacity, clamped to 0..1), `tint`, `title` / `accessibilityLabel`. Everything else passes through. There is no `color` prop: the icons are drawn in fixed colours, so the type rejects it.
+
+`tint` (added after 0.1.0, for apps that want icons in their brand colour instead of near-black) takes a hex colour and re-colours only the dark base gradients. `tintStop` in `shared.ts` maps each base grey to the tint mixed toward white or black by a fixed amount (`#5b5b5e` +0.18, `#161617` −0.42, `#6c6c72` +0.32, `#2d2d32` −0.18, and the three single greys `#7e7e84`, `#7c7c82`, `#78787e` +0.4/+0.4/+0.38), so the base keeps its light-to-dark depth. The glass (`#e3e3e5`/`#bbbbc0`), the rim (`#fff`) and the light pair (`#fbfbfc`/`#d9d9de`) are never changed, nor is any other stop. Without `tint`, or with a value that isn't `#rgb`/`#rrggbb`, the output is the same as before.
 
 Component names are the id in PascalCase. Eight that would shadow a JavaScript or browser global get an `Icon` suffix (`ImageIcon`, `FileIcon`, `InfinityIcon`…); the list lives in the generator.
 

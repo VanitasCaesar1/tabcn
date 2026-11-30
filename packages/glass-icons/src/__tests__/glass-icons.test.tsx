@@ -12,6 +12,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import * as NativeIcons from '../index';
 import manifest from '../manifest.json';
 import { createGlassIcon as createNativeOnWeb } from '../runtime.web';
+import { tintStop } from '../shared';
 import { spec as searchSpec } from '../specs/search';
 import type { GlassIconComponent, GlassIconWebComponent } from '../types';
 import * as WebIcons from '../web';
@@ -141,6 +142,56 @@ describe('react-native-tabcn-glass-icons', () => {
       ] as GlassIconComponent;
       expect(render(createElement(WebIcon, { size: 24 }))).toContain('viewBox="0 0 24 24"');
       expect(render(createElement(NativeIcon, { size: 24 }))).toContain('<rn-svg');
+    }
+  });
+
+  test('tintStop maps each base grey from the tint toward white or black', () => {
+    // #336699 mixed 18% toward white, and 42% toward black.
+    expect(tintStop('#5b5b5e', '#336699')).toBe('#5882ab');
+    expect(tintStop('#161617', '#336699')).toBe('#1e3b59');
+    // Case doesn't matter, and #rgb is read as #rrggbb.
+    expect(tintStop('#5B5B5E', '#369')).toBe('#5882ab');
+    const tint = '#e5484d';
+    const greys = ['#5b5b5e', '#161617', '#6c6c72', '#2d2d32', '#7e7e84', '#7c7c82', '#78787e'];
+    for (const grey of greys) {
+      expect(tintStop(grey, tint)).toMatch(/^#[0-9a-f]{6}$/);
+      expect(tintStop(grey, tint)).not.toBe(grey);
+    }
+  });
+
+  test('tintStop leaves the glass, rim and light stops as drawn', () => {
+    for (const stop of ['#e3e3e5', '#bbbbc0', '#fff', '#fbfbfc', '#d9d9de']) {
+      expect(tintStop(stop, '#336699')).toBe(stop);
+    }
+  });
+
+  test('without a tint, or with one that is not hex, every stop is unchanged', () => {
+    expect(tintStop('#5b5b5e')).toBe('#5b5b5e');
+    expect(tintStop('#161617', '')).toBe('#161617');
+    expect(tintStop('#161617', 'tomato')).toBe('#161617');
+    const drawn = searchSpec.defs.flatMap((d) =>
+      d.tag === 'linearGradient' ? d.stops.map((stop) => stop.stopColor) : [],
+    );
+    expect(render(createElement(WebIcons.Search, { tint: undefined }))).toBe(
+      render(createElement(WebIcons.Search)),
+    );
+    const rendered = [
+      ...render(createElement(WebIcons.Search)).matchAll(/stop-color="([^"]+)"/g),
+    ].map((m) => m[1]);
+    expect(rendered).toEqual(drawn);
+  });
+
+  test('tint re-colours the base on the web, React Native and Expo web', () => {
+    const OnWeb = createNativeOnWeb(searchSpec);
+    for (const html of [
+      render(createElement(WebIcons.Search, { tint: '#336699' })),
+      render(createElement(NativeIcons.Search, { tint: '#336699' })),
+      render(createElement(OnWeb, { tint: '#336699' })),
+    ]) {
+      expect(html).toMatch(/#5882ab/);
+      expect(html).toMatch(/#1e3b59/);
+      expect(html).not.toMatch(/#5b5b5e|#161617/);
+      expect(html).toMatch(/#e3e3e5/);
     }
   });
 });

@@ -81,6 +81,11 @@ export interface GlassIconCommonProps {
   blur?: boolean;
   /** Scales the glass layer's opacity, from 0 (clear) to 1 (as drawn). Default: 1. */
   glassOpacity?: number;
+  /**
+   * Re-colours the dark base shapes from this hex colour (`#rgb` or `#rrggbb`); the glass, rim and
+   * light highlights keep their own colours. Without it the icon is drawn as designed.
+   */
+  tint?: string;
   /** Names the icon for screen readers. Without a label the icon is decorative and hidden from them. */
   title?: string;
   /** Same as `title`; wins when both are set. */
