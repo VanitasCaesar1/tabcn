@@ -112,7 +112,9 @@
       "^panelui-native/components/context-menu$": "<rootDir>/jest/panelui-context-menu.js",
       "^panelui-native/theme$": "<rootDir>/jest/panelui-theme.js",
       "^uniwind$": "<rootDir>/jest/uniwind.js",
-      "^react-native-tabcn-glass$": "<rootDir>/../glass/src/index.ts"
+      "^react-native-tabcn-glass$": "<rootDir>/jest/tabcn-glass.js",
+      "^panelui-native/components/fab$": "<rootDir>/jest/panelui-fab.js",
+      "^panelui-native/icons$": "<rootDir>/jest/panelui-icons.js"
     }
   }
 }

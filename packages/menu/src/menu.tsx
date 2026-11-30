@@ -21,7 +21,7 @@ import {
   PanelContextMenu,
   PanelMenu,
 } from './parts';
-import { GlassMenu } from './renderers/glass';
+import { GlassContextMenu, GlassMenu } from './renderers/glass';
 import { SystemContextMenu, SystemMenu } from './renderers/system';
 import {
   ignoredBy,
@@ -106,7 +106,24 @@ function MenuRoot({ renderer, children, ...props }: MenuProps) {
 }
 
 function ContextMenuRoot({ renderer, children, ...props }: ContextMenuProps) {
-  const { choice, trigger, content, model } = useChoice('context-menu', renderer, children);
+  const { choice, trigger, content, model, onGlassUnavailable } = useChoice(
+    'context-menu',
+    renderer,
+    children,
+  );
+  if (trigger && content && choice.renderer === 'glass') {
+    return (
+      <GlassContextMenu
+        trigger={trigger}
+        content={content}
+        model={model}
+        open={props.open}
+        defaultOpen={props.defaultOpen}
+        onOpenChange={props.onOpenChange}
+        onGlassUnavailable={onGlassUnavailable}
+      />
+    );
+  }
   if (trigger && content && choice.renderer === 'system') {
     return (
       <SystemContextMenu

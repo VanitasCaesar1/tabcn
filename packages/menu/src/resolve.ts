@@ -19,7 +19,7 @@ export interface ResolveInput {
 
 /** Picks the renderer for one menu. See `docs/designs/menu.md` §2. */
 export function resolveRenderer(input: ResolveInput): MenuRendererChoice {
-  const { kind, requested, available, model, glassFailed } = input;
+  const { requested, available, model, glassFailed } = input;
   const panelOnly = model?.panelOnly;
 
   if (panelOnly?.has('unknown')) {
@@ -40,7 +40,7 @@ export function resolveRenderer(input: ResolveInput): MenuRendererChoice {
     available.system ? { renderer: 'system', reason: "Apple's menu through @expo/ui." } : null;
 
   const glass = (): MenuRendererChoice | null => {
-    if (kind !== 'menu' || !available.glass || glassFailed) return null;
+    if (!available.glass || glassFailed) return null;
     if (panelOnly?.has('submenu')) return null;
     return { renderer: 'glass', reason: 'The glass menu (Android 13+).' };
   };
@@ -50,7 +50,6 @@ export function resolveRenderer(input: ResolveInput): MenuRendererChoice {
     if (requested === 'system') return panel('@expo/ui is not installed, or this is not iOS.');
     const wantsGlass = requested === 'glass' || available.glass;
     if (!wantsGlass) return panel('No native menu is available here.');
-    if (kind !== 'menu') return panel('There is no glass context menu yet.');
     if (glassFailed) return panel('Glass drawing failed on this device.');
     if (panelOnly?.has('submenu')) return panel('The glass menu has no submenus.');
     return panel(

@@ -28,10 +28,13 @@ export const BUTTON_METRICS: Record<ButtonSize, ButtonMetrics> = {
   icon: { height: 44, paddingX: 0, fontSize: 17, fontWeight: '400' },
 };
 
-/** iOS's accent under prominent glass: systemBlue (and systemRed for destructive). */
+/**
+ * iOS 26's accent under prominent glass: systemBlue (and systemRed for destructive). iOS 26 moved
+ * systemBlue to #0088FF / #0091FF (measured on the slider's fill, 29 Nov 2026).
+ */
 export const PROMINENT_TINT = {
-  primary: { light: '#007AFF', dark: '#0A84FF' },
-  destructive: { light: '#FF3B30', dark: '#FF453A' },
+  primary: { light: '#0088FF', dark: '#0091FF' },
+  destructive: { light: '#FF383C', dark: '#FF4245' },
 } as const;
 
 /** How far the glass swells under the finger; iOS's grows about 14%. */
@@ -67,3 +70,47 @@ export const SWITCH_METRICS = {
 
 /** iOS's default switch tint (systemGreen), light and dark. */
 export const SWITCH_ON_COLOR = { light: '#34C759', dark: '#30D158' } as const;
+
+/** iOS 26's slider, in points. Passed to the native view as-is. */
+export const SLIDER_METRICS = {
+  trackHeight: 6,
+  thumbWidth: 37,
+  thumbHeight: 24,
+  lensWidth: 52,
+  lensHeight: 36,
+  overflow: 14,
+  magnify: 1.25,
+  pressResponse: 0.25,
+  pressDamping: 0.8,
+} as const;
+
+/** The slider's fill: iOS's accent (systemBlue), light and dark. */
+export const SLIDER_FILL = { light: '#0088FF', dark: '#0091FF' } as const;
+
+/** iOS 26's segmented control, in points. Passed to the native view as-is. */
+export const SEGMENTED_METRICS = {
+  height: 32,
+  inset: 3,
+  fontSize: 13,
+  lensGrow: 8,
+  overflow: 12,
+  // iOS magnifies the label under its segmented lens less than the switch's track.
+  magnify: 1.1,
+  travelResponse: 0.32,
+  travelDamping: 0.8,
+  pressResponse: 0.25,
+  pressDamping: 0.8,
+} as const;
+
+/** iOS 26's stepper, in points (measured on iOS 26.5). */
+export const STEPPER_METRICS = {
+  width: 93,
+  height: 32,
+  /** The − and + are bars this long and this thick. */
+  glyph: 12,
+  stroke: 1.7,
+  /** The hairline between the halves. */
+  divider: 20,
+  /** A half at its bound dims its sign to this. */
+  offOpacity: 0.3,
+} as const;

@@ -55,12 +55,33 @@ import { Menu } from 'react-native-tabcn-menu';
 This package adds three props:
 
 - **`systemImage`** on rows: the SF Symbol Apple's menu shows. The system renderer can't draw a React `icon`.
-- **`glass`** on `Menu.Content`: options for the glass menu, `{ trigger, morphOrigin, blur, tintColor, tintOpacity, jelly, speed }`.
+- **`glass`** on `Menu.Content`: options for the glass menu, `{ trigger, morphOrigin, blur, tintColor, tintOpacity, triggerTintColor, triggerTintOpacity, jelly, speed }`.
 - **`renderer`** on `Menu` and `ContextMenu`: `'auto'` (default), `'system'`, `'glass'` or `'panel'`.
 
 `MenuConfigProvider renderer="panel"` turns the native menus off app-wide, for example from remote config. `useMenuRenderer()` tells you which renderer a menu here would use, and why.
 
-`ContextMenu` works the same way. iOS uses Apple's context menu, including `ContextMenu.Preview`; everywhere else uses PanelUI's.
+`ContextMenu` works the same way. iOS uses Apple's context menu, including `ContextMenu.Preview`. Android 13+ opens the glass menu from the finger on a long press, with the content left in place (no lifted preview yet). Everywhere else uses PanelUI's.
+
+`Fab` is PanelUI's floating action button. With `glass`, a `Fab.Group` opens Apple's menu on iOS and, on Android 13+, morphs from a clear glass button into the glass menu; each `Fab.Action` is a row.
+
+```tsx
+import { Fab } from 'react-native-tabcn-menu';
+
+<Fab.Group glass icon={<PlusIcon size={24} />} accessibilityLabel="New">
+  <Fab.Action
+    icon={<FolderIcon size={18} />}
+    systemImage="folder.badge.plus"
+    label="New folder"
+    onPress={newFolder}
+  />
+  <Fab.Action
+    icon={<UploadIcon size={18} />}
+    systemImage="square.and.arrow.up"
+    label="Upload"
+    onPress={upload}
+  />
+</Fab.Group>;
+```
 
 ## What each renderer draws
 

@@ -9,6 +9,7 @@ import android.graphics.RectF
 import android.graphics.RenderNode
 import android.os.Build
 import android.os.Bundle
+import android.os.Trace
 import android.provider.Settings
 import android.view.Choreographer
 import android.view.HapticFeedbackConstants
@@ -17,8 +18,6 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewTreeObserver
-import android.widget.HorizontalScrollView
-import android.widget.ScrollView
 import android.view.WindowInsets
 import android.window.OnBackInvokedCallback
 import android.window.OnBackInvokedDispatcher
@@ -27,7 +26,9 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.customview.widget.ExploreByTouchHelper
 import expo.modules.tabcnglass.GlassCapability
+import expo.modules.tabcnglass.GlassFieldStep
 import expo.modules.tabcnglass.GlassMenuAndroidView
+import expo.modules.tabcnglass.render.GlassRenderer
 import java.util.WeakHashMap
 import kotlin.math.min
 
@@ -36,11 +37,12 @@ internal class GlassMenuOverlay private constructor(
   private val root: ViewGroup,
 ) : View(context), ViewTreeObserver.OnPreDrawListener, Choreographer.FrameCallback {
   private val anchors = ArrayList<GlassMenuAndroidView>()
+
+  /** Every glass view in the window and all its ancestors, rebuilt each time backdrops are recorded. */
+  private val glassTrees = HashSet<View>()
   private val density = resources.displayMetrics.density
   private val limits = Rect()
   private val location = IntArray(2)
-  private val restRect = RectF()
-  private val clip = RectF()
   private val visible = Rect()
   private val probe = RectF()
   private val supportsGlass = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
@@ -52,6 +54,8 @@ internal class GlassMenuOverlay private constructor(
   private var backCallback: Any? = null
   private var animationScale = 1f
   private var startupFrames = 0
+  private var sessionRendererRef: Any? = null
+  private val handoffClip = RectF()
 
   init {
     setWillNotDraw(false)
@@ -68,9 +72,16 @@ internal class GlassMenuOverlay private constructor(
   }
 
   fun unregister(anchor: GlassMenuAndroidView) {
-    if (session?.anchor === anchor) finishSession(notify = false)
+    // An anchor also detaches without unmounting (an inactive tab, a recycled row): JS keeps its
+    // menu's open state until told.
+    if (session?.anchor === anchor) finishSession(notify = true)
     anchors.remove(anchor)
-    if (anchors.isEmpty()) {
+    if (anchors.isEmpty() && !root.isAttachedToWindow) {
+      // A detached root runs posted work only if it attaches again: remove the overlay now, or the
+      // map would keep the closed window.
+      overlays.remove(root)
+      root.removeView(this)
+    } else if (anchors.isEmpty()) {
       root.post {
         if (anchors.isEmpty()) {
           overlays.remove(root)
@@ -88,6 +99,10 @@ internal class GlassMenuOverlay private constructor(
   }
 
   override fun onDetachedFromWindow() {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+      (sessionRendererRef as? GlassRenderer)?.release()
+      sessionRendererRef = null
+    }
     viewTreeObserver.removeOnPreDrawListener(this)
     Choreographer.getInstance().removeFrameCallback(this)
     framePending = false
@@ -137,18 +152,48 @@ internal class GlassMenuOverlay private constructor(
     }
     if (!needsBackdrop()) return
     try {
-      drawGlass(canvas, active)
+      // Resting surfaces draw their own glass in the page. This view is the root's last child, so
+      // it runs after the page has drawn (after every scroll view's fling step) and before the frame
+      // is synced: re-record each surface's backdrop here so it is current this frame.
+      Trace.beginSection("GlassBackdrops")
+      try {
+        recordBackdrops(active)
+      } finally {
+        Trace.endSection()
+      }
+      if (active != null) drawSession(canvas, active)
     } catch (error: Throwable) {
-      // A shader or driver failure must not take the app down. Turn glass off for the
-      // process, tell every anchor so JS can remount PanelUI's menu, and draw flat until then.
-      GlassCapability.markBroken(error)
-      anchors.toList().forEach { it.notifyGlassUnavailable() }
+      glassFailed(error)
       runCatching { active?.drawFallback(canvas) }
     }
   }
 
+  /**
+   * A shader or driver failure must not take the app down. Turn glass off for the process, tell
+   * every anchor so JS can remount PanelUI's controls, and draw flat until then.
+   */
+  fun glassFailed(error: Throwable) {
+    GlassCapability.markBroken(error)
+    anchors.toList().forEach { it.notifyGlassUnavailable() }
+    invalidate()
+  }
+
   @RequiresApi(Build.VERSION_CODES.TIRAMISU)
-  private fun drawGlass(canvas: Canvas, active: GlassMenuSession?) {
+  private fun recordBackdrops(active: GlassMenuSession?) {
+    glassTrees.clear()
+    for (anchor in anchors) {
+      var view: View? = anchor
+      while (view != null && glassTrees.add(view)) view = view.parent as? View
+    }
+    for (anchor in anchors.toList()) {
+      if (!anchor.drawsGlass || anchor === active?.anchor || !anchor.isShown) continue
+      if (!anchor.getGlobalVisibleRect(visible) || anchor.effectiveAlpha() <= 0f) continue
+      anchor.recordBackdrop(glassTrees)
+    }
+  }
+
+  @RequiresApi(Build.VERSION_CODES.TIRAMISU)
+  private fun drawSession(canvas: Canvas, active: GlassMenuSession) {
     val node = backdrop ?: return
     node.setPosition(limits)
     val recording = node.beginRecording(width, height)
@@ -161,105 +206,42 @@ internal class GlassMenuOverlay private constructor(
       ) child.draw(recording)
     }
     node.endRecording()
-
-    for (anchor in anchors) {
-      if (anchor !== active?.anchor && anchor.drawsGlass) drawRestingAnchor(canvas, node, anchor)
-    }
-    active?.draw(canvas, node, limits)
-  }
-
-  @RequiresApi(Build.VERSION_CODES.TIRAMISU)
-  private fun drawRestingAnchor(canvas: Canvas, node: RenderNode, anchor: GlassMenuAndroidView) {
-    if (!anchor.isShown || anchor.width == 0 || anchor.height == 0) return
-    val opacity = anchor.effectiveAlpha()
-    if (opacity <= 0f) return
-    // The overlay draws above the whole window, so a resting surface is cut to what its clipping
-    // ancestors show: a glass button scrolled under a header stops at the scroll view's edge.
-    if (!ancestorClip(anchor, clip)) return
-    val clipSave = canvas.save()
-    canvas.clipRect(clip)
-    try {
-      drawRestingSurface(canvas, node, anchor, opacity)
-    } finally {
-      canvas.restoreToCount(clipSave)
-    }
-  }
-
-  /**
-   * The part of the overlay a surface may draw in: the intersection of every ancestor that clips
-   * its children (scroll views always do). False when none of it is visible.
-   */
-  private fun ancestorClip(anchor: View, out: RectF): Boolean {
-    out.set(0f, 0f, width.toFloat(), height.toFloat())
-    getLocationInWindow(location)
-    val originX = location[0]
-    val originY = location[1]
-    var parent = anchor.parent
-    while (parent is ViewGroup && parent !== root) {
-      val clips = parent is ScrollView || parent is HorizontalScrollView || parent.clipChildren ||
-        parent.clipToOutline
-      if (clips) {
-        if (!parent.getGlobalVisibleRect(visible)) return false
-        if (!out.intersect(
-            (visible.left - originX).toFloat(),
-            (visible.top - originY).toFloat(),
-            (visible.right - originX).toFloat(),
-            (visible.bottom - originY).toFloat(),
-          )
-        ) return false
-      }
-      parent = parent.parent
-    }
-    return true
-  }
-
-  @RequiresApi(Build.VERSION_CODES.TIRAMISU)
-  private fun drawRestingSurface(
-    canvas: Canvas,
-    node: RenderNode,
-    anchor: GlassMenuAndroidView,
-    opacity: Float,
-  ) {
-    val state = anchor.surfaceState
-    anchorRect(anchor, restRect)
-    state.incoming.set(restRect)
-    state.captureBounds.set(restRect)
-    state.captureBounds.inset(-RestCaptureMargin * density, -RestCaptureMargin * density)
-    state.lockedFieldStep = 0f
-    anchor.jelly.deformControl(state.incoming, density, anchor.triggerConfig.jelly)
-    val radius = anchor.cornerRadiusPx(state.incoming)
-    state.radiusX = radius
-    state.radiusY = radius
-    state.hasSource = false
-    state.smoothing = 0f
-    state.lensHeight = 0f
-    state.lensAmount = 0f
-    state.materialProgress = 0f
-    state.surfaceOpacity = opacity
-    state.dark = anchor.isDark()
-    state.config = anchor.config
-    state.trigger = anchor.triggerConfig
-    anchor.applyLight(state, restRect, 1f)
-    val renderer = anchor.renderer(density)
-    renderer.prepare(state)
-    renderer.drawGlass(canvas, node, state, limits)
+    val renderer = sessionRenderer()
     if (renderer.warmPipelines(canvas)) post { invalidate() }
-    val content = anchor.recordContent()
-    content.alpha = opacity
-    content.setScaleX(state.incoming.width() / anchor.width)
-    content.setScaleY(state.incoming.height() / anchor.height)
+    // While the menu is still the trigger's shape, clip it as the trigger is clipped in the page,
+    // so a partly scrolled-out trigger doesn't pop out of its scroll view.
     val save = canvas.save()
-    canvas.translate(state.incoming.left, state.incoming.top)
-    canvas.drawRenderNode(content)
+    if (active.handoff && GlassBackdrop.ancestorClip(active.anchor, handoffClip)) {
+      getLocationInWindow(location)
+      handoffClip.offset(-location[0].toFloat(), -location[1].toFloat())
+      canvas.clipRect(handoffClip)
+    }
+    active.draw(canvas, node, limits)
     canvas.restoreToCount(save)
   }
 
+  /** One renderer for menu sessions, separate from every trigger's. */
+  @RequiresApi(Build.VERSION_CODES.TIRAMISU)
+  fun sessionRenderer(): GlassRenderer =
+    sessionRendererRef as? GlassRenderer ?: GlassRenderer(density, density * GlassFieldStep).also { sessionRendererRef = it }
+
+  /**
+   * Where the anchor is drawn, in this overlay's coordinates, with every ancestor's transform
+   * applied. `getLocationInWindow` moves only the top-left corner through a scale, so a panel
+   * zooming in (a dialog growing from 110%) drew its glass at full size, sliding into place.
+   */
   fun anchorRect(anchor: View, out: RectF) {
-    anchor.getLocationInWindow(location)
-    val x = location[0].toFloat()
-    val y = location[1].toFloat()
+    out.set(0f, 0f, anchor.width.toFloat(), anchor.height.toFloat())
+    var view: View = anchor
+    while (true) {
+      if (!view.matrix.isIdentity) view.matrix.mapRect(out)
+      out.offset(view.left.toFloat(), view.top.toFloat())
+      val parent = view.parent as? View ?: break
+      out.offset(-parent.scrollX.toFloat(), -parent.scrollY.toFloat())
+      view = parent
+    }
     getLocationInWindow(location)
-    out.set(x - location[0], y - location[1], x - location[0] + anchor.width, y - location[1] + anchor.height)
+    out.offset(-location[0].toFloat(), -location[1].toFloat())
   }
 
   fun open(anchor: GlassMenuAndroidView, through: RectF?) {
@@ -338,7 +320,11 @@ internal class GlassMenuOverlay private constructor(
     lastFrameNanos = frameTimeNanos
     var running = false
     for (anchor in anchors) {
+      // Pressed glass is drawn in the page now: redraw each surface whose jelly was moving at the
+      // start of this frame, so the frame it comes to rest in is drawn too.
+      val moving = !anchor.jelly.isSettled
       anchor.jelly.advance(seconds * anchor.config.speed)
+      if (moving) anchor.invalidate()
       if (!anchor.jelly.isSettled) running = true
     }
     val active = session
@@ -431,7 +417,6 @@ internal class GlassMenuOverlay private constructor(
   }
 
   companion object {
-    private const val RestCaptureMargin = 16f
     private const val DefaultRefreshRate = 60f
     private const val MinimumRefreshRate = 30f
     private const val MaxSkippedFrames = 2.5f

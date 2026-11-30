@@ -174,14 +174,31 @@ uniform float surfaceOpacity;
 uniform float4 press;
 uniform float pressLift;
 uniform float rimLift;
+uniform float sampleBlur;
 """ + FieldFunctions + EdgeFunctions + """
 float glassDisplacement(float signedDistance, float inverseHeight, float signedAmount) {
     float u = clamp(-signedDistance * inverseHeight, 0.0, 1.0);
     return signedAmount * (1.0 - clamp(sqrt(u * (2.0 - u)), 0.0, 1.0));
 }
+float4 glassTap(float2 coord) {
+    return float4(content.eval(clamp(coord, float2(0.5), sampleExtent - float2(0.5))));
+}
+// sampleBlur > 0: a Gaussian blur of that sigma, done here instead of as a separate blur pass (see
+// GlassRenderer.InlineBlurMaxSigma). 5 x 5 taps one sigma apart, weights exp(-k^2 / 2) normalised
+// per axis, on premultiplied colour as Skia's blur does; edges clamp, as its CLAMP tile mode does.
 float3 glassSample(float2 coord) {
-    half4 color = content.eval(clamp(coord, float2(0.5), sampleExtent - float2(0.5)));
-    return float3(color.rgb) / max(float(color.a), 0.000001);
+    float4 color = float4(0.0);
+    if (sampleBlur > 0.0) {
+        for (float y = -2.0; y <= 2.0; y += 1.0) {
+            float wy = exp(-.5 * y * y) * .402641;
+            for (float x = -2.0; x <= 2.0; x += 1.0) {
+                color += glassTap(coord + float2(x, y) * sampleBlur) * (exp(-.5 * x * x) * .402641 * wy);
+            }
+        }
+    } else {
+        color = glassTap(coord);
+    }
+    return color.rgb / max(color.a, 0.000001);
 }
 float3 glassFace(float3 sampled) {
     float3 color = sampled;

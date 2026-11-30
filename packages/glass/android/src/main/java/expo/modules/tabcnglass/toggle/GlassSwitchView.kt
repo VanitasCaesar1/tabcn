@@ -4,16 +4,11 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
-import android.graphics.Path
 import android.graphics.RectF
-import android.graphics.RenderEffect
-import android.graphics.RenderNode
-import android.graphics.RuntimeShader
 import android.os.Build
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.ViewConfiguration
-import androidx.annotation.RequiresApi
 import expo.modules.kotlin.AppContext
 import expo.modules.kotlin.viewevent.EventDispatcher
 import expo.modules.kotlin.views.ExpoView
@@ -99,16 +94,9 @@ class GlassSwitchView(context: Context, appContext: AppContext) : ExpoView(conte
   private var lastFrame = 0L
 
   private val track = RectF()
-  private val lensHole = Path()
   private val thumb = RectF()
   private val trackPaint = Paint(Paint.ANTI_ALIAS_FLAG)
-  private val thumbPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
-  // Nearly clear fill with a translucent shadow colour: the shadow keeps its own alpha.
-  private val lensShadowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.argb(1, 0, 0, 0) }
-
-  private var trackNode: RenderNode? = null
-  private var lensNode: RenderNode? = null
-  private var lens: RuntimeShader? = null
+  private val lens = GlassLens(density, "GlassSwitch")
 
   private val revert = Runnable {
     val wanted = pending ?: return@Runnable
@@ -134,11 +122,7 @@ class GlassSwitchView(context: Context, appContext: AppContext) : ExpoView(conte
   override fun onDetachedFromWindow() {
     attached = false
     removeCallbacks(revert)
-    trackNode?.discardDisplayList()
-    lensNode?.discardDisplayList()
-    trackNode = null
-    lensNode = null
-    lens = null
+    lens.release()
     super.onDetachedFromWindow()
   }
 
@@ -251,15 +235,20 @@ class GlassSwitchView(context: Context, appContext: AppContext) : ExpoView(conte
     )
 
     try {
-      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !GlassCapability.broken) {
-        drawGlass(canvas, grow)
-      } else {
-        drawFlat(canvas, 0f)
-      }
+      lens.draw(
+        canvas,
+        width,
+        height,
+        thumb,
+        amount = grow * 1.4f,
+        dark = dark,
+        magnify = metrics.magnify,
+        glass = !GlassCapability.broken,
+        drawTrack = ::drawTrack,
+      )
     } catch (error: Throwable) {
       GlassCapability.markBroken(error)
       onGlassUnavailable(emptyMap())
-      runCatching { drawFlat(canvas, 0f) }
     }
 
     if (!position.isSettled || !press.isSettled || !lean.isSettled || !tint.isSettled) {
@@ -270,80 +259,6 @@ class GlassSwitchView(context: Context, appContext: AppContext) : ExpoView(conte
   private fun drawTrack(canvas: Canvas) {
     val radius = track.height() / 2f
     canvas.drawRoundRect(track, radius, radius, trackPaint)
-  }
-
-  /** Track and white thumb. Also the whole drawing where the lens can't run. */
-  private fun drawFlat(canvas: Canvas, lensAmount: Float) {
-    drawTrack(canvas)
-    val opacity = (1f - lensAmount).coerceIn(0f, 1f)
-    if (opacity <= 0f) return
-    val radius = thumb.height() / 2f
-    thumbPaint.alpha = (255 * opacity).toInt()
-    thumbPaint.setShadowLayer(px(3f), 0f, px(1.5f), Color.argb((40 * opacity).toInt(), 0, 0, 0))
-    canvas.drawRoundRect(thumb, radius, radius, thumbPaint)
-  }
-
-  @RequiresApi(Build.VERSION_CODES.TIRAMISU)
-  private fun drawGlass(canvas: Canvas, grow: Float) {
-    val lensAmount = (grow * 1.4f).coerceIn(0f, 1f)
-    if (lensAmount <= 0.01f) {
-      drawFlat(canvas, 0f)
-      return
-    }
-    val trackRecording = trackNode ?: RenderNode("GlassSwitch.track").also { trackNode = it }
-    trackRecording.setPosition(0, 0, width, height)
-    val recording = trackRecording.beginRecording(width, height)
-    drawTrack(recording)
-    trackRecording.endRecording()
-
-    // The white thumb fades out as the lens fades in; the lens casts a soft shadow, as on iOS.
-    // The track is translucent, so under the lens it is left out: the lens draws it, magnified,
-    // and drawing it twice would darken it.
-    val holeRadius = thumb.height() / 2f
-    lensHole.rewind()
-    lensHole.addRoundRect(thumb, holeRadius, holeRadius, Path.Direction.CW)
-    val save = canvas.save()
-    if (lensAmount >= 0.99f) canvas.clipOutPath(lensHole)
-    canvas.drawRenderNode(trackRecording)
-    canvas.restoreToCount(save)
-    drawThumbOnly(canvas, lensAmount)
-    val lensRadius = thumb.height() / 2f
-    lensShadowPaint.setShadowLayer(
-      px(8f),
-      0f,
-      px(3f),
-      Color.argb(((if (dark) 90 else 45) * lensAmount).toInt(), 0, 0, 0),
-    )
-    canvas.drawRoundRect(thumb, lensRadius, lensRadius, lensShadowPaint)
-
-    val shader = lens ?: RuntimeShader(GlassSwitchLensShader).also { lens = it }
-    shader.setFloatUniform("center", thumb.centerX(), thumb.centerY())
-    shader.setFloatUniform("halfSize", thumb.width() / 2f, thumb.height() / 2f)
-    shader.setFloatUniform("radius", thumb.height() / 2f)
-    shader.setFloatUniform("amount", lensAmount)
-    shader.setFloatUniform("magnify", metrics.magnify)
-    shader.setFloatUniform("bandWidth", px(4.5f))
-    shader.setFloatUniform("edgeWidth", px(1.2f))
-    shader.setFloatUniform("rimColor", 1f, 1f, 1f, if (dark) 0.6f else 0.95f)
-    shader.setFloatUniform("edgeDark", if (dark) 0.25f else 0.4f)
-    shader.setFloatUniform("frost", 0.04f)
-
-    val node = lensNode ?: RenderNode("GlassSwitch.lens").also { lensNode = it }
-    node.setPosition(0, 0, width, height)
-    node.setRenderEffect(RenderEffect.createRuntimeShaderEffect(shader, "content"))
-    val lensCanvas = node.beginRecording(width, height)
-    lensCanvas.drawRenderNode(trackRecording)
-    node.endRecording()
-    canvas.drawRenderNode(node)
-  }
-
-  private fun drawThumbOnly(canvas: Canvas, lensAmount: Float) {
-    val opacity = (1f - lensAmount).coerceIn(0f, 1f)
-    if (opacity <= 0f) return
-    val radius = thumb.height() / 2f
-    thumbPaint.alpha = (255 * opacity).toInt()
-    thumbPaint.setShadowLayer(px(3f), 0f, px(1.5f), Color.argb((40 * opacity).toInt(), 0, 0, 0))
-    canvas.drawRoundRect(thumb, radius, radius, thumbPaint)
   }
 
   private fun blend(from: Int, to: Int, amount: Float): Int {

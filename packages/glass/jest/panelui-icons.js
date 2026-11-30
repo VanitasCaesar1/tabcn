@@ -1,2 +1,7 @@
 const { createElement, Fragment } = require('react');
-module.exports = { IconColorProvider: ({ children }) => createElement(Fragment, null, children) };
+module.exports = {
+  SearchIcon: () => null,
+  XIcon: () => null,
+  ChevronsUpDownIcon: () => null,
+  IconColorProvider: ({ children }) => createElement(Fragment, null, children),
+};

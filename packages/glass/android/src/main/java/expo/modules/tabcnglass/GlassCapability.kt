@@ -19,7 +19,7 @@ import expo.modules.tabcnglass.render.GlassShadowShader
  */
 internal object GlassCapability {
   /** Bumped when the props or events the JS side relies on change. */
-  const val ApiVersion = 2
+  const val ApiVersion = 4
 
   private const val Tag = "TabcnGlass"
 

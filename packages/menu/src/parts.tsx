@@ -61,6 +61,10 @@ export interface MenuGlassOptions {
   blur?: number;
   /** Colour laid over the glass. */
   tintColor?: string;
+  /** Colour laid over the glass trigger (with `trigger`), separately from the menu's. */
+  triggerTintColor?: string;
+  /** Strength of the trigger's tint. */
+  triggerTintOpacity?: number;
   /** Strength of the tint. Default 0.7 in dark mode, 0.5 in light. */
   tintOpacity?: number;
   /** Multiplies the stretch toward the finger and the wobble back. Default 1. */

@@ -11,21 +11,24 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { PanelUIProvider } from 'panelui-native';
 import {
+  CameraIcon,
   CopyIcon,
   EllipsisIcon,
   FileIcon,
   FolderIcon,
   ListIcon,
   PencilIcon,
+  PlusIcon,
   ShareNodesIcon,
   StarIcon,
   TrashIcon,
+  UploadIcon,
 } from 'panelui-native/icons';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, useColorScheme, View } from 'react-native';
 import Animated, { FadeInDown, FadeOutDown, ReduceMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ContextMenu, Menu, useMenuRenderer } from 'react-native-tabcn-menu';
+import { ContextMenu, Fab, Menu, useMenuRenderer } from 'react-native-tabcn-menu';
 
 import { embed, notifyParent } from '@/embed';
 import { Glyph, ICONS, num, type Palette, Photo, scenePalette, useSceneTop } from '@/scenes/kit';
@@ -208,6 +211,30 @@ export function MenuDemo() {
             Drawn by {RENDERER_NAMES[renderer]}.
           </Text>
         </ScrollView>
+
+        {/* A glass FAB: Apple's menu on iOS, the glass menu grown out of the button on Android. */}
+        <View style={[StyleSheet.absoluteFill, { bottom: insets.bottom }]} pointerEvents="box-none">
+          <Fab.Group glass icon={<PlusIcon size={24} />} accessibilityLabel="New">
+            <Fab.Action
+              icon={<FolderIcon size={18} />}
+              systemImage="folder.badge.plus"
+              label="New folder"
+              onPress={() => say({ text: 'Created a folder' })}
+            />
+            <Fab.Action
+              icon={<UploadIcon size={18} />}
+              systemImage="square.and.arrow.up"
+              label="Upload"
+              onPress={() => say({ text: 'Choose files to upload' })}
+            />
+            <Fab.Action
+              icon={<CameraIcon size={18} />}
+              systemImage="camera"
+              label="Scan"
+              onPress={() => say({ text: 'Scanning…' })}
+            />
+          </Fab.Group>
+        </View>
 
         {note ? (
           <Animated.View

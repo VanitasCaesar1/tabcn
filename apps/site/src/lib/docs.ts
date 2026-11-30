@@ -97,7 +97,7 @@ export const docs: readonly DocPage[] = [
     group: 'Components',
     title: 'Glass controls',
     description:
-      'PanelUI’s Button and Switch in Liquid Glass: Apple’s own on iOS 26, a matching native glass on Android 13+, PanelUI’s everywhere else.',
+      'PanelUI’s buttons, switches, sliders, segments, alerts, menus, popovers, steppers and sheets in Liquid Glass: Apple’s own on iOS 26, a matching native glass on Android 13+, PanelUI’s everywhere else.',
   },
 ];
 

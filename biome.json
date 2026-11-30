@@ -84,7 +84,8 @@
       "includes": [
         "apps/seek/**",
         "apps/example/src/menu-demo.tsx",
-        "apps/example/src/glass-demo.tsx"
+        "apps/example/src/glass-demo.tsx",
+        "apps/example/src/app/glass-stress.tsx"
       ],
       "linter": {
         "rules": {
