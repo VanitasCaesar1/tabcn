@@ -92,10 +92,11 @@ export const trueSheet: TrueSheetModule | null = (() => {
 })();
 
 /**
- * Hands a scrolling `Body` to TrueSheet, which needs a ref to it for nested scrolling, and says
- * whether the sheet has a height of its own for the body to fill.
+ * Set inside a sheet the platform presents (TrueSheet's, or SwiftUI's in `ios-sheet.tsx`): hands a
+ * scrolling `Body` to TrueSheet, which needs a ref to it for nested scrolling, and says whether the
+ * sheet has a height of its own for the body to fill.
  */
-export const TrueBodyContext = createContext<{ ref: RefObject<unknown>; sized: boolean } | null>(
+export const NativeBodyContext = createContext<{ ref: RefObject<unknown>; sized: boolean } | null>(
   null,
 );
 
@@ -190,12 +191,12 @@ function IosTrueSheet({
       // A fixed-height sheet's content fills it, so a `Body` inside takes what the header leaves.
       style={sized ? styles.fill : undefined}
     >
-      <TrueBodyContext value={{ ref: bodyRef, sized }}>
+      <NativeBodyContext value={{ ref: bodyRef, sized }}>
         {/* TrueSheet adds the bottom safe area itself (`insetAdjustment="automatic"`). */}
         <View style={[styles.iosContent, sized && styles.fill, style]}>
           {textChildren(children)}
         </View>
-      </TrueBodyContext>
+      </NativeBodyContext>
     </Sheet>
   );
 }
@@ -343,7 +344,7 @@ function AndroidTrueSheet({
             // Its default `flex: 1` would collapse inside an `auto` sheet, which sizes to its content.
             style={auto ? styles.content : styles.fill}
           >
-            <TrueBodyContext value={{ ref: bodyRef, sized: detents[0] !== 'auto' }}>
+            <NativeBodyContext value={{ ref: bodyRef, sized: detents[0] !== 'auto' }}>
               <Animated.View style={[auto ? undefined : styles.fill, frameStyle]}>
                 <GlassSurface
                   radius={SHEET.floatingRadius}
@@ -366,7 +367,7 @@ function AndroidTrueSheet({
                   <Animated.View style={overhangStyle} />
                 </GlassSurface>
               </Animated.View>
-            </TrueBodyContext>
+            </NativeBodyContext>
           </GestureHandlerRootView>
         ) : null}
       </Sheet>

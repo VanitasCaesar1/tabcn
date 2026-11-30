@@ -54,6 +54,12 @@ function load(
           Image: () => null,
           Stepper: (props: Record<string, unknown>) =>
             createElement(View, { ...props, testID: 'swiftui-stepper' }),
+          BottomSheet: (props: Record<string, unknown>) =>
+            createElement(View, { ...props, testID: 'swiftui-sheet' }, props.children as never),
+          Group: (props: Record<string, unknown>) =>
+            createElement(View, { ...props, testID: 'swiftui-group' }, props.children as never),
+          RNHostView: (props: Record<string, unknown>) =>
+            createElement(View, { ...props, testID: 'swiftui-host' }, props.children as never),
         };
       },
       { virtual: true },
@@ -73,6 +79,10 @@ function load(
         buttonBorderShape: (v: string) => `shape:${v}`,
         foregroundStyle: () => 'foregroundStyle',
         font: () => 'font',
+        presentationDetents: (v: unknown[]) => `detents:${JSON.stringify(v)}`,
+        presentationDragIndicator: (v: string) => `dragIndicator:${v}`,
+        interactiveDismissDisabled: (v: boolean) => `dismissDisabled:${v}`,
+        frame: (v: Record<string, unknown>) => `frame:${JSON.stringify(v)}`,
       }),
       { virtual: true },
     );
@@ -624,11 +634,63 @@ describe('BottomSheet', () => {
         <BottomSheet.Content />
       </BottomSheet>,
     );
-    const root = screen.getByTestId('panel-sheet');
-    expect(root.props.native).toBe(true);
-    expect(root.props.nativeBackground).toBeUndefined();
+    expect(screen.getByTestId('swiftui-sheet').props.isPresented).toBe(false);
+    expect(screen.queryByTestId('panel-sheet')).toBeNull();
     expect(warn).toHaveBeenCalled();
     warn.mockRestore();
+  });
+
+  it('on iOS 26 a sheet with heights hands its content the sheet’s height, from the top', async () => {
+    const { BottomSheet } = load('ios', { swiftUI: true });
+    await render(
+      <BottomSheet glass snapPoints={['half', 'full']}>
+        <BottomSheet.Trigger>
+          <ReactNative.Pressable accessibilityRole="button">
+            <Text>Open</Text>
+          </ReactNative.Pressable>
+        </BottomSheet.Trigger>
+        <BottomSheet.Content>
+          <BottomSheet.Body>
+            <Text>Shakshuka</Text>
+          </BottomSheet.Body>
+        </BottomSheet.Content>
+      </BottomSheet>,
+    );
+    await fireEvent.press(screen.getByRole('button'));
+    const sheet = screen.getByTestId('swiftui-sheet');
+    expect(sheet.props).toMatchObject({ isPresented: true, fitToContents: false });
+    expect(screen.getByTestId('swiftui-group').props.modifiers).toEqual([
+      // JSON writes Infinity as null.
+      'frame:{"maxWidth":null,"maxHeight":null,"alignment":"top"}',
+      'dragIndicator:visible',
+      'detents:["medium","large"]',
+    ]);
+    // Not sized by its content, so it takes the sheet's height at each detent.
+    expect(screen.getByTestId('swiftui-host').props.matchContents).toBe(false);
+    expect(screen.getByText('Shakshuka')).toBeTruthy();
+  });
+
+  it('on iOS 26 a sheet without heights fits its content, and a swipe away closes it', async () => {
+    const { BottomSheet } = load('ios', { swiftUI: true });
+    const onOpenChange = jest.fn();
+    await render(
+      <BottomSheet glass defaultOpen onOpenChange={onOpenChange}>
+        <BottomSheet.Content dismissible={false} showGrabber={false}>
+          <BottomSheet.Header title="House rules" />
+        </BottomSheet.Content>
+      </BottomSheet>,
+    );
+    const sheet = screen.getByTestId('swiftui-sheet');
+    expect(sheet.props).toMatchObject({ isPresented: true, fitToContents: true });
+    expect(screen.getByTestId('swiftui-group').props.modifiers).toEqual([
+      'frame:{"maxWidth":null,"alignment":"top"}',
+      'dragIndicator:hidden',
+      'dismissDisabled:true',
+    ]);
+    expect(screen.getByTestId('swiftui-host').props.matchContents).toBe(true);
+    await act(async () => sheet.props.onIsPresentedChange(false));
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+    expect(screen.getByTestId('swiftui-sheet').props.isPresented).toBe(false);
   });
 
   it('on Android it opens a floating glass sheet with a grabber, and Back closes it', async () => {

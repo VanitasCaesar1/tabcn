@@ -508,6 +508,7 @@ Known differences: Android opens the menu where it fits below the capsule, iOS c
 Asked for by the founder ("glass sheet on android"). `BottomSheet` takes PanelUI's props plus `glass` on the root; `Trigger`, `Content`, `Header`, `Body` and `Footer` keep PanelUI's names.
 
 - **iOS 26**: PanelUI's `native` path, which presents Apple's sheet (`@expo/ui`) with the system's detents, drag, dim and grabber. `nativeBackground` is dropped with a warning, since it paints over the glass.
+  - _Superseded (30 Nov 2026): TrueSheet's sheet where it is linked, and otherwise this package's own SwiftUI sheet (`src/ios-sheet.tsx`); see "iOS without TrueSheet" below._
 - **Android 13+**: a sheet of this package's own, in a `ModalPortal`, laid out as iOS's. The drag, the hand-off to a scrolling `BottomSheet.Body` (the list keeps the drag until it is back at its top, and is held still while the sheet has it) and the flick projection are PanelUI's styled sheet (MIT), adapted. PanelUI's styled sheet itself can't be reused: its 50% black dim is fixed, and Apple's is 20%.
   - Below full height it floats 8 pt in from the sides and the bottom with 52 pt corners, in the engine's glass. With the three-button bar (bottom inset over 32 dp) it floats above the bar, so the buttons stay reachable.
   - At full height it docks under the status bar with 38 pt corners and turns opaque, as iOS's does. It is still the engine's glass, fully tinted: the engine draws every glass view in an overlay above the app's own views, so a plain view didn't cover the glass buttons on the page behind (seen on the emulator).
@@ -546,7 +547,7 @@ The founder: "not good enough yet, also what about true sheet?". The first pass 
 
 What changed:
 
-- **TrueSheet** (`@lodev09/react-native-true-sheet` ≥ 4.1, an optional peer dependency) presents the glass sheet wherever its native module is linked (`src/true-sheet.tsx`). Without it (Expo Go, or an app that doesn't install it) the first pass's paths stay: PanelUI's `native` sheet on iOS and the drawn sheet on Android.
+- **TrueSheet** (`@lodev09/react-native-true-sheet` ≥ 4.1, an optional peer dependency) presents the glass sheet wherever its native module is linked (`src/true-sheet.tsx`). Without it (Expo Go, or an app that doesn't install it) the first pass's paths stay: PanelUI's `native` sheet on iOS (since 30 Nov, this package's SwiftUI sheet) and the drawn sheet on Android.
   - iOS 26: TrueSheet's own sheet, which is UIKit's Liquid Glass sheet with real detents and a content-sized `auto` height.
   - Android: TrueSheet presents Material's bottom sheet in the activity's own window, so glass inside it refracts the app behind. Its surface (`backgroundColor="transparent"`), grabber, elevation and corner radius are off. The glass inside floats 8 dp in, and docks, opaque, once the sheet's top passes the safe area plus 12% of the screen: the position comes from TrueSheet's `onPositionChange`, read on the UI thread. TrueSheet's own dim stays, at opacity 0, for the tap outside. Its container tracks the sheet's visible height in the same frame while dragging, so content given `flex: 1` resizes with the sheet, as iOS's does.
   - PanelUI's heights map onto TrueSheet's detents: `half` 0.5, `full` 1, `{ fraction }` as is, `{ height }` and a number over the available height, a percentage as its fraction, and `auto` otherwise. Up to three `snapPoints` become three detents.
@@ -569,6 +570,19 @@ Checked on the Android 16 emulator (Pixel, 3-button navigation), with TrueSheet 
 | Scrolling at full height            | the list scrolls; the sheet stays put                                                        |
 
 Checked on the iOS 26.5 simulator with the example's development build (TrueSheet linked): the menu opens at half height as Apple's floating glass with its list, a drag up docks it opaque at full height with the list scrolling, and House rules sizes to its text. Two fixes came out of it: a fixed-height sheet's content now fills it (`style={{ flex: 1 }}` on TrueSheet, as on Android), without which the list had no height; and the content's own bottom padding no longer stacks on TrueSheet's safe-area inset.
+
+### iOS without TrueSheet: SwiftUI's sheet, sized by the sheet (30 Nov 2026)
+
+Found while recording the site's iPhone video in Expo Go: PanelUI's `native` sheet (1.4.0) opened the menu with its title and first dish above the sheet's top edge. PanelUI hosts the content at the height React Native lays it out at (`RNHostView matchContents`, with the first detent's height as a `minHeight`), and `@expo/ui`'s sheet aligns its content to the top horizontally only, so SwiftUI centres content that doesn't match the sheet: a `Body` that grew to all its rows stuck out 138 pt above the top at half height, and short content floated in the middle at full.
+
+- `src/ios-sheet.tsx` presents SwiftUI's sheet through `@expo/ui/swift-ui` directly (`BottomSheet`, `Group`, `RNHostView` and the presentation modifiers), for iOS 26 without TrueSheet.
+  - **With heights** (`snapPoints`, or a `size` that is one): PanelUI's heights become SwiftUI's detents (`half` → `medium`, `full` → `large`, `{ fraction }` and `{ height }` as they are, a number or a percentage as one of those), and `RNHostView` runs without `matchContents`, so the content is handed the sheet's height at each detent and a `Body` fills what the header leaves. A `frame(maxHeight: .infinity, alignment: .top)` keeps it at the top.
+  - **Without**: the sheet fits its content (`fitToContents`), as PanelUI's does. The frame takes no `maxHeight` there, or the content would fill the sheet and the sheet would measure itself.
+  - The content has an explicit width: the window's, then the one the host reports. Laid out before SwiftUI sizes the host, it has no width, and text measured then kept its unwrapped width: the Shakshuka row's description pushed its price to 3.7 pt.
+  - A present that arrives while the last sheet is leaving is held until SwiftUI reports it gone (or 600 ms), since UIKit drops it otherwise; PanelUI's sheet does the same.
+- PanelUI's `native` sheet stays as the fallback where `@expo/ui` has no `BottomSheet`, `Group` or `RNHostView`.
+
+Checked in Expo Go on the iOS 26.5 simulator: the menu opens at half height with its title under the grabber; a swipe on the list grows it to full height with every dish in view; it closes by a swipe or a tap on the dim and reopens 0.6 s later (a tap sooner lands while UIKit is still dismissing and is dropped by UIKit); House rules fits its text; Requests rises above the keyboard with the field in view; dark mode follows the app.
 
 ## Non-Functional Requirements
 

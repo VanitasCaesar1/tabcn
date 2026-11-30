@@ -1,9 +1,9 @@
 /**
  * PanelUI's `BottomSheet`, as a sheet of Liquid Glass.
  *
- * - iOS 26: Apple's own sheet (PanelUI's `native` path, `@expo/ui`), which is glass. It floats
- *   clear of the screen's edges at partial heights and turns opaque and docks at full height, with
- *   the system's detents, drag and dim.
+ * - iOS 26: Apple's own sheet, which is glass, on TrueSheet where the app links it and through
+ *   `@expo/ui` otherwise (`ios-sheet.tsx`). It floats clear of the screen's edges at partial
+ *   heights and turns opaque and docks at full height, with the system's detents, drag and dim.
  * - Android 13+: a sheet drawn the same way in this package's glass, in an overlay of its own. The
  *   drag, the hand-off to a scrolling `BottomSheet.Body` and the spring are PanelUI's (MIT), adapted;
  *   the shape, dim and grabber follow iOS 26's.
@@ -64,6 +64,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GlassSurface } from './glass';
+import { IosGlassSheet, iosSheetParts } from './ios-sheet';
 import { nativeGlassAvailable } from './native';
 import { useGlassScheme } from './scheme';
 import {
@@ -75,13 +76,13 @@ import {
   SHEET,
 } from './sheet-style';
 import { iosGlass } from './swiftui';
-import { TrueBodyContext, TrueGlassSheet, trueSheet } from './true-sheet';
+import { NativeBodyContext, TrueGlassSheet, trueSheet } from './true-sheet';
 import { warnOnce } from './warn';
 
 export interface BottomSheetProps extends PanelBottomSheetProps {
   /**
    * Draw the sheet as Liquid Glass: Apple's sheet on iOS 26, this package's glass on Android 13+.
-   * On iOS it implies PanelUI's `native`.
+   * On iOS it takes the place of PanelUI's `native`.
    */
   glass?: boolean;
 }
@@ -118,8 +119,11 @@ interface SheetState {
   open: boolean;
   setOpen: (next: boolean) => void;
   snapPoints: PanelBottomSheetProps['snapPoints'];
-  /** TrueSheet presents the sheet (where it's linked), or this file's own sheet draws it. */
-  backend: 'true-sheet' | 'drawn';
+  /**
+   * TrueSheet presents the sheet (where it's linked), SwiftUI's sheet does (iOS without
+   * TrueSheet), or this file's own sheet draws it (Android without TrueSheet).
+   */
+  backend: 'true-sheet' | 'swiftui' | 'drawn';
 }
 
 /** Set inside a glass sheet that draws no close button, so `Header` needn't leave room for one. */
@@ -153,6 +157,9 @@ function BottomSheetRoot({ glass = false, ...props }: BottomSheetProps) {
     // TrueSheet, where it's linked, has the real detents and sizes to its content.
     if (trueSheet)
       return <GlassRoot {...props} nativeBackground={undefined} backend="true-sheet" />;
+    if (iosSheetParts()) {
+      return <GlassRoot {...props} nativeBackground={undefined} backend="swiftui" />;
+    }
     return (
       <NoCloseContext value>
         <PanelUIBottomSheet {...props} nativeBackground={undefined} native />
@@ -214,9 +221,16 @@ function BottomSheetContent(props: BottomSheetContentProps) {
   const state = use(StateContext);
   if (!state) return <PanelUIBottomSheet.Content {...props} />;
   return (
-    <NoCloseContext value={!props.showClose || state.backend === 'true-sheet'}>
+    <NoCloseContext value={!props.showClose || state.backend !== 'drawn'}>
       {state.backend === 'true-sheet' ? (
         <TrueGlassSheet
+          open={state.open}
+          setOpen={state.setOpen}
+          snapPoints={state.snapPoints}
+          content={props}
+        />
+      ) : state.backend === 'swiftui' ? (
+        <IosGlassSheet
           open={state.open}
           setOpen={state.setOpen}
           snapPoints={state.snapPoints}
@@ -491,7 +505,7 @@ function GlassSheet({
 const BottomSheetBody = forwardRef<ComponentRef<typeof Animated.ScrollView>, BottomSheetBodyProps>(
   function BottomSheetBody(props, ref) {
     const surface = use(SurfaceContext);
-    const trueBody = use(TrueBodyContext);
+    const trueBody = use(NativeBodyContext);
     if (trueBody) return <TrueBody body={trueBody} forwardedRef={ref} {...props} />;
     if (!surface) return <PanelUIBottomSheet.Body ref={ref} {...props} />;
     return <GlassBody surface={surface} forwardedRef={ref} {...props} />;
@@ -567,7 +581,7 @@ function TrueBody({
   style,
   ...props
 }: BottomSheetBodyProps & {
-  body: NonNullable<React.ContextType<typeof TrueBodyContext>>;
+  body: NonNullable<React.ContextType<typeof NativeBodyContext>>;
   forwardedRef: React.ForwardedRef<ComponentRef<typeof Animated.ScrollView>>;
 }) {
   return (
