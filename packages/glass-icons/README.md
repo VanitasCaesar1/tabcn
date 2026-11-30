@@ -17,6 +17,7 @@ import { Search } from 'react-native-tabcn-glass-icons';
 
 <Search size={24} accessibilityLabel="Search" />
 <Search size={32} blur={false} />
+<Search size={24} tint="#0a7d5a" />
 ```
 
 | Entry                                          | Renders                                                          |
@@ -31,14 +32,15 @@ Component names are the icon id in PascalCase (`cloud-sun` is `CloudSun`). Names
 
 ## Props
 
-| Prop                           | Default |                                                                                             |
-| ------------------------------ | ------- | ------------------------------------------------------------------------------------------- |
-| `size`                         | `24`    | Width and height                                                                            |
-| `blur`                         | `true`  | Draws the frosted blur. Turn it off in long lists on low-end Android                        |
-| `glassOpacity`                 | `1`     | Scales the glass layer's opacity, `0` to `1`                                                |
-| `title` / `accessibilityLabel` |         | Names the icon for screen readers. Without one, the icon is decorative and hidden from them |
+| Prop                           | Default |                                                                                                   |
+| ------------------------------ | ------- | ------------------------------------------------------------------------------------------------- |
+| `size`                         | `24`    | Width and height                                                                                  |
+| `blur`                         | `true`  | Draws the frosted blur. Turn it off in long lists on low-end Android                              |
+| `glassOpacity`                 | `1`     | Scales the glass layer's opacity, `0` to `1`                                                      |
+| `tint`                         |         | Re-colours the dark base from a hex colour (`#rgb` or `#rrggbb`). The glass and rim stay as drawn |
+| `title` / `accessibilityLabel` |         | Names the icon for screen readers. Without one, the icon is decorative and hidden from them       |
 
-Other props pass through to `Svg` (React Native) or `<svg>` (web). The icons are drawn in fixed colours, so there is no `color` prop.
+Other props pass through to `Svg` (React Native) or `<svg>` (web). The icons are drawn in fixed colours, so there is no `color` prop. To match a brand colour, pass `tint`: the dark base shapes are re-coloured as lighter and darker shades of it, while the frosted glass, the bright rim and the highlights keep their own colours. Without `tint`, an icon renders exactly as drawn.
 
 They read best on light and mid-grey surfaces. On near-black, the dark base fades into the background; put dark-mode icons on a raised tile.
 

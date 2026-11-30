@@ -1,5 +1,5 @@
 import { type CSSProperties, memo, type ReactElement, useId } from 'react';
-import { displayName, isGlassGradient, rewriteRef, stopOpacity, toUid } from './shared';
+import { displayName, isGlassGradient, rewriteRef, stopOpacity, tintStop, toUid } from './shared';
 import type {
   BodyNodeSpec,
   DefNodeSpec,
@@ -51,6 +51,7 @@ function renderDefNode(
   uid: string,
   blur: boolean,
   glassOpacity?: number,
+  tint?: string,
 ): ReactElement | null {
   if (def.tag === 'filter') {
     if (!blur) return null;
@@ -98,7 +99,7 @@ function renderDefNode(
         <stop
           key={`${key}-${s.offset ?? '0'}-${s.stopColor}-${s.stopOpacity ?? 1}`}
           offset={s.offset}
-          stopColor={s.stopColor}
+          stopColor={tintStop(s.stopColor, tint)}
           stopOpacity={stopOpacity(s, glass, glassOpacity)}
         />
       ))}
@@ -111,6 +112,7 @@ function GlassIconWebBase({
   size = 24,
   blur = true,
   glassOpacity,
+  tint,
   title,
   accessibilityLabel,
   ...rest
@@ -133,7 +135,7 @@ function GlassIconWebBase({
     >
       {label ? <title id={titleId}>{label}</title> : null}
       <defs>
-        {spec.defs.map((def, idx) => renderDefNode(def, `d-${idx}`, uid, blur, glassOpacity))}
+        {spec.defs.map((def, idx) => renderDefNode(def, `d-${idx}`, uid, blur, glassOpacity, tint))}
       </defs>
       {spec.body.map((node, idx) => renderBodyNode(node, `b-${idx}`, uid, blur))}
     </svg>
@@ -161,8 +163,18 @@ function flattenStyle(style: unknown): CSSProperties | undefined {
  * and event props carry over; native-only props (accessibilityRole, onLayout…) are dropped.
  */
 function renderNativePropsOnWeb(spec: IconSpec, props: GlassIconNativeProps) {
-  const { size, blur, glassOpacity, title, accessibilityLabel, style, testID, nativeID, onPress } =
-    props;
+  const {
+    size,
+    blur,
+    glassOpacity,
+    tint,
+    title,
+    accessibilityLabel,
+    style,
+    testID,
+    nativeID,
+    onPress,
+  } = props;
   const pointerEvents = props.pointerEvents as CSSProperties['pointerEvents'] | undefined;
   const flat = flattenStyle(style);
   const aria = Object.fromEntries(Object.entries(props).filter(([key]) => key.startsWith('aria-')));
@@ -172,6 +184,7 @@ function renderNativePropsOnWeb(spec: IconSpec, props: GlassIconNativeProps) {
       size={size}
       blur={blur}
       glassOpacity={glassOpacity}
+      tint={tint}
       title={title}
       accessibilityLabel={accessibilityLabel}
       style={pointerEvents ? { ...flat, pointerEvents } : flat}
