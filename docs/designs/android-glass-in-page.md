@@ -315,6 +315,13 @@ bounds, are cut by a scroll view or an `overflow: hidden` parent, as any React N
     transient and disappearing children, earlier siblings' Android elevation shadows, the custom
     child order of non-React-Native view groups that override `getChildDrawingOrder`, and a glass
     ancestor's jelly swell of its content.
+-   **Legacy view `Animation`s and node effects on views behind X.** A react-native-screens push
+    slides screens with `R.anim` animations, which never show in `View.matrix`; a view's own
+    `RenderEffect` (React Native's `filter`) isn't on its display list either. Within the moving
+    screen, X and what is behind it ignore the slide alike, so they stay in step; only a screen seen
+    through a transparent part of another is drawn where it will rest, for the length of the
+    transition (about 350 ms). Reading the slide would mean calling `Animation.getTransformation`,
+    which advances the animation itself.
 -   **`SurfaceView` and `TextureView` content** (maps, video). It isn't in any display list, so glass
     over it shows what is behind the surface instead, as now.
 -   **Views drawn after X.** They cover X in the page instead.

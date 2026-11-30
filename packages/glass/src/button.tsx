@@ -196,9 +196,11 @@ function AndroidGlassButton({
     flat.alignSelf !== undefined;
   const label = typeof children === 'string' ? children : null;
   const [measured, setMeasured] = useState<{ label: string | null; size: string; width: number }>();
+  // Rounded up with 1dp to spare: held at exactly the measured width, Android's pixel rounding can
+  // leave the label a pixel short on a later render (a press, a theme switch) and cut it off.
   const width =
     !callerSized && measured?.label === label && measured.size === size
-      ? measured.width
+      ? Math.ceil(measured.width) + 1
       : undefined;
   // On tinted glass the label is white, as on Apple's prominent button; on clear glass it is the
   // page's own foreground, which the material leaves legible.

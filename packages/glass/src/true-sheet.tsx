@@ -33,7 +33,14 @@ import {
   useRef,
   useState,
 } from 'react';
-import { Platform, StyleSheet, TurboModuleRegistry, useWindowDimensions, View } from 'react-native';
+import {
+  Keyboard,
+  Platform,
+  StyleSheet,
+  TurboModuleRegistry,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import Animated, {
   Extrapolation,
@@ -254,7 +261,15 @@ function AndroidTrueSheet({
   });
   const bodyRef = useRef<unknown>(null);
   const buttonBar = insets.bottom > 32;
-  const floatGap = SHEET.inset + (buttonBar ? insets.bottom : 0);
+  // TrueSheet lifts the sheet above the keyboard, which covers the navigation bar; the bar's inset
+  // would then leave a gap between the glass and the keyboard.
+  const keyboard = useKeyboardShown();
+  const bottomInset = keyboard ? 0 : insets.bottom;
+  const gapTarget = SHEET.inset + (buttonBar ? bottomInset : 0);
+  const floatGap = useSharedValue(gapTarget);
+  useEffect(() => {
+    floatGap.value = withTiming(gapTarget, { duration: 250 });
+  }, [floatGap, gapTarget]);
   const radius = useDerivedValue(
     () => SHEET.floatingRadius + (SHEET.dockedRadius - SHEET.floatingRadius) * morph.value,
   );
@@ -263,7 +278,7 @@ function AndroidTrueSheet({
   // spacer inside the glass by the same amount, so the content stays where it was.
   const frameStyle = useAnimatedStyle(() => ({
     marginHorizontal: SHEET.inset * (1 - morph.value),
-    marginBottom: floatGap * (1 - morph.value) - SHEET.dockedRadius * morph.value,
+    marginBottom: floatGap.value * (1 - morph.value) - SHEET.dockedRadius * morph.value,
   }));
   const overhangStyle = useAnimatedStyle(() => ({ height: SHEET.dockedRadius * morph.value }));
   // The material and the bottom padding follow in steps: they are props the engine reads whole.
@@ -271,8 +286,8 @@ function AndroidTrueSheet({
   const material = useMemo(() => mixMaterial(amount), [amount]);
   const bottomPadding =
     16 +
-    amount * insets.bottom +
-    (1 - amount) * (buttonBar ? 0 : Math.max(insets.bottom - SHEET.inset, 0));
+    amount * bottomInset +
+    (1 - amount) * (buttonBar ? 0 : Math.max(bottomInset - SHEET.inset, 0));
   const dimStyle = useAnimatedStyle(() => ({
     opacity:
       DIM_OPACITY[scheme] *
@@ -357,6 +372,20 @@ function AndroidTrueSheet({
       </Sheet>
     </>
   );
+}
+
+/** Whether the software keyboard is up. Android reports it once it has finished moving. */
+function useKeyboardShown() {
+  const [shown, setShown] = useState(() => Keyboard.isVisible());
+  useEffect(() => {
+    const show = Keyboard.addListener('keyboardDidShow', () => setShown(true));
+    const hide = Keyboard.addListener('keyboardDidHide', () => setShown(false));
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, []);
+  return shown;
 }
 
 /** How many steps the material takes from floating to docked. */

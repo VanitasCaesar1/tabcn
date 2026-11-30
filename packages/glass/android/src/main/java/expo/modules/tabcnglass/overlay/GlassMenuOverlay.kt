@@ -72,9 +72,16 @@ internal class GlassMenuOverlay private constructor(
   }
 
   fun unregister(anchor: GlassMenuAndroidView) {
-    if (session?.anchor === anchor) finishSession(notify = false)
+    // An anchor also detaches without unmounting (an inactive tab, a recycled row): JS keeps its
+    // menu's open state until told.
+    if (session?.anchor === anchor) finishSession(notify = true)
     anchors.remove(anchor)
-    if (anchors.isEmpty()) {
+    if (anchors.isEmpty() && !root.isAttachedToWindow) {
+      // A detached root runs posted work only if it attaches again: remove the overlay now, or the
+      // map would keep the closed window.
+      overlays.remove(root)
+      root.removeView(this)
+    } else if (anchors.isEmpty()) {
       root.post {
         if (anchors.isEmpty()) {
           overlays.remove(root)

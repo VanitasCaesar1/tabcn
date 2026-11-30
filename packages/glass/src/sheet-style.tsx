@@ -40,7 +40,9 @@ export const GRABBER = {
  * the Android 16 emulator.
  */
 export const FLOATING_MATERIAL: GlassMaterial = {
-  blur: 3.5,
+  // The menu's blur: at less, the page's text stays legible through the sheet and reads as if it
+  // were in the sheet's own fields.
+  blur: 16,
   refraction: 0.35,
   tint: { light: '#E8E8EA', dark: '#1A1A1C' },
   tintOpacity: { light: 0.71, dark: 0.81 },

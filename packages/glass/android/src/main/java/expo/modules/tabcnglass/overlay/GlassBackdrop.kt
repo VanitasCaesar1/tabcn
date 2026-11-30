@@ -95,6 +95,10 @@ internal object GlassBackdrop {
     } finally {
       recording = false
       trees = emptySet()
+      // Hold no views past the recording: a closed window's tree would stay reachable until the
+      // next one.
+      path.clear()
+      for (order in orders) order.clear()
       node.endRecording()
     }
     return true
@@ -193,6 +197,9 @@ internal object GlassBackdrop {
    */
   private fun drawView(canvas: Canvas, view: View, toWindow: Matrix, depth: Int) {
     if (view !in trees && view.javaClass !== ReactViewGroup::class.java) {
+      // `View.draw` expects the view's own scroll applied (the page's draw does it before calling
+      // it); without it a scrolled list would be drawn at its top.
+      canvas.translate(-view.scrollX.toFloat(), -view.scrollY.toFloat())
       view.draw(canvas)
       return
     }
