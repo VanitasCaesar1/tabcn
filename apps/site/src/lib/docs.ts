@@ -99,6 +99,13 @@ export const docs: readonly DocPage[] = [
     description:
       '910 frosted glass icons for React Native and the web, drawn as SVG and free to share under CC BY-SA.',
   },
+  {
+    href: '/components/location-share/',
+    group: 'Components',
+    title: 'Location Share',
+    description:
+      'A chat composer’s location flow for React Native and the web: a find-you map card, a share-until ruler with blur-swap digits, and live location bubbles.',
+  },
 ];
 
 export const DOC_GROUPS: readonly DocGroup[] = ['Getting started', 'Guides', 'Components'];

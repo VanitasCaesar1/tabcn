@@ -49,6 +49,7 @@
         "react-native-svg": "15.16.0",
         "react-native-tabcn": "workspace:*",
         "react-native-tabcn-glass-icons": "workspace:*",
+        "react-native-tabcn-location-share": "workspace:*",
         "react-native-tabcn-menu": "workspace:*",
         "react-native-web": "~0.21.4",
         "react-native-worklets": "0.13.0",
@@ -113,6 +114,7 @@
         "react": "19.3.0",
         "react-dom": "19.3.0",
         "react-native-tabcn-glass-icons": "workspace:*",
+        "react-native-tabcn-location-share": "workspace:*",
         "tailwind-merge": "^3.7.0",
       },
       "devDependencies": {
@@ -146,6 +148,47 @@
         "react-native": ">=0.81",
         "react-native-svg": ">=15",
       },
+    },
+    "packages/location-share": {
+      "name": "react-native-tabcn-location-share",
+      "version": "0.1.0",
+      "devDependencies": {
+        "@types/jest": "^30.0.0",
+        "@types/react": "~19.3.0",
+        "@types/react-dom": "~19.3.0",
+        "expo-haptics": "~58.0.8",
+        "jest": "^30.5.2",
+        "jest-expo": "~58.0.15",
+        "motion": "^13.5.1",
+        "react": "19.3.0",
+        "react-dom": "19.3.0",
+        "react-native": "0.88.1",
+        "react-native-builder-bob": "^0.44.1",
+        "react-native-gesture-handler": "~3.3.0",
+        "react-native-reanimated": "4.7.1",
+        "react-native-svg": "15.16.0",
+        "react-native-worklets": "0.13.0",
+        "typescript": "~6.0.3",
+      },
+      "peerDependencies": {
+        "expo-haptics": ">=14",
+        "motion": ">=12",
+        "react": ">=19",
+        "react-dom": ">=19",
+        "react-native": ">=0.81",
+        "react-native-gesture-handler": ">=2.20",
+        "react-native-reanimated": ">=4",
+        "react-native-svg": ">=15",
+      },
+      "optionalPeers": [
+        "expo-haptics",
+        "motion",
+        "react-dom",
+        "react-native",
+        "react-native-gesture-handler",
+        "react-native-reanimated",
+        "react-native-svg",
+      ],
     },
     "packages/menu": {
       "name": "react-native-tabcn-menu",
@@ -1855,6 +1898,8 @@
     "react-native-tabcn": ["react-native-tabcn@workspace:packages/tabcn"],
 
     "react-native-tabcn-glass-icons": ["react-native-tabcn-glass-icons@workspace:packages/glass-icons"],
+
+    "react-native-tabcn-location-share": ["react-native-tabcn-location-share@workspace:packages/location-share"],
 
     "react-native-tabcn-menu": ["react-native-tabcn-menu@workspace:packages/menu"],
 

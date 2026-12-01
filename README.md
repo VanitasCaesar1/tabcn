@@ -68,6 +68,10 @@ The docs are on the site:
 
 **[Menu](https://vanitascaesar1.github.io/tabcn/components/menu/)** (`react-native-tabcn-menu`): one menu written with [PanelUI](https://panelui.dev)'s parts, drawn by Apple's menu on iOS, a Liquid Glass menu on Android 13+, and PanelUI's menu everywhere else. On npm as [`react-native-tabcn-menu`](https://www.npmjs.com/package/react-native-tabcn-menu); the source is in [`packages/menu`](packages/menu/).
 
+<a href="https://vanitascaesar1.github.io/tabcn/components/location-share/"><img src="assets/readme/location-share.gif" width="240" alt="A chat composer's location flow: the attach menu grows into a map card that finds you, the map shrinks into a share-until card with a time ruler, then lands in the composer and flies into the chat as a live location bubble"></a>
+
+**[Location Share](https://vanitascaesar1.github.io/tabcn/components/location-share/)** (`react-native-tabcn-location-share`): a chat composer's location flow for React Native and the web. A card grows out of the composer to find you on a drawn map, a ruler picks how long to share live, changing digits blur, and the attachment flies into the chat as a live location bubble. The source is in [`packages/location-share`](packages/location-share/).
+
 ## The 56 designs
 
 Every design animates: tap to see the active tab move. Click one to open its page, with a live preview, the install command and a QR code for Expo Go. The site's [designs page](https://vanitascaesar1.github.io/tabcn/designs/) filters them by style and layout.

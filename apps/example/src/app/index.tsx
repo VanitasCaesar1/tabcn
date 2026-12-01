@@ -74,6 +74,7 @@ export default function Gallery() {
   // The site's live preview opens straight on its design, or on the menu's demo.
   // Cast: typed routes regenerate only when Metro runs.
   if (embed?.design === 'menu') return <Redirect href={'/menu' as Href} />;
+  if (embed?.design === 'location-share') return <Redirect href={'/location-share' as Href} />;
   if (embed?.design && demos[embed.design]) return <Redirect href={designHref(embed.design)} />;
 
   return (
@@ -271,6 +272,25 @@ function Footer({ colors, bottom }: { colors: AppColors; bottom: number }) {
           <Text style={[styles.rowTitle, { color: colors.text }]}>Glass Icons</Text>
           <Text style={[styles.summary, { color: colors.muted }]}>
             910 frosted glass icons for React Native and the web.
+          </Text>
+        </View>
+        <Glyph d={ICONS.chevron} color={colors.faint} size={16} strokeWidth={2.2} />
+      </Pressable>
+      <Pressable
+        role="link"
+        // Cast: typed routes regenerate only when Metro runs.
+        onPress={() => router.push('/location-share' as Href)}
+        style={({ pressed }) => [
+          styles.row,
+          styles.rowFirst,
+          styles.rowLast,
+          { backgroundColor: pressed ? colors.field : colors.card, borderColor: colors.border },
+        ]}
+      >
+        <View style={styles.rowBody}>
+          <Text style={[styles.rowTitle, { color: colors.text }]}>Location Share</Text>
+          <Text style={[styles.summary, { color: colors.muted }]}>
+            A chat composer’s location flow: find-you map, share-until ruler, live bubbles.
           </Text>
         </View>
         <Glyph d={ICONS.chevron} color={colors.faint} size={16} strokeWidth={2.2} />
