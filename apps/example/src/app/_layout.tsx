@@ -53,6 +53,10 @@ export default function RootLayout() {
               name="glass-icons"
               options={{ title: 'Glass Icons', headerShown: false }}
             />
+            <Stack.Screen
+              name="location-share"
+              options={{ title: 'Location Share', headerShown: false }}
+            />
           </Stack>
         </PanelThemeProvider>
       </ThemeProvider>

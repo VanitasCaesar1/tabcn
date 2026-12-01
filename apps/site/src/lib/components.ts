@@ -18,3 +18,10 @@ export const menuMedia = {
   poster: media('menu.jpg'),
   preview: hasPreview ? asset('/preview/?embed=1&design=menu') : null,
 };
+
+/** react-native-tabcn-location-share's demo: the iPhone recording (the web build runs in the page). */
+export const locationShareMedia = {
+  title: 'Location Share',
+  video: media('location-share.mp4'),
+  poster: media('location-share.jpg'),
+};
