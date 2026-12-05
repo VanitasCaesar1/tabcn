@@ -66,6 +66,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-user-round-x-glass-b0',
+      role: 'base',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 3.5,
@@ -79,6 +80,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-user-round-x-glass-g0',
+      role: 'glass',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 2.9,
@@ -92,6 +94,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-user-round-x-glass-r0',
+      role: 'rim',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 2.9,
@@ -102,6 +105,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-user-round-x-glass-g1',
+      role: 'glass',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 12.8,
@@ -115,6 +119,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-user-round-x-glass-r1',
+      role: 'rim',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 12.8,
@@ -125,6 +130,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-user-round-x-glass-f0',
+      role: 'markEdge',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 14.2,
@@ -138,6 +144,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-user-round-x-glass-f1',
+      role: 'markLight',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 16,

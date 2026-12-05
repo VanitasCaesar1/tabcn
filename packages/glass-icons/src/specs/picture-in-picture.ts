@@ -54,6 +54,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-picture-in-picture-glass-b0',
+      role: 'base',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 3.4,
@@ -67,6 +68,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-picture-in-picture-glass-g0',
+      role: 'glass',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 11.6,
@@ -80,6 +82,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-picture-in-picture-glass-r0',
+      role: 'rim',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 11.6,

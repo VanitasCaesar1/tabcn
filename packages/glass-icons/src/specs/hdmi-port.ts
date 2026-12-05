@@ -54,6 +54,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-hdmi-port-glass-b0',
+      role: 'base',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 7.6,
@@ -67,6 +68,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-hdmi-port-glass-g0',
+      role: 'glass',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 10.4,
@@ -80,6 +82,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-hdmi-port-glass-r0',
+      role: 'rim',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 10.4,

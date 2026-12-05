@@ -102,6 +102,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-radio-tower-glass-b0',
+      role: 'base',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 8.2,
@@ -115,6 +116,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-radio-tower-glass-g0',
+      role: 'glass',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 5.7,
@@ -128,6 +130,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-radio-tower-glass-r0',
+      role: 'rim',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 5.7,
@@ -138,6 +141,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-radio-tower-glass-g1',
+      role: 'glass',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 4.12,
@@ -151,6 +155,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-radio-tower-glass-r1',
+      role: 'rim',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 4.12,
@@ -161,6 +166,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-radio-tower-glass-g2',
+      role: 'glass',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 4.12,
@@ -174,6 +180,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-radio-tower-glass-r2',
+      role: 'rim',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 4.12,
@@ -184,6 +191,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-radio-tower-glass-g3',
+      role: 'glass',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 2.17,
@@ -197,6 +205,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-radio-tower-glass-r3',
+      role: 'rim',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 2.17,
@@ -207,6 +216,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-radio-tower-glass-g4',
+      role: 'glass',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 2.17,
@@ -220,6 +230,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-radio-tower-glass-r4',
+      role: 'rim',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 2.17,

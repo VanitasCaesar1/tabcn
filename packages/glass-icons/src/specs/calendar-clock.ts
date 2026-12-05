@@ -54,6 +54,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-calendar-clock-glass-b0',
+      role: 'base',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 4,
@@ -67,6 +68,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-calendar-clock-glass-b1',
+      role: 'base',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 2,
@@ -80,6 +82,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-calendar-clock-glass-g0',
+      role: 'glass',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 7.75,
@@ -93,6 +96,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-calendar-clock-glass-r0',
+      role: 'rim',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 7.75,
@@ -103,6 +107,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-calendar-clock-glass-f0',
+      role: 'mark',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 12.35,
@@ -116,6 +121,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-calendar-clock-glass-f1',
+      role: 'mark',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 14,
@@ -129,6 +135,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-calendar-clock-glass-f2',
+      role: 'markLight',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 15.2,

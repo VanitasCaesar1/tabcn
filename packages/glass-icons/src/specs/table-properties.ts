@@ -78,6 +78,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-table-properties-glass-b0',
+      role: 'base',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 3.2,
@@ -91,6 +92,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-table-properties-glass-g0',
+      role: 'glass',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 4.8,
@@ -104,6 +106,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-table-properties-glass-r0',
+      role: 'rim',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 4.8,
@@ -114,6 +117,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-table-properties-glass-g1',
+      role: 'glass',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 9.8,
@@ -127,6 +131,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-table-properties-glass-r1',
+      role: 'rim',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 9.8,
@@ -137,6 +142,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-table-properties-glass-g2',
+      role: 'glass',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 15,
@@ -150,6 +156,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-table-properties-glass-r2',
+      role: 'rim',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 15,

@@ -90,6 +90,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-waypoints-glass-b0',
+      role: 'base',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 3.2,
@@ -103,6 +104,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-waypoints-glass-g0',
+      role: 'glass',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 2.7,
@@ -116,6 +118,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-waypoints-glass-r0',
+      role: 'rim',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 2.7,
@@ -126,6 +129,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-waypoints-glass-g1',
+      role: 'glass',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 9.5,
@@ -139,6 +143,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-waypoints-glass-r1',
+      role: 'rim',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 9.5,
@@ -149,6 +154,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-waypoints-glass-g2',
+      role: 'glass',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 9.5,
@@ -162,6 +168,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-waypoints-glass-r2',
+      role: 'rim',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 9.5,
@@ -172,6 +179,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-waypoints-glass-g3',
+      role: 'glass',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 16.5,
@@ -185,6 +193,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-waypoints-glass-r3',
+      role: 'rim',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 16.5,
@@ -195,6 +204,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-waypoints-glass-f0',
+      role: 'mark',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 4.25,

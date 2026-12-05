@@ -72,6 +72,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-wifi-off-glass-b0',
+      role: 'base',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 16.2,
@@ -85,6 +86,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-wifi-off-glass-b1',
+      role: 'base',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 10.8,
@@ -98,6 +100,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-wifi-off-glass-g0',
+      role: 'glass',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 5.55,
@@ -111,6 +114,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-wifi-off-glass-r0',
+      role: 'rim',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 5.55,
@@ -121,6 +125,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-wifi-off-glass-fa0',
+      role: 'base',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 3.15,

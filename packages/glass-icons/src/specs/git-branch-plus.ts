@@ -78,6 +78,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-git-branch-plus-glass-b0',
+      role: 'base',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 7.6,
@@ -91,6 +92,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-git-branch-plus-glass-g0',
+      role: 'glass',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 2.8,
@@ -104,6 +106,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-git-branch-plus-glass-r0',
+      role: 'rim',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 2.8,
@@ -114,6 +117,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-git-branch-plus-glass-g1',
+      role: 'glass',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 2.8,
@@ -127,6 +131,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-git-branch-plus-glass-r1',
+      role: 'rim',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 2.8,
@@ -137,6 +142,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-git-branch-plus-glass-g2',
+      role: 'glass',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 15.4,
@@ -150,6 +156,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-git-branch-plus-glass-r2',
+      role: 'rim',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 15.4,
@@ -160,6 +167,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-git-branch-plus-glass-f0',
+      role: 'mark',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 4.5,
@@ -173,6 +181,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-git-branch-plus-glass-fa0',
+      role: 'base',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 14.2,
@@ -186,6 +195,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-git-branch-plus-glass-fa1',
+      role: 'markLight',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 15.3,

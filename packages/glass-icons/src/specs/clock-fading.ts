@@ -102,6 +102,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-clock-fading-glass-b0',
+      role: 'base',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 3,
@@ -115,6 +116,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-clock-fading-glass-g0',
+      role: 'glass',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 3.01,
@@ -128,6 +130,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-clock-fading-glass-r0',
+      role: 'rim',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 3.01,
@@ -138,6 +141,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-clock-fading-glass-g1',
+      role: 'glass',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 9.4,
@@ -151,6 +155,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-clock-fading-glass-r1',
+      role: 'rim',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 9.4,
@@ -161,6 +166,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-clock-fading-glass-g2',
+      role: 'glass',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 4.19,
@@ -174,6 +180,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-clock-fading-glass-r2',
+      role: 'rim',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 4.19,
@@ -184,6 +191,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-clock-fading-glass-g3',
+      role: 'glass',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 2.58,
@@ -197,6 +205,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-clock-fading-glass-r3',
+      role: 'rim',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 2.58,
@@ -207,6 +216,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-clock-fading-glass-g4',
+      role: 'glass',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 6.8,
@@ -220,6 +230,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-clock-fading-glass-r4',
+      role: 'rim',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 6.8,
@@ -230,6 +241,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-clock-fading-glass-f0',
+      role: 'mark',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 7.6,

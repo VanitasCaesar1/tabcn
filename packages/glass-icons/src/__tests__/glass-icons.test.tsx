@@ -14,7 +14,7 @@ import manifest from '../manifest.json';
 import { createGlassIcon as createNativeOnWeb } from '../runtime.web';
 import { tintStop } from '../shared';
 import { spec as searchSpec } from '../specs/search';
-import type { GlassIconComponent, GlassIconWebComponent } from '../types';
+import type { GlassIconComponent, GlassIconWebComponent, IconSpec } from '../types';
 import * as WebIcons from '../web';
 
 jest.mock('react-native-svg', () => ({
@@ -47,6 +47,22 @@ describe('react-native-tabcn-glass-icons', () => {
   test('ships no Jiggicons artwork', () => {
     for (const file of readdirSync(specsDir)) {
       expect(readFileSync(join(specsDir, file), 'utf8')).not.toContain('jigg');
+    }
+  });
+
+  test('every gradient has a role and every spec has at least one base, glass and rim', () => {
+    const validRoles = new Set(['base', 'glass', 'rim', 'mark', 'markLight', 'markEdge']);
+    for (const item of manifest.icons) {
+      const { spec } = require(`../specs/${item.id}`) as { spec: IconSpec };
+      const roles = new Set<string>();
+      for (const def of spec.defs) {
+        if (def.tag !== 'linearGradient') continue;
+        expect(validRoles.has(def.role ?? '')).toBe(true);
+        if (def.role) roles.add(def.role);
+      }
+      expect(roles.has('base')).toBe(true);
+      expect(roles.has('glass')).toBe(true);
+      expect(roles.has('rim')).toBe(true);
     }
   });
 

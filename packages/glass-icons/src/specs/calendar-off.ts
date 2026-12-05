@@ -72,6 +72,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-calendar-off-glass-b0',
+      role: 'base',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 2,
@@ -85,6 +86,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-calendar-off-glass-g0',
+      role: 'glass',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 7.2,
@@ -98,6 +100,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-calendar-off-glass-r0',
+      role: 'rim',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 7.2,
@@ -108,6 +111,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-calendar-off-glass-f0',
+      role: 'mark',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 10.4,
@@ -121,6 +125,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-calendar-off-glass-fa0',
+      role: 'markEdge',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 2.4,

@@ -21,6 +21,7 @@ export type DefNodeSpec =
   | {
       tag: 'linearGradient';
       id: string;
+      role?: 'base' | 'glass' | 'rim' | 'mark' | 'markLight' | 'markEdge';
       gradientUnits?: 'userSpaceOnUse' | 'objectBoundingBox';
       x1?: string | number;
       y1?: string | number;

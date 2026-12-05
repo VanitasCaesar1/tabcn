@@ -114,6 +114,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-ferris-wheel-glass-b0',
+      role: 'base',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 0.75,
@@ -127,6 +128,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-ferris-wheel-glass-g0',
+      role: 'glass',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 0.75,
@@ -140,6 +142,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-ferris-wheel-glass-r0',
+      role: 'rim',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 0.75,
@@ -150,6 +153,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-ferris-wheel-glass-g1',
+      role: 'glass',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 4.45,
@@ -163,6 +167,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-ferris-wheel-glass-r1',
+      role: 'rim',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 4.45,
@@ -173,6 +178,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-ferris-wheel-glass-g2',
+      role: 'glass',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 11.85,
@@ -186,6 +192,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-ferris-wheel-glass-r2',
+      role: 'rim',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 11.85,
@@ -196,6 +203,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-ferris-wheel-glass-g3',
+      role: 'glass',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 15.55,
@@ -209,6 +217,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-ferris-wheel-glass-r3',
+      role: 'rim',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 15.55,
@@ -219,6 +228,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-ferris-wheel-glass-g4',
+      role: 'glass',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 11.85,
@@ -232,6 +242,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-ferris-wheel-glass-r4',
+      role: 'rim',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 11.85,
@@ -242,6 +253,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-ferris-wheel-glass-g5',
+      role: 'glass',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 4.45,
@@ -255,6 +267,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-ferris-wheel-glass-r5',
+      role: 'rim',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 4.45,
