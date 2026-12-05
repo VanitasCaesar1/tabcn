@@ -1,4 +1,4 @@
-import type { IconSpec } from '../types';
+import type { IconSpec } from '../spec-types';
 
 export const spec: IconSpec = {
   id: 'sprout',
@@ -66,6 +66,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-sprout-glass-b0',
+      role: 'base',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 5.4,
@@ -79,6 +80,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-sprout-glass-g0',
+      role: 'glass',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 8.2,
@@ -92,6 +94,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-sprout-glass-r0',
+      role: 'rim',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 8.2,
@@ -102,6 +105,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-sprout-glass-g1',
+      role: 'glass',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 4.8,
@@ -115,6 +119,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-sprout-glass-r1',
+      role: 'rim',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 4.8,

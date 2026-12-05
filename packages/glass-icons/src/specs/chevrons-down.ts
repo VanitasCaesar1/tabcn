@@ -1,4 +1,4 @@
-import type { IconSpec } from '../types';
+import type { IconSpec } from '../spec-types';
 
 export const spec: IconSpec = {
   id: 'chevrons-down',
@@ -54,6 +54,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-chevrons-down-glass-b0',
+      role: 'base',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 4.5,
@@ -67,6 +68,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-chevrons-down-glass-g0',
+      role: 'glass',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 9.9,
@@ -80,6 +82,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-chevrons-down-glass-r0',
+      role: 'rim',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 9.9,

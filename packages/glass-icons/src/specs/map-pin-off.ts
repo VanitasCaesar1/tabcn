@@ -1,4 +1,4 @@
-import type { IconSpec } from '../types';
+import type { IconSpec } from '../spec-types';
 
 export const spec: IconSpec = {
   id: 'map-pin-off',
@@ -72,6 +72,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-map-pin-off-glass-b0',
+      role: 'base',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 3.25,
@@ -85,6 +86,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-map-pin-off-glass-g0',
+      role: 'glass',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 2.42,
@@ -98,6 +100,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-map-pin-off-glass-r0',
+      role: 'rim',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 2.42,
@@ -108,6 +111,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-map-pin-off-glass-f0',
+      role: 'mark',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 7.2,
@@ -121,6 +125,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-map-pin-off-glass-fa0',
+      role: 'markEdge',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 2.8,

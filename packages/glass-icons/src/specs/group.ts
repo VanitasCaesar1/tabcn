@@ -1,4 +1,4 @@
-import type { IconSpec } from '../types';
+import type { IconSpec } from '../spec-types';
 
 export const spec: IconSpec = {
   id: 'group',
@@ -66,6 +66,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-group-glass-b0',
+      role: 'base',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 2.3,
@@ -79,6 +80,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-group-glass-g0',
+      role: 'glass',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 6.2,
@@ -92,6 +94,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-group-glass-r0',
+      role: 'rim',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 6.2,
@@ -102,6 +105,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-group-glass-g1',
+      role: 'glass',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 10.6,
@@ -115,6 +119,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-group-glass-r1',
+      role: 'rim',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 10.6,

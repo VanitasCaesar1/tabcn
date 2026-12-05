@@ -910,5 +910,6 @@ export { XCircle } from './native/x-circle';
 export { ZapOff } from './native/zap-off';
 export { ZoomIn } from './native/zoom-in';
 export { ZoomOut } from './native/zoom-out';
+export { nightColors, paperColors } from './presets';
 export { createGlassIcon } from './runtime';
 export * from './types';

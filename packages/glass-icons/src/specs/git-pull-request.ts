@@ -1,4 +1,4 @@
-import type { IconSpec } from '../types';
+import type { IconSpec } from '../spec-types';
 
 export const spec: IconSpec = {
   id: 'git-pull-request',
@@ -78,6 +78,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-git-pull-request-glass-b0',
+      role: 'base',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 2,
@@ -91,6 +92,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-git-pull-request-glass-b1',
+      role: 'base',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 2,
@@ -104,6 +106,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-git-pull-request-glass-g0',
+      role: 'glass',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 2.65,
@@ -117,6 +120,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-git-pull-request-glass-r0',
+      role: 'rim',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 2.65,
@@ -127,6 +131,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-git-pull-request-glass-g1',
+      role: 'glass',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 15.05,
@@ -140,6 +145,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-git-pull-request-glass-r1',
+      role: 'rim',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 15.05,
@@ -150,6 +156,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-git-pull-request-glass-g2',
+      role: 'glass',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 15.05,
@@ -163,6 +170,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-git-pull-request-glass-r2',
+      role: 'rim',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 15.05,
@@ -173,6 +181,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-git-pull-request-glass-f0',
+      role: 'mark',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 4.5,

@@ -1,4 +1,4 @@
-import type { IconSpec } from '../types';
+import type { IconSpec } from '../spec-types';
 
 export const spec: IconSpec = {
   id: 'cloud-snow',
@@ -90,6 +90,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-cloud-snow-glass-b0',
+      role: 'base',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 3,
@@ -103,6 +104,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-cloud-snow-glass-b1',
+      role: 'base',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 15.5,
@@ -116,6 +118,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-cloud-snow-glass-g0',
+      role: 'glass',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 3.42,
@@ -129,6 +132,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-cloud-snow-glass-r0',
+      role: 'rim',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 3.42,
@@ -139,6 +143,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-cloud-snow-glass-g1',
+      role: 'glass',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 16.95,
@@ -152,6 +157,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-cloud-snow-glass-r1',
+      role: 'rim',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 16.95,
@@ -162,6 +168,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-cloud-snow-glass-g2',
+      role: 'glass',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 18.15,
@@ -175,6 +182,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-cloud-snow-glass-r2',
+      role: 'rim',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 18.15,
@@ -185,6 +193,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-cloud-snow-glass-g3',
+      role: 'glass',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 16.95,
@@ -198,6 +207,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-cloud-snow-glass-r3',
+      role: 'rim',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 16.95,

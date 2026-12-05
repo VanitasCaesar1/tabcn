@@ -1,4 +1,4 @@
-import type { IconSpec } from '../types';
+import type { IconSpec } from '../spec-types';
 
 export const spec: IconSpec = {
   id: 'list-collapse',
@@ -102,6 +102,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-list-collapse-glass-b0',
+      role: 'base',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 4.2,
@@ -115,6 +116,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-list-collapse-glass-g0',
+      role: 'glass',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 4.2,
@@ -128,6 +130,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-list-collapse-glass-r0',
+      role: 'rim',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 4.2,
@@ -155,6 +158,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-list-collapse-glass-g1',
+      role: 'glass',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 14.8,
@@ -168,6 +172,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-list-collapse-glass-r1',
+      role: 'rim',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 14.8,
@@ -195,6 +200,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-list-collapse-glass-g2',
+      role: 'glass',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 4.2,
@@ -208,6 +214,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-list-collapse-glass-r2',
+      role: 'rim',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 4.2,
@@ -218,6 +225,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-list-collapse-glass-g3',
+      role: 'glass',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 10.5,
@@ -231,6 +239,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-list-collapse-glass-r3',
+      role: 'rim',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 10.5,
@@ -241,6 +250,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-list-collapse-glass-g4',
+      role: 'glass',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 16.8,
@@ -254,6 +264,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-list-collapse-glass-r4',
+      role: 'rim',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 16.8,

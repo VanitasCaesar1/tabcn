@@ -1,4 +1,4 @@
-import type { IconSpec } from '../types';
+import type { IconSpec } from '../spec-types';
 
 export const spec: IconSpec = {
   id: 'wifi-high',
@@ -78,6 +78,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-wifi-high-glass-b0',
+      role: 'base',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 17.6,
@@ -91,6 +92,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-wifi-high-glass-b1',
+      role: 'base',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 13,
@@ -104,6 +106,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-wifi-high-glass-b2',
+      role: 'base',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 9,
@@ -117,6 +120,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-wifi-high-glass-b3',
+      role: 'base',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 5,
@@ -130,6 +134,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-wifi-high-glass-g0',
+      role: 'glass',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 17,
@@ -143,6 +148,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-wifi-high-glass-r0',
+      role: 'rim',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 17,
@@ -153,6 +159,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-wifi-high-glass-g1',
+      role: 'glass',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 12.45,
@@ -166,6 +173,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-wifi-high-glass-r1',
+      role: 'rim',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 12.45,
@@ -176,6 +184,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-wifi-high-glass-g2',
+      role: 'glass',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 8.6,
@@ -189,6 +198,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-wifi-high-glass-r2',
+      role: 'rim',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 8.6,

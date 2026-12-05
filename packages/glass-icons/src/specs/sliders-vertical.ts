@@ -1,4 +1,4 @@
-import type { IconSpec } from '../types';
+import type { IconSpec } from '../spec-types';
 
 export const spec: IconSpec = {
   id: 'sliders-vertical',
@@ -78,6 +78,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-sliders-vertical-glass-b0',
+      role: 'base',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 2.4,
@@ -91,6 +92,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-sliders-vertical-glass-b1',
+      role: 'base',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 2.4,
@@ -104,6 +106,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-sliders-vertical-glass-b2',
+      role: 'base',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 2.4,
@@ -117,6 +120,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-sliders-vertical-glass-g0',
+      role: 'glass',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 11.7,
@@ -130,6 +134,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-sliders-vertical-glass-r0',
+      role: 'rim',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 11.7,
@@ -140,6 +145,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-sliders-vertical-glass-g1',
+      role: 'glass',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 4.5,
@@ -153,6 +159,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-sliders-vertical-glass-r1',
+      role: 'rim',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 4.5,
@@ -163,6 +170,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-sliders-vertical-glass-g2',
+      role: 'glass',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 12.5,
@@ -176,6 +184,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-sliders-vertical-glass-r2',
+      role: 'rim',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 12.5,

@@ -1,4 +1,4 @@
-import type { IconSpec } from '../types';
+import type { IconSpec } from '../spec-types';
 
 export const spec: IconSpec = {
   id: 'tornado',
@@ -102,6 +102,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-tornado-glass-b0',
+      role: 'base',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 4.25,
@@ -115,6 +116,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-tornado-glass-g0',
+      role: 'glass',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 3.6,
@@ -128,6 +130,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-tornado-glass-r0',
+      role: 'rim',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 3.6,
@@ -138,6 +141,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-tornado-glass-g1',
+      role: 'glass',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 7.4,
@@ -151,6 +155,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-tornado-glass-r1',
+      role: 'rim',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 7.4,
@@ -161,6 +166,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-tornado-glass-g2',
+      role: 'glass',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 11.2,
@@ -174,6 +180,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-tornado-glass-r2',
+      role: 'rim',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 11.2,
@@ -184,6 +191,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-tornado-glass-g3',
+      role: 'glass',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 14.8,
@@ -197,6 +205,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-tornado-glass-r3',
+      role: 'rim',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 14.8,
@@ -207,6 +216,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-tornado-glass-g4',
+      role: 'glass',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 18.2,
@@ -220,6 +230,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-tornado-glass-r4',
+      role: 'rim',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 18.2,

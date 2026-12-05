@@ -1,4 +1,4 @@
-import type { IconSpec } from '../types';
+import type { IconSpec } from '../spec-types';
 
 export const spec: IconSpec = {
   id: 'radiation',
@@ -90,6 +90,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-radiation-glass-b0',
+      role: 'base',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 2.4,
@@ -103,6 +104,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-radiation-glass-g0',
+      role: 'glass',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 4.54,
@@ -116,6 +118,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-radiation-glass-r0',
+      role: 'rim',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 4.54,
@@ -126,6 +129,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-radiation-glass-g1',
+      role: 'glass',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 15.71,
@@ -139,6 +143,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-radiation-glass-r1',
+      role: 'rim',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 15.71,
@@ -149,6 +154,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-radiation-glass-g2',
+      role: 'glass',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 4.54,
@@ -162,6 +168,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-radiation-glass-r2',
+      role: 'rim',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 4.54,
@@ -172,6 +179,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-radiation-glass-g3',
+      role: 'glass',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 9.65,
@@ -185,6 +193,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-radiation-glass-r3',
+      role: 'rim',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 9.65,

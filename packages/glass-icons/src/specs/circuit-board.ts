@@ -1,4 +1,4 @@
-import type { IconSpec } from '../types';
+import type { IconSpec } from '../spec-types';
 
 export const spec: IconSpec = {
   id: 'circuit-board',
@@ -90,6 +90,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-circuit-board-glass-b0',
+      role: 'base',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 2.4,
@@ -103,6 +104,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-circuit-board-glass-g0',
+      role: 'glass',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 2.8,
@@ -116,6 +118,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-circuit-board-glass-r0',
+      role: 'rim',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 2.8,
@@ -143,6 +146,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-circuit-board-glass-g1',
+      role: 'glass',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 15,
@@ -156,6 +160,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-circuit-board-glass-r1',
+      role: 'rim',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 15,
@@ -183,6 +188,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-circuit-board-glass-g2',
+      role: 'glass',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 11.45,
@@ -196,6 +202,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-circuit-board-glass-r2',
+      role: 'rim',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 11.45,
@@ -206,6 +213,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-circuit-board-glass-g3',
+      role: 'glass',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 13.45,
@@ -219,6 +227,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-circuit-board-glass-r3',
+      role: 'rim',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 13.45,
@@ -229,6 +238,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-circuit-board-glass-f0',
+      role: 'mark',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 12.85,

@@ -1,4 +1,4 @@
-import type { IconSpec } from '../types';
+import type { IconSpec } from '../spec-types';
 
 export const spec: IconSpec = {
   id: 'headphone-off',
@@ -84,6 +84,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-headphone-off-glass-b0',
+      role: 'base',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 3.5,
@@ -97,6 +98,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-headphone-off-glass-g0',
+      role: 'glass',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 12.4,
@@ -110,6 +112,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-headphone-off-glass-r0',
+      role: 'rim',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 12.4,
@@ -120,6 +123,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-headphone-off-glass-g1',
+      role: 'glass',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 12.4,
@@ -133,6 +137,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-headphone-off-glass-r1',
+      role: 'rim',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 12.4,
@@ -143,6 +148,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-headphone-off-glass-fa0',
+      role: 'base',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 2.4,

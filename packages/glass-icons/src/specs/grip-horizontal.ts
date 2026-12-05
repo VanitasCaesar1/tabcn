@@ -1,4 +1,4 @@
-import type { IconSpec } from '../types';
+import type { IconSpec } from '../spec-types';
 
 export const spec: IconSpec = {
   id: 'grip-horizontal',
@@ -114,6 +114,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-grip-horizontal-glass-b0',
+      role: 'base',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 6.8,
@@ -127,6 +128,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-grip-horizontal-glass-g0',
+      role: 'glass',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 6.25,
@@ -140,6 +142,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-grip-horizontal-glass-r0',
+      role: 'rim',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 6.25,
@@ -150,6 +153,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-grip-horizontal-glass-g1',
+      role: 'glass',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 6.25,
@@ -163,6 +167,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-grip-horizontal-glass-r1',
+      role: 'rim',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 6.25,
@@ -173,6 +178,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-grip-horizontal-glass-g2',
+      role: 'glass',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 6.25,
@@ -186,6 +192,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-grip-horizontal-glass-r2',
+      role: 'rim',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 6.25,
@@ -196,6 +203,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-grip-horizontal-glass-g3',
+      role: 'glass',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 13.45,
@@ -209,6 +217,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-grip-horizontal-glass-r3',
+      role: 'rim',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 13.45,
@@ -219,6 +228,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-grip-horizontal-glass-g4',
+      role: 'glass',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 13.45,
@@ -232,6 +242,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-grip-horizontal-glass-r4',
+      role: 'rim',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 13.45,
@@ -242,6 +253,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-grip-horizontal-glass-g5',
+      role: 'glass',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 13.45,
@@ -255,6 +267,7 @@ export const spec: IconSpec = {
     {
       tag: 'linearGradient',
       id: 'gicon-grip-horizontal-glass-r5',
+      role: 'rim',
       gradientUnits: 'userSpaceOnUse',
       x1: 0,
       y1: 13.45,

@@ -95,10 +95,14 @@ export default function GlassIconsPage() {
           <Code>size</Code> sets width and height (default <Code>24</Code>). <Code>blur</Code>{' '}
           (default <Code>true</Code>) draws the frosted blur; <Code>false</Code> leaves it out.{' '}
           <Code>glassOpacity</Code> scales the glass layer from <Code>0</Code> to <Code>1</Code>.{' '}
-          <Code>title</Code> or <Code>accessibilityLabel</Code> names the icon for screen readers;
-          without one the icon is decorative and hidden from them. Other props pass through to the
-          underlying <Code>Svg</Code> or <Code>&lt;svg&gt;</Code>. The icons are drawn in fixed
-          colours, so there is no <Code>color</Code> prop.
+          <Code>tint</Code> re-colours the dark base from a hex colour. <Code>colors</Code>{' '}
+          re-colours any role (<Code>base</Code>, <Code>glass</Code>, <Code>rim</Code>,{' '}
+          <Code>mark</Code>, <Code>markLight</Code>, <Code>markEdge</Code>), with two built-in
+          presets (<Code>nightColors</Code> and <Code>paperColors</Code>) and CSS{' '}
+          <Code>var(...)</Code> support on the web. <Code>title</Code> or{' '}
+          <Code>accessibilityLabel</Code> names the icon for screen readers; without one the icon is
+          decorative and hidden from them. Other props pass through to the underlying{' '}
+          <Code>Svg</Code> or <Code>&lt;svg&gt;</Code>. There is no single <Code>color</Code> prop.
         </p>
       </DocSection>
 
