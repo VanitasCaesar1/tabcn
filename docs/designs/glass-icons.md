@@ -32,9 +32,9 @@ Each icon is a declarative `IconSpec` in `src/specs/<id>.ts`: a viewBox, defs (g
 | `./web/<id>`      | One DOM icon                                                                                             |
 | `./manifest.json` | `count` and `icons[]`: `id`, `componentName`, `name`, `category`                                         |
 
-Plus `createGlassIcon` / `createGlassIconWeb` and the spec types, so an app can render specs of its own, such as the local Jiggicons ones.
+Plus `createGlassIcon` / `createGlassIconWeb`, the `nightColors` and `paperColors` presets, and the spec types (`./web` exports only `spec-types.ts` and omits the React Native `GlassIconNativeProps`, `GlassIconProps` and `GlassIconComponent` types so DOM-only installs work without `react-native-svg`; see [`lullaby-icons.md`](lullaby-icons.md)), so an app can render specs of its own, such as the local Jiggicons ones.
 
-Props: `size`, `blur`, `glassOpacity` (scales the glass gradients' stop opacity, clamped to 0..1), `tint`, `title` / `accessibilityLabel`. Everything else passes through. There is no `color` prop: the icons are drawn in fixed colours, so the type rejects it.
+Props: `size`, `blur`, `glassOpacity` (scales the glass gradients' stop opacity, clamped to 0..1), `tint`, `colors` (`GlassIconColors`, re-colouring gradients by `role` — `base`, `glass`, `rim`, `mark`, `markLight`, `markEdge` — with CSS variable support on the web), `title` / `accessibilityLabel`. Everything else passes through. There is no `color` prop: the icons use fixed or role-mapped colours, so the type rejects it.
 
 `tint` (added after 0.1.0, for apps that want icons in their brand colour instead of near-black) takes a hex colour and re-colours only the dark base gradients. `tintStop` in `shared.ts` maps each base grey to the tint mixed toward white or black by a fixed amount (`#5b5b5e` +0.18, `#161617` −0.42, `#6c6c72` +0.32, `#2d2d32` −0.18, and the three single greys `#7e7e84`, `#7c7c82`, `#78787e` +0.4/+0.4/+0.38), so the base keeps its light-to-dark depth. The glass (`#e3e3e5`/`#bbbbc0`), the rim (`#fff`) and the light pair (`#fbfbfc`/`#d9d9de`) are never changed, nor is any other stop. Without `tint`, or with a value that isn't `#rgb`/`#rrggbb`, the output is the same as before.
 
@@ -68,5 +68,5 @@ The icons pair a dark base with a light glass layer. On near-black the base fade
 ## Deferred
 
 - Trusted publishing for `release.yml` on npmjs.com (VanitasCaesar1/tabcn, release.yml), so later versions publish from CI.
-- A light-on-dark variant for dark surfaces.
 - A README GIF: this is a package, not a registry design, so the per-design GIF rule doesn't apply. A site recording can come with the npm release.
+- Light-on-dark and warm-paper palettes are now addressed by `colors`, `nightColors` and `paperColors` in [`lullaby-icons.md`](lullaby-icons.md).
