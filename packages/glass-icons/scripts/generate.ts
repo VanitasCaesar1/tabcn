@@ -4,7 +4,7 @@
 // format` from the repo root.
 import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
-import type { IconSpec } from '../src/types';
+import type { IconSpec } from '../src/spec-types';
 
 const root = resolve(import.meta.dir, '..');
 const src = join(root, 'src');
@@ -58,7 +58,7 @@ for (const { id, componentName } of icons) {
   );
   writeFileSync(
     join(src, 'web', `${id}.ts`),
-    `${HEADER}import { createGlassIconWeb } from '../runtime.web';\nimport { spec } from '../specs/${id}';\n\nexport const ${componentName} = createGlassIconWeb(spec);\n`,
+    `${HEADER}import { createGlassIconWeb } from '../dom';\nimport { spec } from '../specs/${id}';\n\nexport const ${componentName} = createGlassIconWeb(spec);\n`,
   );
 }
 
@@ -71,7 +71,7 @@ writeFileSync(
 );
 writeFileSync(
   join(src, 'web.ts'),
-  `${HEADER}export { createGlassIconWeb } from './runtime.web';\nexport * from './types';\n${reexports('web')}\n`,
+  `${HEADER}export { createGlassIconWeb } from './dom';\nexport * from './spec-types';\n${reexports('web')}\n`,
 );
 writeFileSync(
   join(src, 'manifest.json'),

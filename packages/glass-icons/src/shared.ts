@@ -1,4 +1,4 @@
-import type { GradientStopSpec, IconSpec } from './types';
+import type { GradientStopSpec, IconSpec } from './spec-types';
 
 /** The glass layer's gradients are the ones that start from this light grey. */
 const GLASS_STOP = '#e3e3e5';
