@@ -2,7 +2,12 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import manifest from 'react-native-tabcn-glass-icons/manifest.json';
-import type { GlassIconWebComponent } from 'react-native-tabcn-glass-icons/web';
+import {
+  type GlassIconColors,
+  type GlassIconWebComponent,
+  nightColors,
+  paperColors,
+} from 'react-native-tabcn-glass-icons/web';
 import { cn } from '@/lib/cn';
 import { glassIconLoaders } from '@/lib/glass-icon-loaders';
 import { site } from '@/lib/site';
@@ -10,12 +15,19 @@ import { CopyButton } from './copy-button';
 import { PillRadio } from './pill-radio';
 
 type IconMeta = (typeof manifest.icons)[number];
+type ColorMode = 'glass' | 'night' | 'paper';
 type SurfaceMode = 'auto' | 'light' | 'dark';
 type SizeMode = '24' | '40';
 
 const PACKAGE = 'react-native-tabcn-glass-icons';
 const PAGE_SIZE = 72;
 const COUNT = manifest.count.toLocaleString('en-US');
+
+const COLOR_OPTIONS: readonly { value: ColorMode; label: string }[] = [
+  { value: 'glass', label: 'Glass' },
+  { value: 'night', label: 'Night' },
+  { value: 'paper', label: 'Paper' },
+];
 
 const SURFACE_OPTIONS: readonly { value: SurfaceMode; label: string }[] = [
   { value: 'auto', label: 'Theme' },
@@ -57,11 +69,13 @@ function LazyIcon({
   id,
   size,
   blur,
+  colors,
   onMarkup,
 }: {
   id: string;
   size: number;
   blur: boolean;
+  colors?: GlassIconColors;
   /** Receives the rendered `<svg>` markup, for copying. */
   onMarkup?: (svg: string) => void;
 }) {
@@ -92,16 +106,16 @@ function LazyIcon({
     };
   }, [id, Icon]);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: blur changes the markup to copy.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: blur and colors change the markup to copy.
   useEffect(() => {
     const svg = ref.current?.querySelector('svg');
     if (svg && onMarkup) onMarkup(svg.outerHTML);
-  }, [Icon, blur, onMarkup]);
+  }, [Icon, blur, colors, onMarkup]);
 
   return (
     <span ref={ref} className="inline-flex shrink-0" style={{ width: size, height: size }}>
       {Icon ? (
-        <Icon size={size} blur={blur} />
+        <Icon size={size} blur={blur} colors={colors} />
       ) : (
         <span className="size-full rounded-[22%] bg-foreground/6" />
       )}
@@ -113,6 +127,7 @@ export function GlassIconsExplorer() {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('All');
   const [showAllCategories, setShowAllCategories] = useState(false);
+  const [colorMode, setColorMode] = useState<ColorMode>('glass');
   const [surface, setSurface] = useState<SurfaceMode>('auto');
   const [size, setSize] = useState<SizeMode>('40');
   const [blur, setBlur] = useState(true);
@@ -141,14 +156,41 @@ export function GlassIconsExplorer() {
 
   const visible = useMemo(() => filtered.slice(0, limit), [filtered, limit]);
   const iconPx = Number(size);
-  const importLine = `import { ${selected.componentName} } from '${PACKAGE}';`;
+  const activeColors =
+    colorMode === 'night' ? nightColors : colorMode === 'paper' ? paperColors : undefined;
+  const presetName =
+    colorMode === 'night' ? 'nightColors' : colorMode === 'paper' ? 'paperColors' : undefined;
+  const importLine = presetName
+    ? `import { ${selected.componentName}, ${presetName} } from '${PACKAGE}';`
+    : `import { ${selected.componentName} } from '${PACKAGE}';`;
+  const usageLine = presetName
+    ? `<${selected.componentName} colors={${presetName}} />`
+    : `<${selected.componentName} />`;
 
   const stageClass =
-    surface === 'light'
-      ? 'bg-[#ffffff] border-black/10'
-      : surface === 'dark'
-        ? 'bg-[#1b1b1f] border-white/10'
-        : 'bg-card-stage border-card-border';
+    colorMode === 'night'
+      ? 'bg-[#070b24] border-white/10'
+      : colorMode === 'paper'
+        ? 'bg-[#f8f6f1] border-black/10'
+        : surface === 'light'
+          ? 'bg-[#ffffff] border-black/10'
+          : surface === 'dark'
+            ? 'bg-[#1b1b1f] border-white/10'
+            : 'bg-card-stage border-card-border';
+
+  const firstCard =
+    colorMode === 'night'
+      ? { box: 'border-white/10 bg-[#070b24]', label: 'Night ink', text: 'text-[#b9c3ef]' }
+      : colorMode === 'paper'
+        ? { box: 'border-black/10 bg-[#f8f6f1]', label: 'Paper', text: 'text-[#4a5075]' }
+        : { box: 'border-black/10 bg-[#ffffff]', label: 'Light', text: 'text-[#52525b]' };
+
+  const secondCard =
+    colorMode === 'night'
+      ? { box: 'border-white/10 bg-[#10163a]', label: 'Night card', text: 'text-[#b9c3ef]' }
+      : colorMode === 'paper'
+        ? { box: 'border-black/10 bg-[#fffdf7]', label: 'Paper white', text: 'text-[#4a5075]' }
+        : { box: 'border-white/10 bg-[#1b1b1f]', label: 'Dark', text: 'text-[#a1a1aa]' };
 
   const pickCategory = (name: string) => {
     setCategory(name);
@@ -167,7 +209,7 @@ export function GlassIconsExplorer() {
                 {selected.category}
               </span>
             </div>
-            <p className="mt-1 font-mono text-[12px] text-muted">{`<${selected.componentName} />`}</p>
+            <p className="mt-1 font-mono text-[12px] text-muted">{usageLine}</p>
           </div>
           <div className="flex gap-2">
             <CopyButton value={importLine} label="Copy the import" tone="solid">
@@ -180,25 +222,54 @@ export function GlassIconsExplorer() {
         </div>
 
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
-          <div className="flex items-center justify-between rounded-xl border border-black/10 bg-[#ffffff] px-4 py-4">
+          <div
+            className={cn(
+              'flex items-center justify-between rounded-xl border px-4 py-4',
+              firstCard.box,
+            )}
+          >
             <div className="flex items-center gap-3">
-              <LazyIcon key={`l64-${selected.id}`} id={selected.id} size={64} blur={blur} />
+              <LazyIcon
+                key={`l64-${selected.id}`}
+                id={selected.id}
+                size={64}
+                blur={blur}
+                colors={activeColors}
+              />
               <LazyIcon
                 key={`l24-${selected.id}`}
                 id={selected.id}
                 size={24}
                 blur={blur}
+                colors={activeColors}
                 onMarkup={setSvg}
               />
             </div>
-            <span className="font-mono text-[11px] text-[#52525b]">Light</span>
+            <span className={cn('font-mono text-[11px]', firstCard.text)}>{firstCard.label}</span>
           </div>
-          <div className="flex items-center justify-between rounded-xl border border-white/10 bg-[#1b1b1f] px-4 py-4">
+          <div
+            className={cn(
+              'flex items-center justify-between rounded-xl border px-4 py-4',
+              secondCard.box,
+            )}
+          >
             <div className="flex items-center gap-3">
-              <LazyIcon key={`d64-${selected.id}`} id={selected.id} size={64} blur={blur} />
-              <LazyIcon key={`d24-${selected.id}`} id={selected.id} size={24} blur={blur} />
+              <LazyIcon
+                key={`d64-${selected.id}`}
+                id={selected.id}
+                size={64}
+                blur={blur}
+                colors={activeColors}
+              />
+              <LazyIcon
+                key={`d24-${selected.id}`}
+                id={selected.id}
+                size={24}
+                blur={blur}
+                colors={activeColors}
+              />
             </div>
-            <span className="font-mono text-[11px] text-[#a1a1aa]">Dark</span>
+            <span className={cn('font-mono text-[11px]', secondCard.text)}>{secondCard.label}</span>
           </div>
         </div>
 
@@ -231,10 +302,19 @@ export function GlassIconsExplorer() {
         <div className="flex flex-wrap items-center gap-2">
           <div className="rounded-xl border border-card-border bg-card p-1">
             <PillRadio
+              label="Icon colours"
+              options={COLOR_OPTIONS}
+              value={colorMode}
+              onChange={setColorMode}
+            />
+          </div>
+          <div className="rounded-xl border border-card-border bg-card p-1">
+            <PillRadio
               label="Preview surface"
               options={SURFACE_OPTIONS}
               value={surface}
               onChange={setSurface}
+              disabled={colorMode !== 'glass'}
             />
           </div>
           <div className="rounded-xl border border-card-border bg-card p-1">
@@ -329,7 +409,7 @@ export function GlassIconsExplorer() {
                     stageClass,
                   )}
                 >
-                  <LazyIcon id={item.id} size={iconPx} blur={blur} />
+                  <LazyIcon id={item.id} size={iconPx} blur={blur} colors={activeColors} />
                 </div>
                 <span
                   aria-hidden
