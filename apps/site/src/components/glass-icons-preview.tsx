@@ -55,7 +55,7 @@ export function GlassIconsPreview() {
         <h2 id="glass-icons-title" className="display text-[48px] sm:text-[72px]">
           Glass icons
         </h2>
-        <p className="mono-cap pb-2 tabular-nums">910 icons, CC BY-SA</p>
+        <p className="mono-cap pb-2 tabular-nums">922 icons, CC BY-SA</p>
       </div>
       <p className="mt-4 max-w-[52ch] text-pretty text-[16px] text-muted">
         Frosted glass icons for React Native and the web, drawn as SVG and free to use and share.
@@ -81,7 +81,7 @@ export function GlassIconsPreview() {
         ))}
       </div>
       <Link href="/components/glass-icons/" className="btn mt-14" data-variant="ink">
-        Browse all 910 icons
+        Browse all 922 icons
         <Arrow direction="right" className="btn-arrow size-3.5" />
       </Link>
     </section>

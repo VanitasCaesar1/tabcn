@@ -24,7 +24,7 @@ Write the design here before building anything that changes the public API of `t
 | [`reader-dock.md`](reader-dock.md): Reader Dock, a small dark tab capsule that takes the page's colours, shrinks to artwork and a pause button on scroll and grows into a now-playing card | Implemented 2026-11-29 |
 | [`menu.md`](menu.md): `react-native-tabcn-menu`, one PanelUI-style menu drawn by Apple's menu on iOS, a Liquid Glass fork on Android 13+, and PanelUI elsewhere                            | Approved 2026-11-28    |
 | [`selection-toolbar.md`](selection-toolbar.md): Selection Toolbar, the tab bar turned into an action bar while a screen selects                                                            | Implemented 2026-11-24 |
-| [`glass-icons.md`](glass-icons.md): `react-native-tabcn-glass-icons`, 910 frosted glass icons (CC BY-SA 4.0 artwork, MIT code) for React Native and the web                                | Proposed 2026-11-29    |
+| [`glass-icons.md`](glass-icons.md): `react-native-tabcn-glass-icons`, 922 frosted glass icons (CC BY-SA 4.0 artwork, MIT code) for React Native and the web                                | Proposed 2026-11-29    |
 | [`lullaby-icons.md`](lullaby-icons.md): role colours for the glass icons with night and paper presets, plus the 12 icons Lullaby is missing                                                | Approved 2026-12-05    |
 
 The npm package is published as `react-native-tabcn`: npm turned down `tabcn` as too close to `table`. Docs written before that (2026-11-21) say `tabcn` for the package and `tabcn/<entry>` for its entry points; read those as `react-native-tabcn` and `react-native-tabcn/<entry>`.

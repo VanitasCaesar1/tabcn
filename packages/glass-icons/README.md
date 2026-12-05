@@ -1,6 +1,6 @@
 # react-native-tabcn-glass-icons
 
-910 frosted glass icons for React Native and the web. Each one is a dark base shape under a translucent glass layer with a blurred edge and a bright rim, drawn as SVG.
+922 frosted glass icons for React Native and the web. Each one is a dark base shape under a translucent glass layer with a blurred edge and a bright rim, drawn as SVG.
 
 Browse them, and copy any icon's import or SVG, at https://vanitascaesar1.github.io/tabcn/components/glass-icons/.
 

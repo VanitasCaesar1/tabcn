@@ -97,7 +97,7 @@ export const docs: readonly DocPage[] = [
     group: 'Components',
     title: 'Glass Icons',
     description:
-      '910 frosted glass icons for React Native and the web, drawn as SVG and free to share under CC BY-SA.',
+      '922 frosted glass icons for React Native and the web, drawn as SVG and free to share under CC BY-SA.',
   },
 ];
 
