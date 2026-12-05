@@ -67,11 +67,11 @@ const reexports = (dir: string) =>
 
 writeFileSync(
   join(src, 'index.ts'),
-  `${HEADER}export { createGlassIcon } from './runtime';\nexport * from './types';\n${reexports('native')}\n`,
+  `${HEADER}export { nightColors, paperColors } from './presets';\nexport { createGlassIcon } from './runtime';\nexport * from './types';\n${reexports('native')}\n`,
 );
 writeFileSync(
   join(src, 'web.ts'),
-  `${HEADER}export { createGlassIconWeb } from './dom';\nexport * from './spec-types';\n${reexports('web')}\n`,
+  `${HEADER}export { createGlassIconWeb } from './dom';\nexport { nightColors, paperColors } from './presets';\nexport * from './spec-types';\n${reexports('web')}\n`,
 );
 writeFileSync(
   join(src, 'manifest.json'),

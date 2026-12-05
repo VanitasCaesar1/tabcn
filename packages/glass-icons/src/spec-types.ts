@@ -97,6 +97,12 @@ export interface GlassIconCommonProps {
    * light highlights keep their own colours. Without it the icon is drawn as designed.
    */
   tint?: string;
+  /**
+   * Re-colours the icon by gradient role (`base`, `glass`, `rim`, `mark`, `markLight`, `markEdge`).
+   * On the web any CSS colour works, including `var(--...)`. Define the object at module level so
+   * `memo` isn't defeated.
+   */
+  colors?: GlassIconColors;
   /** Names the icon for screen readers. Without a label the icon is decorative and hidden from them. */
   title?: string;
   /** Same as `title`; wins when both are set. */

@@ -1,8 +1,16 @@
 import { memo, type ReactElement, useId } from 'react';
-import { displayName, isGlassGradient, rewriteRef, stopOpacity, tintStop, toUid } from './shared';
+import {
+  displayName,
+  isGlassGradient,
+  resolveStop,
+  rewriteRef,
+  stopOpacity,
+  toUid,
+} from './shared';
 import type {
   BodyNodeSpec,
   DefNodeSpec,
+  GlassIconColors,
   GlassIconWebComponent,
   GlassIconWebProps,
   IconSpec,
@@ -50,6 +58,7 @@ function renderDefNode(
   blur: boolean,
   glassOpacity?: number,
   tint?: string,
+  colors?: GlassIconColors,
 ): ReactElement | null {
   if (def.tag === 'filter') {
     if (!blur) return null;
@@ -93,14 +102,18 @@ function renderDefNode(
       x2={def.x2}
       y2={def.y2}
     >
-      {def.stops.map((s) => (
-        <stop
-          key={`${key}-${s.offset ?? '0'}-${s.stopColor}-${s.stopOpacity ?? 1}`}
-          offset={s.offset}
-          stopColor={tintStop(s.stopColor, tint)}
-          stopOpacity={stopOpacity(s, glass, glassOpacity)}
-        />
-      ))}
+      {def.stops.map((s, idx) => {
+        const { color, fromColors } = resolveStop(def, idx, colors, tint);
+        return (
+          <stop
+            key={`${key}-${s.offset ?? '0'}-${s.stopColor}-${s.stopOpacity ?? 1}`}
+            offset={s.offset}
+            stopColor={fromColors ? undefined : color}
+            style={fromColors ? { stopColor: color } : undefined}
+            stopOpacity={stopOpacity(s, glass, glassOpacity)}
+          />
+        );
+      })}
     </linearGradient>
   );
 }
@@ -111,6 +124,7 @@ export function GlassIconWebBase({
   blur = true,
   glassOpacity,
   tint,
+  colors,
   title,
   accessibilityLabel,
   ...rest
@@ -133,7 +147,9 @@ export function GlassIconWebBase({
     >
       {label ? <title id={titleId}>{label}</title> : null}
       <defs>
-        {spec.defs.map((def, idx) => renderDefNode(def, `d-${idx}`, uid, blur, glassOpacity, tint))}
+        {spec.defs.map((def, idx) =>
+          renderDefNode(def, `d-${idx}`, uid, blur, glassOpacity, tint, colors),
+        )}
       </defs>
       {spec.body.map((node, idx) => renderBodyNode(node, `b-${idx}`, uid, blur))}
     </svg>

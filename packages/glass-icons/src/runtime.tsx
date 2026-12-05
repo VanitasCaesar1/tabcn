@@ -10,10 +10,18 @@ import Svg, {
   Rect,
   Stop,
 } from 'react-native-svg';
-import { displayName, isGlassGradient, rewriteRef, stopOpacity, tintStop, toUid } from './shared';
+import {
+  displayName,
+  isGlassGradient,
+  resolveStop,
+  rewriteRef,
+  stopOpacity,
+  toUid,
+} from './shared';
 import type {
   BodyNodeSpec,
   DefNodeSpec,
+  GlassIconColors,
   GlassIconComponent,
   GlassIconNativeProps,
   IconSpec,
@@ -61,6 +69,7 @@ function renderDefNode(
   blur: boolean,
   glassOpacity?: number,
   tint?: string,
+  colors?: GlassIconColors,
 ): ReactElement | null {
   if (def.tag === 'filter') {
     if (!blur) return null;
@@ -104,11 +113,11 @@ function renderDefNode(
       x2={def.x2}
       y2={def.y2}
     >
-      {def.stops.map((s) => (
+      {def.stops.map((s, idx) => (
         <Stop
           key={`${key}-${s.offset ?? '0'}-${s.stopColor}-${s.stopOpacity ?? 1}`}
           offset={s.offset}
-          stopColor={tintStop(s.stopColor, tint)}
+          stopColor={resolveStop(def, idx, colors, tint).color}
           stopOpacity={stopOpacity(s, glass, glassOpacity)}
         />
       ))}
@@ -122,6 +131,7 @@ function GlassIconBase({
   blur = true,
   glassOpacity,
   tint,
+  colors,
   title,
   accessibilityLabel,
   ...rest
@@ -143,7 +153,9 @@ function GlassIconBase({
       {...rest}
     >
       <Defs>
-        {spec.defs.map((def, idx) => renderDefNode(def, `d-${idx}`, uid, blur, glassOpacity, tint))}
+        {spec.defs.map((def, idx) =>
+          renderDefNode(def, `d-${idx}`, uid, blur, glassOpacity, tint, colors),
+        )}
       </Defs>
       {spec.body.map((node, idx) => renderBodyNode(node, `b-${idx}`, uid, blur))}
     </Svg>

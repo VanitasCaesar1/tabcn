@@ -25,6 +25,7 @@ function renderNativePropsOnWeb(spec: IconSpec, props: GlassIconNativeProps) {
     blur,
     glassOpacity,
     tint,
+    colors,
     title,
     accessibilityLabel,
     style,
@@ -42,6 +43,7 @@ function renderNativePropsOnWeb(spec: IconSpec, props: GlassIconNativeProps) {
       blur={blur}
       glassOpacity={glassOpacity}
       tint={tint}
+      colors={colors}
       title={title}
       accessibilityLabel={accessibilityLabel}
       style={pointerEvents ? { ...flat, pointerEvents } : flat}

@@ -1,4 +1,6 @@
-import type { GradientStopSpec, IconSpec } from './spec-types';
+import type { DefNodeSpec, GlassIconColors, GradientStopSpec, IconSpec } from './spec-types';
+
+type LinearGradientSpec = Extract<DefNodeSpec, { tag: 'linearGradient' }>;
 
 /** The glass layer's gradients are the ones that start from this light grey. */
 const GLASS_STOP = '#e3e3e5';
@@ -77,6 +79,28 @@ export function tintStop(stopColor: string, tint?: string): string {
   if (!base) return stopColor;
   const out = shade >= 0 ? mix(base, WHITE, shade) : mix(base, BLACK, -shade);
   return `#${out.map((c) => c.toString(16).padStart(2, '0')).join('')}`;
+}
+
+/**
+ * Picks the colour for stop `index` of `def`. When `colors` sets a value for the gradient's role,
+ * `rim` applies to every stop and pair roles apply to the first (0, including one-stop gradients)
+ * and last (`stops.length - 1`) stops. Middle stops and unset roles fall back to `tintStop`.
+ */
+export function resolveStop(
+  def: LinearGradientSpec,
+  index: number,
+  colors: GlassIconColors | undefined,
+  tint: string | undefined,
+): { color: string; fromColors: boolean } {
+  const stop = def.stops[index];
+  if (!stop) return { color: '', fromColors: false };
+  const override = colors && def.role ? colors[def.role] : undefined;
+  if (override !== undefined) {
+    if (typeof override === 'string') return { color: override, fromColors: true };
+    if (index === 0) return { color: override[0], fromColors: true };
+    if (index === def.stops.length - 1) return { color: override[1], fromColors: true };
+  }
+  return { color: tintStop(stop.stopColor, tint), fromColors: false };
 }
 
 export function displayName(spec: IconSpec): string {
