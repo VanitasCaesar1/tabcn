@@ -1,4 +1,4 @@
-# Glass icons: 910 frosted glass icons for React Native and the web
+# Glass icons: 922 frosted glass icons for React Native and the web
 
 - **Status:** Proposed 2026-11-29. Written after the first build, from the owner's decisions and an independent review on the branch `feat/glass-icons`. Not yet reviewed with EGM.
 - **Package:** `react-native-tabcn-glass-icons`, in `packages/glass-icons`. 0.1.0 was published to npm by hand, as with the menu; later versions go out through changesets and `release.yml` once its trusted publisher is set up on npmjs.com.

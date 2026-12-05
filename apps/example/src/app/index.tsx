@@ -270,7 +270,7 @@ function Footer({ colors, bottom }: { colors: AppColors; bottom: number }) {
         <View style={styles.rowBody}>
           <Text style={[styles.rowTitle, { color: colors.text }]}>Glass Icons</Text>
           <Text style={[styles.summary, { color: colors.muted }]}>
-            910 frosted glass icons for React Native and the web.
+            922 frosted glass icons for React Native and the web.
           </Text>
         </View>
         <Glyph d={ICONS.chevron} color={colors.faint} size={16} strokeWidth={2.2} />

@@ -1,5 +1,5 @@
 {
-  "count": 910,
+  "count": 922,
   "icons": [
     {
       "id": "a-large-small",
@@ -288,6 +288,12 @@
       "componentName": "AudioWaveform",
       "name": "Audio waveform",
       "category": "Media"
+    },
+    {
+      "id": "authenticator",
+      "componentName": "Authenticator",
+      "name": "Authenticator",
+      "category": "Security"
     },
     {
       "id": "award",
@@ -870,6 +876,12 @@
       "componentName": "CalendarX",
       "name": "Calendar x",
       "category": "Time & dates"
+    },
+    {
+      "id": "camera",
+      "componentName": "Camera",
+      "name": "Camera",
+      "category": "Media"
     },
     {
       "id": "camera-off",
@@ -1634,6 +1646,12 @@
       "category": "Interface"
     },
     {
+      "id": "directory-sync",
+      "componentName": "DirectorySync",
+      "name": "Directory sync",
+      "category": "Users"
+    },
+    {
       "id": "disc",
       "componentName": "Disc",
       "name": "Disc",
@@ -1794,6 +1812,12 @@
       "componentName": "ExternalLink",
       "name": "External link",
       "category": "Arrows & navigation"
+    },
+    {
+      "id": "eye",
+      "componentName": "Eye",
+      "name": "Eye",
+      "category": "Interface"
     },
     {
       "id": "eye-closed",
@@ -2366,6 +2390,12 @@
       "category": "Food & drink"
     },
     {
+      "id": "globe",
+      "componentName": "Globe",
+      "name": "Globe",
+      "category": "Travel"
+    },
+    {
       "id": "globe-lock",
       "componentName": "GlobeLock",
       "name": "Globe lock",
@@ -2786,6 +2816,12 @@
       "category": "Layout"
     },
     {
+      "id": "life-buoy",
+      "componentName": "LifeBuoy",
+      "name": "Life buoy",
+      "category": "Security"
+    },
+    {
       "id": "lightbulb-off",
       "componentName": "LightbulbOff",
       "name": "Lightbulb off",
@@ -2934,6 +2970,12 @@
       "componentName": "Luggage",
       "name": "Luggage",
       "category": "Travel"
+    },
+    {
+      "id": "mail",
+      "componentName": "Mail",
+      "name": "Mail",
+      "category": "Communication"
     },
     {
       "id": "mail-check",
@@ -3548,6 +3590,12 @@
       "category": "Communication"
     },
     {
+      "id": "passkey",
+      "componentName": "Passkey",
+      "name": "Passkey",
+      "category": "Security"
+    },
+    {
       "id": "passport",
       "componentName": "Passport",
       "name": "Passport",
@@ -4160,6 +4208,12 @@
       "category": "Development"
     },
     {
+      "id": "session",
+      "componentName": "Session",
+      "name": "Session",
+      "category": "Devices"
+    },
+    {
       "id": "settings",
       "componentName": "Settings",
       "name": "Settings",
@@ -4328,6 +4382,12 @@
       "category": "Editor"
     },
     {
+      "id": "signing-key",
+      "componentName": "SigningKey",
+      "name": "Signing key",
+      "category": "Security"
+    },
+    {
       "id": "signpost",
       "componentName": "Signpost",
       "name": "Signpost",
@@ -4344,6 +4404,12 @@
       "componentName": "SimCard",
       "name": "Sim card",
       "category": "Devices"
+    },
+    {
+      "id": "single-sign-on",
+      "componentName": "SingleSignOn",
+      "name": "Single sign-on",
+      "category": "Security"
     },
     {
       "id": "siren",
@@ -4596,6 +4662,12 @@
       "componentName": "Stamp",
       "name": "Stamp",
       "category": "Editor"
+    },
+    {
+      "id": "star",
+      "componentName": "Star",
+      "name": "Star",
+      "category": "Interface"
     },
     {
       "id": "step-back",
