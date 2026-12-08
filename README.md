@@ -72,7 +72,7 @@ The docs are on the site:
 
 <a href="https://vanitascaesar1.github.io/persona/"><img src="https://raw.githubusercontent.com/VanitasCaesar1/persona/main/assets/persona.gif" width="240" alt="Persona: a glowing 3D head on a soft body turns, changes expression and winks"></a>
 
-**[Persona](https://vanitascaesar1.github.io/persona/)** (`persona-avatar`): a face for your AI assistant, a 3D head on a soft 2D body steered by one joystick, with ten expressions. It lives in its own repo, [VanitasCaesar1/persona](https://github.com/VanitasCaesar1/persona).
+**[Persona](https://vanitascaesar1.github.io/persona/)** (`persona-avatar`): a face for your AI assistant, a 3D head on a soft 2D body steered by one joystick, with ten expressions. It lives in its own repo, [VanitasCaesar1/persona](https://github.com/VanitasCaesar1/persona). The original design is by [alanomrv](https://x.com/alanomrv), made in Rive; Persona rebuilds it in code.
 
 ## The 56 designs
 
