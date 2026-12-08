@@ -68,6 +68,12 @@ The docs are on the site:
 
 **[Menu](https://vanitascaesar1.github.io/tabcn/components/menu/)** (`react-native-tabcn-menu`): one menu written with [PanelUI](https://panelui.dev)'s parts, drawn by Apple's menu on iOS, a Liquid Glass menu on Android 13+, and PanelUI's menu everywhere else. On npm as [`react-native-tabcn-menu`](https://www.npmjs.com/package/react-native-tabcn-menu); the source is in [`packages/menu`](packages/menu/).
 
+## AI avatars
+
+<a href="https://vanitascaesar1.github.io/persona/"><img src="https://raw.githubusercontent.com/VanitasCaesar1/persona/main/assets/persona.gif" width="240" alt="Persona: a glowing 3D head on a soft body turns, changes expression and winks"></a>
+
+**[Persona](https://vanitascaesar1.github.io/persona/)** (`persona-avatar`): a face for your AI assistant, a 3D head on a soft 2D body steered by one joystick, with ten expressions. It lives in its own repo, [VanitasCaesar1/persona](https://github.com/VanitasCaesar1/persona).
+
 ## The 56 designs
 
 Every design animates: tap to see the active tab move. Click one to open its page, with a live preview, the install command and a QR code for Expo Go. The site's [designs page](https://vanitascaesar1.github.io/tabcn/designs/) filters them by style and layout.

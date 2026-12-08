@@ -13,6 +13,8 @@ export const MAIN_NAV = [
   { id: 'designs', label: 'Designs', href: '/designs/' },
   { id: 'guides', label: 'Guides', href: '/docs/panels/' },
   { id: 'components', label: 'Components', href: '/components/menu/' },
+  // Persona has its own site.
+  { id: 'avatars', label: 'AI avatars', href: 'https://vanitascaesar1.github.io/persona/' },
 ] as const;
 
 type Id = (typeof MAIN_NAV)[number]['id'];
