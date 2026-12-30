@@ -129,7 +129,7 @@ The fork is pinned to rit3zh's commit `0021efd`, copied into `packages/menu/andr
 - **Every pull request that touches `packages/menu`** runs `.github/workflows/menu-android.yml`, which prebuilds the example app for Android and compiles the module's Kotlin.
 - **Weekly** (`.github/workflows/menu-weekly.yml`, Mondays 06:00 GMT):
   - typecheck and test against the newest `panelui-native` 1.x and `@expo/ui` for SDK 58;
-  - build Seek (`apps/seek`, the first app using the menu: the ⋯ menu on its film page) and run `apps/seek/maestro/menu.yaml` against its `seek://menu-check` page, on Android emulators (API 33 to 36) and an iOS simulator. The flow asserts the renderer the page reports before it opens, chooses and closes the menu.
+  - build Seek (`apps/seek`, the first app using the menu: the ⋯ menu on its film page) and run `apps/seek/maestro/menu.yaml` against its `seek://menu-check` page, on Android emulators (API 33 to 36, all installing one release APK built once) and an iOS simulator. The flow asserts the renderer the page reports before it opens, chooses and closes the menu.
   - Opens an issue labelled `menu-weekly` when a job fails, or comments on the open one. A canary job typechecks and tests against the newest majors of `panelui-native` and `@expo/ui`, beyond our ranges; it never opens issues.
 - **On a device, before the first publish:** the checklist in `packages/menu/README.md`.
 
