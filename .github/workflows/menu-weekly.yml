@@ -5,7 +5,7 @@ name: Menu weekly
 # Android versions. See docs/designs/menu.md, "Verification".
 #
 # - deps:    newest panelui-native and @expo/ui inside our ranges; typecheck and the menu tests.
-# - android: Seek release build on API 33-36 emulators; maestro/menu.yaml asserts the glass ran.
+# - android: one Seek release build, run on API 33-36 emulators; maestro/menu.yaml asserts the glass ran.
 # - ios:     Seek release build on a simulator; the same flow asserts Apple's menu ran.
 # - report:  opens (or comments on) one issue labelled `menu-weekly` when any of those fail.
 # - canary:  newest majors beyond our ranges. Informational: it never opens an issue.
@@ -34,13 +34,10 @@ jobs:
       - run: bun run typecheck
       - run: bun run --cwd packages/menu test
 
-  android:
+  # One release APK for every emulator below: the API level only picks the emulator, not the build.
+  android-build:
     runs-on: ubuntu-latest
     timeout-minutes: 75
-    strategy:
-      fail-fast: false
-      matrix:
-        api-level: [33, 34, 35, 36]
     steps:
       - uses: actions/checkout@v5
       - uses: oven-sh/setup-bun@v2
@@ -57,6 +54,27 @@ jobs:
         run: |
           bunx expo prebuild --platform android --no-install
           cd android && ./gradlew assembleRelease --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: menu-android-apk
+          path: apps/seek/android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+          retention-days: 1
+
+  android:
+    needs: android-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        api-level: [33, 34, 35, 36]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          name: menu-android-apk
+          path: apps/seek/android/app/build/outputs/apk/release
       - name: Install Maestro
         run: |
           curl -fsSL "https://get.maestro.mobile.dev" | bash
@@ -117,7 +135,7 @@ jobs:
           if-no-files-found: ignore
 
   report:
-    needs: [deps, android, ios]
+    needs: [deps, android-build, android, ios]
     if: failure()
     runs-on: ubuntu-latest
     steps:
